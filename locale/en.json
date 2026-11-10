@@ -1,6 +1,6 @@
 {
   "meta.title": "DSH Toolbox",
-  "meta.description": "Searchable model picker with persistent custom groups.",
+  "meta.description": "Model groups, request identity, workspace shortcuts, and mobile plugin control.",
   "search.placeholder": "Search models, providers, or IDs…",
   "search.clear": "Clear search",
   "search.aria": "Search models",
@@ -104,5 +104,9 @@
   "settings.missing.remove": "Remove all stale keys",
   "settings.missing.one": "Remove",
   "settings.emptyCatalog": "The catalog is empty. Open the model picker once and return here.",
-  "settings.saved": "Configuration saved"
+  "settings.saved": "Configuration saved",
+  "meta": {
+    "title": "DSH Toolbox",
+    "description": "Model groups, request identity, workspace shortcuts, and mobile plugin control."
+  }
 }

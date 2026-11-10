@@ -10,6 +10,8 @@
 import { createModelSelectorController } from './model-selector.js'
 import { createWorkspaceFlatToggleController } from './workspace-flat-toggle.js'
 import { createSettingsPanel } from './settings-panel.js'
+import { installStyles } from './styles.js'
+import { createMobileModeClient } from './mobile-mode/client.js'
 import { readFeatureSettings, subscribeFeatureSettings } from './feature-settings.js'
 import { NS, en, zh } from './i18n.js'
 
@@ -126,32 +128,35 @@ export const settingsPanelFeature = {
     const t = helpers.t
     if (!helpers.React || !ctx.slots?.inject) return () => {}
 
+    const disposeStyles = installStyles(win?.document)
     const SettingsView = createSettingsPanel(helpers.React)
     const Component = (props) =>
       helpers.React.createElement(SettingsView, {
         ...props,
-        t,
+        t: props.t ?? t,
         storage,
         window: win,
+        mobileModeClient: helpers.mobileModeClient,
       })
-    const slotDisposer = ctx.slots.inject('settings.plugins.tab', () =>
-      ctx.slots.register(
-        {
-          name: 'settings.plugins.tab',
-          id: 'dsh-toolbox',
-          order: 20,
-          label: () => t('settings.tab'),
-          locale: NS,
-        },
-        Component,
-      ),
-    )
-    return () => {
+    const disposers = []
+    const registrations = [
+      { name: 'settings.section', id: 'dsh-toolbox', order: 20, label: () => t('settings.tab'), locale: NS },
+      { name: 'plugins.bundle.config', key: 'dsh-toolbox', locale: NS },
+    ]
+    for (const options of registrations) {
       try {
-        if (typeof slotDisposer === 'function') slotDisposer()
-      } catch {
-        // The slot owner may already be disposed during page teardown.
+        disposers.push(ctx.slots.inject(options.name, () => ctx.slots.register(options, Component)))
+      } catch (error) {
+        // One absent/broken outlet must not hide the other settings entry.
+        ctx.logger?.error?.(`[dsh-toolbox] settings registration failed: ${options.name}`, error)
       }
+    }
+    if (disposers.length === 0) disposeStyles()
+    return () => {
+      for (const dispose of disposers.reverse()) {
+        try { dispose?.() } catch { /* The slot owner may already be gone. */ }
+      }
+      disposeStyles()
     }
   },
 }
@@ -208,7 +213,10 @@ export function createToolbox({ React }) {
     apply(ctx) {
       const t = ctx.locale.bind(NS)
       ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-toolbox: locale dictionaries')
-      const helpers = { React, t, ctx, controller: null, workspaceFlatToggle: null }
+      const mobileModeClient = createMobileModeClient({ window: typeof window !== 'undefined' ? window : null })
+      mobileModeClient.start()
+      ctx.effect(() => () => mobileModeClient.stop(), 'dsh-toolbox: mobile presence')
+      const helpers = { React, t, ctx, controller: null, workspaceFlatToggle: null, mobileModeClient }
       const offLocale = ctx.locale.subscribe(() => {
         const nextTranslator = ctx.locale.bind(NS)
         helpers.controller?.setTranslator(nextTranslator)

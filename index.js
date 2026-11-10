@@ -18,6 +18,7 @@ import z from '@deepseek-ai/schemastery'
 import { createIdentityStats, emptyIdentityConfig } from './src/identity-core.js'
 import { IDENTITY_ROUTE, IDENTITY_TEST_ROUTE, createIdentityHandlers } from './src/identity-host.js'
 import { installIdentityPatch } from './src/identity-patch.js'
+import { installMobileModeHost } from './src/mobile-mode/host.js'
 
 export const name = 'dsh-toolbox'
 
@@ -55,11 +56,14 @@ const IdentitySection = z
   })
   .volatile()
 
-/**
- * Plugin config. Only `identity` is exposed to the settings service; the
- * Web-GUI module preferences stay in localStorage as before.
- */
-export const Config = z.object({ identity: IdentitySection })
+/** Host-owned configuration; browser preferences remain in localStorage. */
+const MobileModeSection = z.object({
+  enabled: z.boolean().default(false),
+  targets: z.array(z.string()).default([]),
+  timeoutSeconds: z.number().min(60).max(600).step(1).default(120),
+}).volatile()
+
+export const Config = z.object({ identity: IdentitySection, mobileMode: MobileModeSection })
 
 const VOLATILE_WRITE = Symbol.for('cosmokit.volatile.write')
 
@@ -82,6 +86,12 @@ function plain(value) {
 export function apply(ctx, config) {
   const logger = ctx.logger ?? console
   const stats = createIdentityStats()
+
+  try {
+    installMobileModeHost(ctx, { readConfig: () => plain(config?.mobileMode) ?? {} })
+  } catch (error) {
+    logger?.error?.('[dsh-toolbox] mobile-mode initialization failed', error)
+  }
 
   const readIdentity = () => {
     const value = plain(config?.identity)

@@ -1,11 +1,14 @@
 /** Locale namespace and dictionaries for the Client half. */
 
+import { zhMobile, enMobile } from './mobile-mode/locales.js'
+
 export const NS = 'dsh-toolbox'
 
 /** Simplified Chinese is the key-set source of truth. */
 export const zh = {
+  ...zhMobile,
   'meta.title': 'DSH Toolbox',
-  'meta.description': '模型选择器增强（搜索与自定义分组）与请求身份改写（User-Agent / 请求头），并提供其它设置与完整数据管理。',
+  'meta.description': '模型分组、请求身份改写、工作区快捷切换与手机访问插件控制。',
   'search.placeholder': '搜索模型、提供方或 ID…',
   'search.clear': '清除搜索',
   'search.aria': '搜索模型',
@@ -85,7 +88,7 @@ export const zh = {
   'settings.data.download': '下载',
   'settings.data.chooseFile': '选择 JSON 文件…',
   'settings.data.restore': '恢复默认',
-  'settings.data.restoreConfirm': '恢复全部插件数据的默认值？模型分组、缓存、视图偏好、功能开关和请求身份规则都会被覆盖。',
+  'settings.data.restoreConfirm': '恢复全部插件数据的默认值？模型分组、缓存、视图偏好、功能开关和请求身份规则都会被覆盖。 不影响手机访问配置及其开关。',
   'settings.data.importHint': '粘贴完整数据 JSON 或旧版模型配置 JSON，也可选择文件；旧版格式只更新模型分组。',
   'settings.data.importPlaceholder': '在此粘贴导出的 JSON…',
   'settings.data.importSuccess': '配置已导入',
@@ -95,7 +98,7 @@ export const zh = {
   'settings.data.exportReady': '完整数据已填入下方文本框，可手动复制。',
   'settings.data.fileReadError': '无法读取 JSON 文件',
   'settings.data.rollbackWarning': '导入失败且自动回滚未能确认完成；请检查本地数据与宿主身份规则后再重试。',
-  'settings.data.scope': '完整数据包含模型分组、模型目录缓存、工作区视图偏好、设置页偏好、功能开关和请求身份规则；不会包含宿主 provider 凭据或运行时命中统计。',
+  'settings.data.scope': '完整数据包含模型分组、模型目录缓存、工作区视图偏好、设置页偏好、功能开关和请求身份规则；不会包含宿主 provider 凭据或运行时命中统计。 手机访问配置与恢复记录不包含在内；手机访问页签导出为模型分组页签，以保持 v1 备份兼容。',
   'settings.data.securityWarning': '安全提示：请求身份规则中的自定义请求头值也会随完整数据导出，请妥善保管导出的文件。',
   'settings.data.exportHint': '粘贴完整数据 JSON 或旧版模型配置 JSON。校验失败或写入失败时会保留原数据。',
   'settings.data.saved': '已保存',
@@ -182,8 +185,9 @@ export const zh = {
 
 /** English dictionary. */
 export const en = {
+  ...enMobile,
   'meta.title': 'DSH Toolbox',
-  'meta.description': 'Model selector enhancements, request identity rewrite, and complete plugin data management across three settings pages.',
+  'meta.description': 'Model groups, request identity, workspace shortcuts, and mobile plugin control.',
   'search.placeholder': 'Search models, providers, or IDs…',
   'search.clear': 'Clear search',
   'search.aria': 'Search models',
@@ -263,7 +267,7 @@ export const en = {
   'settings.data.download': 'Download',
   'settings.data.chooseFile': 'Choose JSON file…',
   'settings.data.restore': 'Restore defaults',
-  'settings.data.restoreConfirm': 'Restore all plugin data to defaults? Model groups, cache, view preferences, feature switches, and request-identity rules will be replaced.',
+  'settings.data.restoreConfirm': 'Restore all plugin data to defaults? Model groups, cache, view preferences, feature switches, and request-identity rules will be replaced. Mobile-access settings and their switches are not affected.',
   'settings.data.importHint': 'Paste complete data JSON or legacy model configuration JSON, or choose a file. Legacy files update only model groups.',
   'settings.data.importPlaceholder': 'Paste exported JSON here…',
   'settings.data.importSuccess': 'Configuration imported',
@@ -273,7 +277,7 @@ export const en = {
   'settings.data.exportReady': 'Complete data is in the text box below for manual copying.',
   'settings.data.fileReadError': 'Could not read the JSON file',
   'settings.data.rollbackWarning': 'Import failed and automatic rollback could not be confirmed. Check local data and host identity rules before retrying.',
-  'settings.data.scope': 'Complete data includes model groups, the model catalog cache, workspace view preference, settings-tab preference, feature switches, and request-identity rules. Host provider credentials and runtime hit statistics are not included.',
+  'settings.data.scope': 'Complete data includes model groups, the model catalog cache, workspace view preference, settings-tab preference, feature switches, and request-identity rules. Host provider credentials and runtime hit statistics are not included. Mobile-access settings and recovery records are excluded; the mobile tab exports as the groups tab for v1 compatibility.',
   'settings.data.securityWarning': 'Security note: custom header values in identity rules are included in complete exports. Keep exported files secure.',
   'settings.data.exportHint': 'Paste complete data JSON or legacy model configuration JSON. Validation or write failures keep the existing data.',
   'settings.data.saved': 'Saved',

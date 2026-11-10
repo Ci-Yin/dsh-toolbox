@@ -2419,7 +2419,14 @@ window.__ModuleLoader__.load({
       /** Persistent UI preferences shared by the settings page and full-data export. */
 
       const SETTINGS_TAB_KEY = 'dsh-toolbox:settings-tab:v1'
-      const SETTINGS_TABS = Object.freeze(['groups', 'identity', 'other'])
+      const SETTINGS_TABS = Object.freeze(['groups', 'identity', 'mobileMode', 'other'])
+
+      // Backup v1 deliberately retains its original enum for downgrade compatibility.
+      const BACKUP_SETTINGS_TABS = Object.freeze(['groups', 'identity', 'other'])
+
+      function projectBackupSettingsTab(value) {
+        return BACKUP_SETTINGS_TABS.includes(value) ? value : 'groups'
+      }
 
       function normalizeSettingsTab(value) {
         return SETTINGS_TABS.includes(value) ? value : null
@@ -2442,7 +2449,7 @@ window.__ModuleLoader__.load({
           // Losing the preference is harmless.
         }
       }
-      return { normalizeSettingsTab, readSettingsTab, writeSettingsTab, SETTINGS_TAB_KEY, SETTINGS_TABS }
+      return { projectBackupSettingsTab, normalizeSettingsTab, readSettingsTab, writeSettingsTab, SETTINGS_TAB_KEY, SETTINGS_TABS, BACKUP_SETTINGS_TABS }
     }
     __defs["src/feature-settings.js"] = () => {
       /** Persistent global switches for independently controlled toolbox features. */
@@ -2582,12 +2589,15 @@ window.__ModuleLoader__.load({
     __defs["src/i18n.js"] = () => {
       /** Locale namespace and dictionaries for the Client half. */
 
+      const { zhMobile, enMobile } = __require("src/mobile-mode/locales.js")
+
       const NS = 'dsh-toolbox'
 
       /** Simplified Chinese is the key-set source of truth. */
       const zh = {
+        ...zhMobile,
         'meta.title': 'DSH Toolbox',
-        'meta.description': '模型选择器增强（搜索与自定义分组）与请求身份改写（User-Agent / 请求头），并提供其它设置与完整数据管理。',
+        'meta.description': '模型分组、请求身份改写、工作区快捷切换与手机访问插件控制。',
         'search.placeholder': '搜索模型、提供方或 ID…',
         'search.clear': '清除搜索',
         'search.aria': '搜索模型',
@@ -2667,7 +2677,7 @@ window.__ModuleLoader__.load({
         'settings.data.download': '下载',
         'settings.data.chooseFile': '选择 JSON 文件…',
         'settings.data.restore': '恢复默认',
-        'settings.data.restoreConfirm': '恢复全部插件数据的默认值？模型分组、缓存、视图偏好、功能开关和请求身份规则都会被覆盖。',
+        'settings.data.restoreConfirm': '恢复全部插件数据的默认值？模型分组、缓存、视图偏好、功能开关和请求身份规则都会被覆盖。 不影响手机访问配置及其开关。',
         'settings.data.importHint': '粘贴完整数据 JSON 或旧版模型配置 JSON，也可选择文件；旧版格式只更新模型分组。',
         'settings.data.importPlaceholder': '在此粘贴导出的 JSON…',
         'settings.data.importSuccess': '配置已导入',
@@ -2677,7 +2687,7 @@ window.__ModuleLoader__.load({
         'settings.data.exportReady': '完整数据已填入下方文本框，可手动复制。',
         'settings.data.fileReadError': '无法读取 JSON 文件',
         'settings.data.rollbackWarning': '导入失败且自动回滚未能确认完成；请检查本地数据与宿主身份规则后再重试。',
-        'settings.data.scope': '完整数据包含模型分组、模型目录缓存、工作区视图偏好、设置页偏好、功能开关和请求身份规则；不会包含宿主 provider 凭据或运行时命中统计。',
+        'settings.data.scope': '完整数据包含模型分组、模型目录缓存、工作区视图偏好、设置页偏好、功能开关和请求身份规则；不会包含宿主 provider 凭据或运行时命中统计。 手机访问配置与恢复记录不包含在内；手机访问页签导出为模型分组页签，以保持 v1 备份兼容。',
         'settings.data.securityWarning': '安全提示：请求身份规则中的自定义请求头值也会随完整数据导出，请妥善保管导出的文件。',
         'settings.data.exportHint': '粘贴完整数据 JSON 或旧版模型配置 JSON。校验失败或写入失败时会保留原数据。',
         'settings.data.saved': '已保存',
@@ -2764,8 +2774,9 @@ window.__ModuleLoader__.load({
 
       /** English dictionary. */
       const en = {
+        ...enMobile,
         'meta.title': 'DSH Toolbox',
-        'meta.description': 'Model selector enhancements, request identity rewrite, and complete plugin data management across three settings pages.',
+        'meta.description': 'Model groups, request identity, workspace shortcuts, and mobile plugin control.',
         'search.placeholder': 'Search models, providers, or IDs…',
         'search.clear': 'Clear search',
         'search.aria': 'Search models',
@@ -2845,7 +2856,7 @@ window.__ModuleLoader__.load({
         'settings.data.download': 'Download',
         'settings.data.chooseFile': 'Choose JSON file…',
         'settings.data.restore': 'Restore defaults',
-        'settings.data.restoreConfirm': 'Restore all plugin data to defaults? Model groups, cache, view preferences, feature switches, and request-identity rules will be replaced.',
+        'settings.data.restoreConfirm': 'Restore all plugin data to defaults? Model groups, cache, view preferences, feature switches, and request-identity rules will be replaced. Mobile-access settings and their switches are not affected.',
         'settings.data.importHint': 'Paste complete data JSON or legacy model configuration JSON, or choose a file. Legacy files update only model groups.',
         'settings.data.importPlaceholder': 'Paste exported JSON here…',
         'settings.data.importSuccess': 'Configuration imported',
@@ -2855,7 +2866,7 @@ window.__ModuleLoader__.load({
         'settings.data.exportReady': 'Complete data is in the text box below for manual copying.',
         'settings.data.fileReadError': 'Could not read the JSON file',
         'settings.data.rollbackWarning': 'Import failed and automatic rollback could not be confirmed. Check local data and host identity rules before retrying.',
-        'settings.data.scope': 'Complete data includes model groups, the model catalog cache, workspace view preference, settings-tab preference, feature switches, and request-identity rules. Host provider credentials and runtime hit statistics are not included.',
+        'settings.data.scope': 'Complete data includes model groups, the model catalog cache, workspace view preference, settings-tab preference, feature switches, and request-identity rules. Host provider credentials and runtime hit statistics are not included. Mobile-access settings and recovery records are excluded; the mobile tab exports as the groups tab for v1 compatibility.',
         'settings.data.securityWarning': 'Security note: custom header values in identity rules are included in complete exports. Keep exported files secure.',
         'settings.data.exportHint': 'Paste complete data JSON or legacy model configuration JSON. Validation or write failures keep the existing data.',
         'settings.data.saved': 'Saved',
@@ -3225,6 +3236,7 @@ window.__ModuleLoader__.load({
         display: flex;
         align-items: center;
         gap: 4px;
+        flex-wrap: wrap;
         margin: 0 0 14px;
         border-bottom: 1px solid var(--dsw-alias-border-secondary, rgba(127, 127, 127, .22));
       }
@@ -3258,6 +3270,7 @@ window.__ModuleLoader__.load({
       }
       .dsh-toolbox-settings[data-tab="groups"] .dsh-toolbox-settings-page[data-page="groups"],
       .dsh-toolbox-settings[data-tab="identity"] .dsh-toolbox-settings-page[data-page="identity"],
+      .dsh-toolbox-settings[data-tab="mobileMode"] .dsh-toolbox-settings-page[data-page="mobileMode"],
       .dsh-toolbox-settings[data-tab="other"] .dsh-toolbox-settings-page[data-page="other"] {
         display: block;
       }
@@ -3722,6 +3735,61 @@ window.__ModuleLoader__.load({
       }
       [data-dsh-toolbox-workspace-flat-toggle="true"] svg {
         display: block;
+      }
+      .dsh-toolbox-mobile .dsh-toolbox-card {
+        background: var(--dsw-alias-bg-layer-1);
+        border-color: var(--dsw-alias-border-l1);
+      }
+      .dsh-toolbox-mobile .dsh-toolbox-muted { color: var(--dsw-alias-label-secondary); }
+      .dsh-toolbox-mobile p + p, .dsh-toolbox-mobile h3 + p { margin-top: 8px; }
+      .dsh-toolbox-mobile-list { max-height: 480px; overflow-y: auto; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+      .dsh-toolbox-mobile-search { width: 100%; margin-top: 12px; }
+      .dsh-toolbox-mobile-group { min-width: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
+      .dsh-toolbox-mobile-group-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--dsw-alias-bg-layer-2); border-radius: 8px 8px 0 0; }
+      .dsh-toolbox-mobile-group-head > input, .dsh-toolbox-mobile-row > input { flex: 0 0 auto; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--dsw-alias-brand-primary); }
+      .dsh-toolbox-mobile-group-toggle { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+      .dsh-toolbox-mobile-group-toggle:disabled { cursor: default; }
+      .dsh-toolbox-mobile-group-counts { display: flex; flex-direction: column; flex: 0 0 auto; gap: 3px; color: var(--dsw-alias-label-secondary); font-size: 11px; text-align: end; font-variant-numeric: tabular-nums; }
+      .dsh-toolbox-mobile-tree { list-style: none; margin: 0 0 0 10px; padding: 0 0 0 14px; border-inline-start: 1px solid var(--dsw-alias-border-l1); }
+      .dsh-toolbox-mobile-tree-root { margin: 0; padding: 0 12px; border-inline-start: 0; border-top: 1px solid var(--dsw-alias-border-l1); }
+      .dsh-toolbox-mobile-tree li { min-width: 0; }
+      .dsh-toolbox-mobile-row {
+        display: flex; align-items: flex-start; gap: 10px; padding: 9px 8px; min-height: 42px;
+        border-bottom: 1px solid var(--dsw-alias-border-l1); border-radius: 5px; cursor: pointer;
+      }
+      .dsh-toolbox-mobile-row:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsh-toolbox-mobile-row[data-selected="true"] { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent); }
+      .dsh-toolbox-mobile [data-mobile-single] > .dsh-toolbox-mobile-tree-root { border-top: 0; padding: 0 4px; }
+      .dsh-toolbox-mobile-titleline { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
+      .dsh-toolbox-mobile-name { flex: 1; min-width: 0; font-size: 13px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+      .dsh-toolbox-mobile-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; line-height: 20px; color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+      .dsh-toolbox-mobile-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+      .dsh-toolbox-mobile-badge[data-phase="active"] { color: var(--dsw-alias-state-success-primary); }
+      .dsh-toolbox-mobile-badge[data-phase="failed"] { color: var(--dsw-alias-state-error-primary); }
+      .dsh-toolbox-mobile-badge[data-phase="loading"], .dsh-toolbox-mobile-badge[data-phase="unloading"] { color: var(--dsw-alias-state-warn-primary); }
+      .dsh-toolbox-mobile-module { color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; overflow-wrap: anywhere; }
+      .dsh-toolbox-mobile-reason { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
+      .dsh-toolbox-mobile-tree li:last-child > .dsh-toolbox-mobile-row { border-bottom: 0; }
+      .dsh-toolbox-mobile-row[data-context-only="true"] strong { color: var(--dsw-alias-label-secondary); }
+      .dsh-toolbox-mobile-inherited { color: var(--dsw-alias-brand-primary); font-size: 12px; }
+      .dsh-toolbox-mobile-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+      .dsh-toolbox-mobile-state { margin-top: 10px; padding: 9px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 7px; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-1); overflow-wrap: anywhere; }
+      .dsh-toolbox-mobile-preview ul { margin: 6px 0 10px; padding-inline-start: 22px; }
+      .dsh-toolbox-mobile-preview li { margin-top: 4px; overflow-wrap: anywhere; }
+      @media (max-width: 560px) {
+        .dsh-toolbox-mobile-group-head { gap: 8px; padding: 8px; }
+        .dsh-toolbox-mobile-group-toggle { gap: 6px; }
+        .dsh-toolbox-mobile-group-counts { font-size: 10px; }
+        .dsh-toolbox-mobile-titleline { gap: 6px; }
+        .dsh-toolbox-mobile-row { gap: 8px; padding: 9px 4px; }
+        .dsh-toolbox-mobile-tree { padding-inline-start: 10px; margin-inline-start: 6px; }
+        .dsh-toolbox-mobile-tree-root { margin: 0; padding: 0 8px; }
+      }
+      .dsh-toolbox-mobile-detail { overflow-wrap: anywhere; font-size: 12px; }
+      .dsh-toolbox-mobile > .dsh-toolbox-row { margin-bottom: 14px; }
+      .dsh-toolbox-mobile .dsh-toolbox-identity-warn { color: var(--dsw-alias-state-warn-primary); }
+      .dsh-toolbox-mobile input:focus-visible, .dsh-toolbox-mobile button:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px;
       }
       `
 
@@ -5486,7 +5554,7 @@ window.__ModuleLoader__.load({
       const { sanitizeIdentityConfig } = __require("src/identity-core.js")
       const { createIdentityApi } = __require("src/identity-client.js")
       const { LAST_GROUPED_VIEW_KEY, GROUPED_VIEW_MODES, normalizeGroupBy } = __require("src/workspace-flat-toggle.js")
-      const { normalizeSettingsTab, SETTINGS_TAB_KEY } = __require("src/settings-preferences.js")
+      const { BACKUP_SETTINGS_TABS, normalizeSettingsTab, projectBackupSettingsTab, SETTINGS_TAB_KEY } = __require("src/settings-preferences.js")
       const { DEFAULT_FEATURE_SETTINGS, FEATURE_SETTINGS_KEY, loadFeatureSettingsResult, normalizeFeatureSettings, notifyFeatureSettings } = __require("src/feature-settings.js")
 
       const FULL_DATA_FORMAT = 'dsh-toolbox-data'
@@ -5597,7 +5665,7 @@ window.__ModuleLoader__.load({
       function normalizeSettings(raw) {
         rejectUnknownKeys(raw, SETTINGS_KEYS, 'local.settings')
         const tab = normalizeSettingsTab(raw.tab)
-        if (typeof raw.tab !== 'string' || tab === null) {
+        if (typeof raw.tab !== 'string' || !BACKUP_SETTINGS_TABS.includes(tab)) {
           throw new ToolboxDataError('invalid-settings-tab', 'The settings tab is invalid', 'local.settings.tab')
         }
         return { tab }
@@ -5720,7 +5788,7 @@ window.__ModuleLoader__.load({
           modelConfig: config.config,
           catalog: catalogPayload,
           workspace: { lastGroupedView: savedView ?? 'workspace' },
-          settings: { tab: normalizeSettingsTab(settingsTab) ?? savedTab ?? 'groups' },
+          settings: { tab: projectBackupSettingsTab(normalizeSettingsTab(settingsTab) ?? savedTab) },
           features: featureResult.settings,
         }
       }
@@ -5906,6 +5974,7 @@ window.__ModuleLoader__.load({
       const { loadCatalog, loadConfig, missingModelKeys, saveConfig, subscribeCatalog, subscribeConfig } = __require("src/model-storage.js")
       const { matchesQuery } = __require("src/model-groups.js")
       const { createIdentitySection } = __require("src/identity-client.js")
+      const { createMobileModeSettings } = __require("src/mobile-mode/settings.js")
       const { exportToolboxData, importToolboxData, resetToolboxData, ToolboxDataError, MAX_FULL_DATA_BYTES } = __require("src/toolbox-data.js")
       const { SETTINGS_TAB_KEY: SETTINGS_TAB_STORAGE_KEY, readSettingsTab: readSettingsTabValue, writeSettingsTab: writeSettingsTabValue } = __require("src/settings-preferences.js")
       const { readFeatureSettings, subscribeFeatureSettings, writeFeatureSettings } = __require("src/feature-settings.js")
@@ -5922,6 +5991,7 @@ window.__ModuleLoader__.load({
         const h = React.createElement
         const { useState, useEffect, useMemo, useCallback, useRef } = React
         const IdentitySection = createIdentitySection(React)
+        const MobileModeSection = createMobileModeSettings(React)
 
         return function SettingsPanel(props) {
           const t = props.t ?? ((key, params) => key)
@@ -6304,7 +6374,7 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'dsh-toolbox-settings-tabs', role: 'tablist', 'aria-label': t('settings.tabs.aria') },
-              ['groups', 'identity', 'other'].map((tab) =>
+              ['groups', 'identity', 'mobileMode', 'other'].map((tab) =>
                 h(
                   'button',
                   {
@@ -6721,6 +6791,13 @@ window.__ModuleLoader__.load({
               h(IdentitySection, { key: 'identity', t, win, refreshToken: identityRefreshToken }),
             ),
 
+            // Mobile presence and global plugin policy are host-owned, not browser backup data.
+            h(
+              'div',
+              { className: 'dsh-toolbox-settings-page', 'data-page': 'mobileMode' },
+              h(MobileModeSection, { client: props.mobileModeClient, active: activeTab === 'mobileMode', t, win }),
+            ),
+
             // Page: other settings and full plugin data
             h(
               'div',
@@ -6843,6 +6920,8 @@ window.__ModuleLoader__.load({
       const { createModelSelectorController } = __require("src/model-selector.js")
       const { createWorkspaceFlatToggleController } = __require("src/workspace-flat-toggle.js")
       const { createSettingsPanel } = __require("src/settings-panel.js")
+      const { installStyles } = __require("src/styles.js")
+      const { createMobileModeClient } = __require("src/mobile-mode/client.js")
       const { readFeatureSettings, subscribeFeatureSettings } = __require("src/feature-settings.js")
       const { NS, en, zh } = __require("src/i18n.js")
 
@@ -6959,32 +7038,35 @@ window.__ModuleLoader__.load({
           const t = helpers.t
           if (!helpers.React || !ctx.slots?.inject) return () => {}
 
+          const disposeStyles = installStyles(win?.document)
           const SettingsView = createSettingsPanel(helpers.React)
           const Component = (props) =>
             helpers.React.createElement(SettingsView, {
               ...props,
-              t,
+              t: props.t ?? t,
               storage,
               window: win,
+              mobileModeClient: helpers.mobileModeClient,
             })
-          const slotDisposer = ctx.slots.inject('settings.plugins.tab', () =>
-            ctx.slots.register(
-              {
-                name: 'settings.plugins.tab',
-                id: 'dsh-toolbox',
-                order: 20,
-                label: () => t('settings.tab'),
-                locale: NS,
-              },
-              Component,
-            ),
-          )
-          return () => {
+          const disposers = []
+          const registrations = [
+            { name: 'settings.section', id: 'dsh-toolbox', order: 20, label: () => t('settings.tab'), locale: NS },
+            { name: 'plugins.bundle.config', key: 'dsh-toolbox', locale: NS },
+          ]
+          for (const options of registrations) {
             try {
-              if (typeof slotDisposer === 'function') slotDisposer()
-            } catch {
-              // The slot owner may already be disposed during page teardown.
+              disposers.push(ctx.slots.inject(options.name, () => ctx.slots.register(options, Component)))
+            } catch (error) {
+              // One absent/broken outlet must not hide the other settings entry.
+              ctx.logger?.error?.(`[dsh-toolbox] settings registration failed: ${options.name}`, error)
             }
+          }
+          if (disposers.length === 0) disposeStyles()
+          return () => {
+            for (const dispose of disposers.reverse()) {
+              try { dispose?.() } catch { /* The slot owner may already be gone. */ }
+            }
+            disposeStyles()
           }
         },
       }
@@ -7041,7 +7123,10 @@ window.__ModuleLoader__.load({
           apply(ctx) {
             const t = ctx.locale.bind(NS)
             ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-toolbox: locale dictionaries')
-            const helpers = { React, t, ctx, controller: null, workspaceFlatToggle: null }
+            const mobileModeClient = createMobileModeClient({ window: typeof window !== 'undefined' ? window : null })
+            mobileModeClient.start()
+            ctx.effect(() => () => mobileModeClient.stop(), 'dsh-toolbox: mobile presence')
+            const helpers = { React, t, ctx, controller: null, workspaceFlatToggle: null, mobileModeClient }
             const offLocale = ctx.locale.subscribe(() => {
               const nextTranslator = ctx.locale.bind(NS)
               helpers.controller?.setTranslator(nextTranslator)
@@ -7080,6 +7165,685 @@ window.__ModuleLoader__.load({
         }
       }
       return { navigateToToolboxSettings, createToolbox, workspaceFlatToggleFeature, settingsPanelFeature, modelGroupsFeature, features }
+    }
+    __defs["src/mobile-mode/shared.js"] = () => {
+      /** Shared wire contract. No imports from Host modules belong in the browser bundle. */
+      const MOBILE_MODE_ROUTE = '/api/dsh-toolbox/mobile-mode'
+      const MOBILE_HEARTBEAT_MS = 20000
+      const MOBILE_LEAVE_GRACE_MS = 5000
+      const MOBILE_MODE_DEFAULTS = Object.freeze({ enabled: false, targets: Object.freeze([]), timeoutSeconds: 120 })
+
+      /** Reject malformed saved input instead of treating a truthy string as authorization. */
+      function normalizeMobileModeConfig(value = {}) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid-mobile-mode-config')
+        const enabled = value.enabled ?? false
+        const targets = value.targets ?? []
+        const timeoutSeconds = value.timeoutSeconds ?? 120
+        if (typeof enabled !== 'boolean') throw new Error('invalid-mobile-mode-enabled')
+        if (!Array.isArray(targets) || targets.length > 100 || targets.some(id => typeof id !== 'string' || !id.trim() || id.length > 256)) {
+          throw new Error('invalid-mobile-mode-targets')
+        }
+        if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 60 || timeoutSeconds > 600) throw new Error('invalid-mobile-mode-timeout')
+        return { enabled, targets: [...new Set(targets)], timeoutSeconds }
+      }
+      return { normalizeMobileModeConfig, MOBILE_MODE_ROUTE, MOBILE_HEARTBEAT_MS, MOBILE_LEAVE_GRACE_MS, MOBILE_MODE_DEFAULTS }
+    }
+    __defs["src/mobile-mode/plan.js"] = () => {
+      /** Pure selection planning, shared by Host admission and the settings preview. */
+      function buildStopPlan(plugins = [], targets = []) {
+        const byId = new Map(plugins.map(row => [row.entryId, row]))
+        const selected = new Set(targets)
+        const blockers = []
+        const blocked = new Set()
+        const addBlocker = (entryId, reason) => {
+          if (blocked.has(entryId)) return
+          blocked.add(entryId)
+          blockers.push({ entryId, reason })
+        }
+        for (const id of selected) {
+          const row = byId.get(id)
+          if (!row) { addBlocker(id, 'missing-entry'); continue }
+          if (!row.selectable) addBlocker(id, row.reason ?? 'not-manageable')
+          if (row.topologyKnown && (row.ancestorIds ?? []).includes(id)) addBlocker(id, 'invalid-topology')
+          if (plugins.some(child => child.protected && child.topologyKnown && child.ancestorIds?.includes(id))) addBlocker(id, 'protected-descendant')
+        }
+        const ancestorsOf = row => row?.topologyKnown ? row.ancestorIds ?? [] : []
+        const directEntryIds = [...selected].filter(id => !blocked.has(id) && !ancestorsOf(byId.get(id)).some(parent => selected.has(parent) && !blocked.has(parent)))
+        const direct = new Set(directEntryIds)
+        const indirectEffects = []
+        for (const row of plugins) {
+          if (direct.has(row.entryId)) continue
+          // ancestorIds are nearest first; the selected outermost owner is the one
+          // whose switch we actually change, not the nearest visual bundle heading.
+          const causedBy = ancestorsOf(row).find(id => direct.has(id))
+          if (causedBy) indirectEffects.push({ entryId: row.entryId, causedBy })
+        }
+        return {
+          selectedEntryIds: [...selected], directEntryIds, indirectEffects, blockers,
+          warnings: ['dependencies-unverified', ...(plugins.some(row => selected.has(row.entryId) && !row.topologyKnown) ? ['topology-unavailable'] : [])],
+        }
+      }
+
+      function isProtectedPlugin(moduleName = '', bundleName = '') {
+        return moduleName === 'dsh-toolbox' || bundleName === 'dsh-toolbox'
+          || moduleName.startsWith('@deepseek-ai/') || moduleName.startsWith('@agents-anywhere/')
+          || moduleName === 'dsh-jiuling-remote-desktop' || bundleName === 'dsh-jiuling-remote-desktop'
+          || /^@linxin666\/dsh-(?:remote-bridge|task-board-remote|ssh)$/u.test(moduleName)
+          || /(?:remote.*bridge|connection|tunnel)/iu.test(moduleName)
+      }
+
+      /** Join membership with verified Loader ownership; never infer from name or ':'. */
+      function projectPluginInventory(plugins, bundles, topology) {
+        const ownership = new Map()
+        for (const bundle of bundles) for (const row of bundle.rows ?? []) {
+          if (!row.entryId) continue
+          // An ambiguous bundle attribution is not safe for persistent restoration.
+          if (ownership.has(row.entryId)) ownership.set(row.entryId, null)
+          else ownership.set(row.entryId, bundle)
+        }
+        const nodes = new Map((topology?.source === 'loader' ? topology.entries : []).map(row => [row.entryId, row]))
+        const items = new Map(plugins.map(plugin => [plugin.entryId, plugin]))
+        for (const node of nodes.values()) if (!items.has(node.entryId)) items.set(node.entryId, { entryId: node.entryId, moduleName: node.moduleName, enabled: node.effectiveEnabled, readOnlyReason: 'unaddressable' })
+        const rows = [...items.values()].map(plugin => {
+          const node = nodes.get(plugin.entryId)
+          let bundle = ownership.get(plugin.entryId)
+          let inheritedBundle = false
+          if (!ownership.has(plugin.entryId) && node) {
+            for (const ancestor of node.ancestorIds) {
+              const candidate = ownership.get(ancestor)
+              if (candidate) { bundle = candidate; inheritedBundle = true; break }
+            }
+          }
+          const thirdParty = bundle?.official === false && bundle.availability === 'profile' && bundle.installed === true
+          const protectedPlugin = isProtectedPlugin(plugin.moduleName, bundle?.name) || plugin.readOnlyReason === 'management-required'
+          let reason = protectedPlugin ? 'protected-plugin' : plugin.readOnlyReason
+          if (!reason && !thirdParty) reason = 'not-profile-installed'
+          if (!reason && inheritedBundle) reason = 'parent-managed'
+          if (!reason && node?.ownEnabled === null) reason = 'conditional-enable'
+          return {
+            entryId: plugin.entryId, moduleName: plugin.moduleName, title: plugin.meta?.title,
+            bundleName: bundle?.name ?? '', bundleTitle: bundle?.meta?.title,
+            enabled: plugin.enabled === true, ownEnabled: node ? node.ownEnabled : plugin.enabled === true,
+            fiberPhase: plugin.fiberPhase ?? null, selectable: !reason, ...(reason ? { reason } : {}),
+            protected: protectedPlugin, visible: thirdParty === true,
+            topologyKnown: !!node, parentId: node?.parentId ?? null, ancestorIds: node?.ancestorIds ?? [],
+            isGroup: node?.isGroup === true,
+          }
+        })
+        for (const row of rows) {
+          if (!row.selectable) continue
+          if (rows.some(child => child.protected && child.topologyKnown && child.ancestorIds.includes(row.entryId))) {
+            row.selectable = false
+            row.reason = 'protected-descendant'
+          }
+        }
+        return rows
+      }
+      return { buildStopPlan, isProtectedPlugin, projectPluginInventory }
+    }
+    __defs["src/mobile-mode/client.js"] = () => {
+      const { MOBILE_MODE_ROUTE, MOBILE_HEARTBEAT_MS, normalizeMobileModeConfig } = __require("src/mobile-mode/shared.js")
+
+      function isPhoneBrowser(navigator) {
+        if (navigator?.userAgentData?.mobile === true) return true
+        return /iPhone|iPod|Android[^\n]*Mobile|Windows Phone/iu.test(navigator?.userAgent ?? '')
+      }
+
+      function pageIdentity(win) {
+        if (win?.crypto?.randomUUID) return win.crypto.randomUUID()
+        if (win?.crypto?.getRandomValues) {
+          const bytes = win.crypto.getRandomValues(new Uint8Array(16))
+          return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+        }
+        return null
+      }
+
+      /** One lease per document, not per localStorage key (tabs must not overwrite each other). */
+      function createMobileModeClient({ window: win, fetchImpl = win?.fetch?.bind(win) } = {}) {
+        const listeners = new Set()
+        const mobile = isPhoneBrowser(win?.navigator)
+        const pageId = pageIdentity(win)
+        let snapshot = {
+          available: false, writable: false, revision: 0,
+          config: normalizeMobileModeConfig(), status: 'unavailable', onlineCount: 0,
+          plugins: [], pending: [], issues: [], mobile, error: null,
+        }
+        let closed = false
+        let started = false
+        let pageActive = true
+        let interval
+        let heartbeatInFlight = false
+        let lastApplied = 0
+        let serial = 0
+        let presenceSequence = 0
+        const requests = new Set()
+        const publish = value => {
+          snapshot = { ...snapshot, ...value, mobile }
+          for (const listener of [...listeners]) listener()
+        }
+
+        const request = async (action, input = {}, { keepalive = false } = {}) => {
+          if (typeof fetchImpl !== 'function') throw new Error('mobile-mode-transport-unavailable')
+          const controller = new AbortController()
+          requests.add(controller)
+          const timer = win?.setTimeout?.(() => controller.abort(), 10000)
+          try {
+            const response = await fetchImpl(MOBILE_MODE_ROUTE, {
+              method: 'POST', credentials: 'same-origin', cache: 'no-store',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ action, ...input }), signal: controller.signal, keepalive,
+            })
+            if (response.status === 404) throw new Error('mobile-mode-host-not-loaded: restart DSH to load the updated Toolbox host')
+            const body = await response.json()
+            if (!response.ok || !body?.ok) throw new Error(body?.error?.message ?? `mobile-mode-http-${response.status}`)
+            if (!body.value || typeof body.value !== 'object' || !body.value.config) throw new Error('mobile-mode-invalid-response')
+            return body.value
+          } finally {
+            win?.clearTimeout?.(timer)
+            requests.delete(controller)
+          }
+        }
+        const update = async (action, input) => {
+          const own = ++serial
+          try {
+            const value = await request(action, input)
+            const newInstance = typeof value.instanceId === 'string' && value.instanceId !== snapshot.instanceId
+            const newerRevision = Number.isSafeInteger(value.revision) && value.revision > snapshot.revision
+            const notOlderRevision = !Number.isSafeInteger(value.revision) || value.revision >= snapshot.revision
+            if (!closed && value.available === false && own >= lastApplied) {
+              // Availability is not configuration. Losing dependencies must remain
+              // visible even when the unavailable snapshot has no revision/document.
+              lastApplied = own
+              publish({ ...value, instanceId: snapshot.instanceId, config: snapshot.config, revision: snapshot.revision, error: null })
+            } else if (!closed && (newInstance ? own >= lastApplied : newerRevision || (notOlderRevision && own >= lastApplied))) {
+              lastApplied = Math.max(lastApplied, own)
+              publish({ ...value, error: null })
+            }
+            return value
+          } catch (error) {
+            if (!closed && own >= lastApplied) {
+              lastApplied = own
+              publish({ available: false, writable: false, error: error?.message ?? String(error) })
+            }
+            throw error
+          }
+        }
+        const heartbeat = async () => {
+          if (closed || !mobile || !pageId || !pageActive || win?.document?.visibilityState === 'hidden' || heartbeatInFlight) return
+          heartbeatInFlight = true
+          try { await update('heartbeat', { pageId, mobile: true, sequence: ++presenceSequence }) } catch { /* UI shows the failure; TTL recovers offline leases. */ }
+          finally { heartbeatInFlight = false }
+        }
+        const leave = () => {
+          if (!mobile || !pageId || !started) return
+          // keepalive is best effort; the server's TTL is the authoritative fallback.
+          void request('leave', { pageId, mobile: true, sequence: ++presenceSequence }, { keepalive: true }).catch(() => {})
+        }
+        const pagehide = () => { pageActive = false; leave() }
+        const pageshow = () => { pageActive = true; void heartbeat() }
+        const visibility = () => { if (win?.document?.visibilityState !== 'hidden') void heartbeat() }
+        return {
+          getSnapshot: () => snapshot,
+          subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+          refresh: () => update('status'),
+          configure: (value, revision) => update('configure', { value: normalizeMobileModeConfig(value), revision }),
+          start() {
+            if (started || closed || !win) return
+            started = true
+            if (!mobile || !pageId) return
+            win.addEventListener?.('pagehide', pagehide)
+            win.addEventListener?.('pageshow', pageshow)
+            win.addEventListener?.('online', pageshow)
+            win.document?.addEventListener?.('visibilitychange', visibility)
+            interval = win.setInterval?.(() => { void heartbeat() }, MOBILE_HEARTBEAT_MS)
+            void heartbeat()
+          },
+          stop() {
+            if (closed) return
+            closed = true
+            win?.clearInterval?.(interval)
+            win?.removeEventListener?.('pagehide', pagehide)
+            win?.removeEventListener?.('pageshow', pageshow)
+            win?.removeEventListener?.('online', pageshow)
+            win?.document?.removeEventListener?.('visibilitychange', visibility)
+            for (const controller of requests) controller.abort()
+            leave()
+            listeners.clear()
+          },
+        }
+      }
+      return { isPhoneBrowser, createMobileModeClient }
+    }
+    __defs["src/mobile-mode/settings.js"] = () => {
+      const { buildStopPlan } = __require("src/mobile-mode/plan.js")
+
+      function titleOf(value, fallback, language) {
+        if (typeof value === 'string') return value
+        return value?.[language] ?? value?.[language?.split('-')[0]] ?? value?.en ?? fallback
+      }
+
+      // Only explicit Loader relationships count; bundle and module names imply no ancestry.
+      function ancestorsOf(row, byId) {
+        if (!row.topologyKnown) return []
+        const ids = new Set((row.ancestorIds ?? []).filter(id => id !== row.entryId))
+        const seen = new Set([row.entryId])
+        let parentId = row.parentId
+        while (parentId && !seen.has(parentId)) {
+          seen.add(parentId)
+          ids.add(parentId)
+          parentId = byId.get(parentId)?.parentId
+        }
+        return [...ids]
+      }
+
+      function createMobileModeSettings(React) {
+        const h = React.createElement
+        const { useEffect, useState } = React
+        const checkRef = mixed => node => { if (node) node.indeterminate = mixed }
+        return function MobileModeSettings({ client, active, t, win }) {
+          const [snapshot, setSnapshot] = useState(() => client?.getSnapshot())
+          const [draft, setDraft] = useState(null)
+          const [revision, setRevision] = useState(null)
+          const [busy, setBusy] = useState(false)
+          const [notice, setNotice] = useState(null)
+          const [query, setQuery] = useState('')
+          const [expanded, setExpanded] = useState({})
+          useEffect(() => {
+            if (!client) return
+            setSnapshot(client.getSnapshot())
+            return client.subscribe(() => setSnapshot(client.getSnapshot()))
+          }, [client])
+          useEffect(() => {
+            if (!active || !client) return
+            void client.refresh().catch(() => {})
+            const timer = win?.setInterval?.(() => { void client.refresh().catch(() => {}) }, 10000)
+            return () => win?.clearInterval?.(timer)
+          }, [active, client, win])
+          const saved = snapshot?.config ?? { enabled: false, targets: [], timeoutSeconds: 120 }
+          const value = draft ?? saved
+          const targets = value.targets ?? []
+          const blocked = busy || !snapshot?.writable || !snapshot?.available
+          const allPlugins = snapshot?.plugins ?? []
+          const language = win?.document?.documentElement?.lang || win?.navigator?.language || 'en'
+          const byId = new Map(allPlugins.map(row => [row.entryId, row]))
+          const labelOf = row => titleOf(row?.title, row?.moduleName || row?.entryId || '', language)
+          const nameOf = id => byId.has(id) ? labelOf(byId.get(id)) : id
+          const ancestorMap = new Map(allPlugins.map(row => [row.entryId, ancestorsOf(row, byId)]))
+          const plan = buildStopPlan(allPlugins, targets)
+          const effects = new Map(plan.indirectEffects.map(effect => [effect.entryId, effect.causedBy]))
+          const inheritedBy = row => effects.get(row.entryId)
+          const reasonKeys = new Set(['protected-plugin', 'protected-descendant', 'parent-managed', 'conditional-enable', 'missing-entry', 'not-manageable', 'not-profile-installed', 'invalid-topology', 'unaddressable', 'management-required'])
+          const reasonText = reason => reasonKeys.has(reason) ? t(`mobile.reason.${reason}`) : reason
+          const phases = new Set(['pending', 'loading', 'active', 'failed', 'unloading'])
+          const phaseText = phase => t(`mobile.phase.${phases.has(phase) ? phase : phase === null ? 'inactive' : 'unknown'}`)
+          const enablementText = row => {
+            if (row.ownEnabled === null) return t('mobile.ownConditional')
+            if (!(row.ownEnabled ?? row.enabled)) return t('mobile.ownOff')
+            if (!row.enabled) return t(ancestorMap.get(row.entryId)?.length ? 'mobile.stoppedWithParent' : 'mobile.ownOnInactive')
+            return t('mobile.ownOn')
+          }
+          const search = query.trim().toLocaleLowerCase()
+          const matches = new Set(allPlugins.filter(row => !search || `${labelOf(row)} ${row.moduleName} ${row.entryId} ${titleOf(row.bundleTitle, row.bundleName ?? '', language)}`.toLocaleLowerCase().includes(search)).map(row => row.entryId))
+          const visible = new Set(matches)
+          for (const id of matches) for (const ancestorId of ancestorMap.get(id) ?? []) if (byId.has(ancestorId)) visible.add(ancestorId)
+          const groups = new Map()
+          const bundleSizes = new Map()
+          for (const row of allPlugins) {
+            const key = row.bundleName ?? ''
+            bundleSizes.set(key, (bundleSizes.get(key) ?? 0) + 1)
+            if (!visible.has(row.entryId)) continue
+            if (!groups.has(key)) groups.set(key, { key, title: titleOf(row.bundleTitle, key || t('mobile.groupUnknown'), language), rows: [] })
+            groups.get(key).rows.push(row)
+          }
+          useEffect(() => {
+            setExpanded(previous => {
+              const additions = allPlugins.filter(row => (targets.includes(row.entryId) || effects.has(row.entryId)) && !Object.hasOwn(previous, row.bundleName ?? ''))
+              return additions.length ? { ...previous, ...Object.fromEntries(additions.map(row => [row.bundleName ?? '', true])) } : previous
+            })
+          }, [allPlugins, targets])
+          const edit = patch => {
+            if (!draft) setRevision(snapshot?.revision)
+            setDraft({ ...value, ...patch })
+            setNotice(null)
+          }
+          const toggle = id => edit({ targets: targets.includes(id) ? targets.filter(item => item !== id) : [...targets, id] })
+          const save = async () => {
+            if (!client || blocked || (value.enabled && plan.blockers.length)) return
+            // This toggle delegates authority to change other plugins; it remains user-only.
+            if (value.enabled && (!saved.enabled || targets.some(id => !saved.targets.includes(id)))) {
+              if (typeof win?.confirm !== 'function' || !win.confirm(t('mobile.confirm'))) return
+            }
+            setBusy(true)
+            setNotice(null)
+            try {
+              await client.configure(value, revision ?? snapshot.revision)
+              setDraft(null)
+              setRevision(null)
+              setNotice({ text: t('mobile.saved'), kind: 'ok' })
+            } catch (error) {
+              setNotice({ text: t('mobile.error', { message: error.message }), kind: 'error' })
+            } finally { setBusy(false) }
+          }
+          const refresh = async () => {
+            if (!client || busy) return
+            setBusy(true)
+            try {
+              await client.refresh()
+              setDraft(null)
+              setRevision(null)
+              setNotice(null)
+            } catch (error) { setNotice({ text: t('mobile.error', { message: error.message }), kind: 'error' }) }
+            finally { setBusy(false) }
+          }
+          const missing = targets.filter(id => !byId.has(id))
+          const status = snapshot?.status ?? 'unavailable'
+          const renderGroup = group => {
+            const hasSelection = group.rows.some(row => targets.includes(row.entryId) || inheritedBy(row))
+            const open = search ? true : expanded[group.key] ?? hasSelection
+            // Bulk selection is an explicit snapshot of currently editable matches,
+            // never a bundle rule and never an implicit subscription to future rows.
+            const candidates = group.rows.filter(row => matches.has(row.entryId) && row.selectable && !inheritedBy(row))
+            const selectableMatches = group.rows.filter(row => matches.has(row.entryId) && row.selectable)
+            const selectedCount = selectableMatches.filter(row => targets.includes(row.entryId)).length
+            const coveredCount = selectableMatches.filter(row => targets.includes(row.entryId) || inheritedBy(row)).length
+            const checked = selectableMatches.length > 0 && coveredCount === selectableMatches.length
+            const mixed = coveredCount > 0 && !checked
+            const changeableCount = checked ? selectedCount : candidates.length
+            const toggleGroup = () => {
+              const ids = new Set((checked ? selectableMatches : candidates).map(row => row.entryId))
+              edit({ targets: checked ? targets.filter(id => !ids.has(id)) : [...new Set([...targets, ...ids])] })
+            }
+            const rendered = new Set()
+            const renderRow = row => {
+              if (rendered.has(row.entryId)) return null
+              rendered.add(row.entryId)
+              const inherited = inheritedBy(row)
+              const selected = targets.includes(row.entryId)
+              const rowChecked = selected || !!inherited
+              const partial = !rowChecked && allPlugins.some(child => ancestorMap.get(child.entryId)?.includes(row.entryId) && (targets.includes(child.entryId) || inheritedBy(child)))
+              // Only known plugin ancestors are user-facing. Loader roots such as
+              // 'include' are structural implementation details, not useful labels.
+              const ancestorLabels = (ancestorMap.get(row.entryId) ?? []).filter(id => byId.has(id) && !byId.get(id).isGroup && byId.get(id).bundleName !== row.bundleName).reverse().map(nameOf)
+              const children = group.rows.filter(child => child.topologyKnown && child.parentId === row.entryId)
+              const cause = Array.isArray(inherited) ? inherited.map(nameOf).join(', ') : nameOf(inherited)
+              const label = labelOf(row)
+              const showModule = row.moduleName && row.moduleName !== label && !(bundleSizes.get(group.key) > 1 && row.moduleName === group.key && group.title !== group.key)
+              const own = row.ownEnabled ?? row.enabled
+              const normalRunning = row.ownEnabled !== null && own === true && row.enabled && row.fiberPhase === 'active'
+              const normalOff = row.ownEnabled !== null && own === false && row.fiberPhase === null
+              const stateLabel = normalOff ? t('mobile.off') : phaseText(row.fiberPhase)
+              const stateDetail = `${enablementText(row)} · ${t('mobile.runtimeState', { state: phaseText(row.fiberPhase) })}`
+              return h('li', { key: row.entryId, 'data-mobile-node': row.entryId },
+                h('label', { className: 'dsh-toolbox-mobile-row', 'data-selected': rowChecked ? 'true' : undefined, 'data-context-only': search && !matches.has(row.entryId) ? true : undefined },
+                  h('input', { type: 'checkbox', checked: rowChecked, ref: checkRef(partial), 'aria-checked': partial ? 'mixed' : rowChecked,
+                    'data-mobile-target': row.entryId, 'data-explicit': selected, 'data-inherited': !!inherited,
+                    disabled: blocked || !!inherited || (!row.selectable && !selected), onChange: () => toggle(row.entryId) }),
+                  h('span', { className: 'dsh-toolbox-mobile-copy' },
+                    h('span', { className: 'dsh-toolbox-mobile-titleline' },
+                      h('strong', { className: 'dsh-toolbox-mobile-name', title: row.moduleName }, label),
+                      h('span', { className: 'dsh-toolbox-mobile-badge', 'data-phase': normalOff ? 'off' : row.fiberPhase ?? 'unknown',
+                        'data-mobile-runtime': true, title: stateDetail, 'aria-label': stateDetail }, stateLabel)),
+                    showModule ? h('span', { className: 'dsh-toolbox-mobile-module', title: row.moduleName }, row.moduleName) : null,
+                    ancestorLabels.length ? h('span', { className: 'dsh-toolbox-muted', 'data-mobile-ancestor': true }, t('mobile.ancestorPath', { path: ancestorLabels.join(' / ') })) : null,
+                    inherited ? h('span', { className: 'dsh-toolbox-mobile-inherited' }, t(selected ? 'mobile.inheritedExplicit' : 'mobile.inherited', { parent: cause })) : null,
+                    !row.selectable ? h('span', { className: 'dsh-toolbox-mobile-reason' }, t('mobile.protected', { reason: reasonText(row.reason ?? 'protected') })) : null,
+                    !normalRunning && !normalOff ? h('span', { className: 'dsh-toolbox-muted', 'data-mobile-enablement': true }, enablementText(row)) : null)),
+                children.length ? h('ul', { className: 'dsh-toolbox-mobile-tree' }, children.map(renderRow)) : null)
+            }
+            const roots = group.rows.filter(row => !row.topologyKnown || !group.rows.some(parent => parent.entryId === row.parentId))
+            const tree = roots.map(renderRow)
+            // Malformed cyclic topology must not hide rows or recurse forever.
+            for (const row of group.rows) if (!rendered.has(row.entryId)) tree.push(renderRow(row))
+            // A singleton needs only its own checkbox and details. Count the complete
+            // inventory, not search matches, so filtering never changes group meaning.
+            if (bundleSizes.get(group.key) === 1) {
+              return h('div', { key: group.key, className: 'dsh-toolbox-mobile-group', 'data-mobile-single': group.key },
+                h('ul', { className: 'dsh-toolbox-mobile-tree dsh-toolbox-mobile-tree-root' }, tree))
+            }
+            return h('section', { key: group.key, className: 'dsh-toolbox-mobile-group', 'data-mobile-group': group.key },
+              h('div', { className: 'dsh-toolbox-mobile-group-head' },
+                h('input', { type: 'checkbox', checked, ref: checkRef(mixed), 'aria-checked': mixed ? 'mixed' : checked,
+                  'aria-label': t(checked ? (search ? 'mobile.groupClearMatches' : 'mobile.groupClear') : (search ? 'mobile.groupSelectMatches' : 'mobile.groupSelect'), { name: group.title, count: changeableCount }),
+                  'data-mobile-group-select': group.key, disabled: blocked || !changeableCount, onChange: toggleGroup }),
+                h('button', { type: 'button', className: 'dsh-toolbox-mobile-group-toggle', 'data-mobile-group-toggle': group.key, 'aria-expanded': open,
+                  onClick: () => setExpanded({ ...expanded, [group.key]: !open }), disabled: busy || !!search },
+                h('span', { 'aria-hidden': true }, open ? '▾' : '▸'),
+                h('span', { className: 'dsh-toolbox-mobile-copy' }, h('strong', null, group.title), group.title !== group.key && group.key ? h('span', { className: 'dsh-toolbox-muted' }, group.key) : null),
+                h('span', { className: 'dsh-toolbox-mobile-group-counts' },
+                  h('span', null, t('mobile.groupCounts', { selected: selectedCount, total: selectableMatches.length })),
+                  coveredCount > selectedCount ? h('span', { className: 'dsh-toolbox-muted' }, t('mobile.groupCovered', { count: coveredCount })) : null))),
+              open ? h('ul', { className: 'dsh-toolbox-mobile-tree dsh-toolbox-mobile-tree-root' }, tree) : null)
+          }
+          return h('div', { className: 'dsh-toolbox-mobile', 'data-mobile-mode': true },
+            h('div', { className: 'dsh-toolbox-card' },
+              h('h3', { className: 'dsh-toolbox-card-title' }, t('mobile.title')),
+              h('p', { className: 'dsh-toolbox-muted' }, t('mobile.scope')),
+              h('label', { className: 'dsh-toolbox-pref' },
+                h('span', { className: 'dsh-toolbox-pref-title' }, t('mobile.enabled')),
+                h('input', { type: 'checkbox', role: 'switch', 'aria-checked': value.enabled, 'data-mobile-enabled': true,
+                  className: 'dsh-toolbox-switch', checked: value.enabled, disabled: blocked,
+                  onChange: event => edit({ enabled: event.target.checked }) })),
+              h('label', { className: 'dsh-toolbox-pref' },
+                h('span', null, t('mobile.timeout')),
+                h('input', { type: 'number', min: 60, max: 600, step: 1, className: 'dsh-toolbox-input',
+                  style: { width: 110 }, value: value.timeoutSeconds, disabled: blocked, 'data-mobile-timeout': true,
+                  onChange: event => edit({ timeoutSeconds: event.target.value === '' ? '' : Number(event.target.value) }) })),
+              h('p', { className: 'dsh-toolbox-muted' }, t('mobile.timeoutHint')),
+              h('p', { className: 'dsh-toolbox-muted' }, t(snapshot?.mobile ? 'mobile.devicePhone' : 'mobile.deviceDesktop'))),
+            h('div', { className: 'dsh-toolbox-card' },
+              h('div', { className: 'dsh-toolbox-card-head' }, h('h3', { className: 'dsh-toolbox-card-title' }, t('mobile.list')),
+                h('span', { className: 'dsh-toolbox-count' }, t('mobile.count', { count: targets.length }))),
+              h('p', { className: 'dsh-toolbox-muted' }, t('mobile.listHint')),
+              h('input', { type: 'search', className: 'dsh-toolbox-input dsh-toolbox-mobile-search', value: query,
+                placeholder: t('mobile.search'), 'aria-label': t('mobile.search'), onChange: event => setQuery(event.target.value) }),
+              h('p', { className: 'dsh-toolbox-muted', 'data-mobile-selection-scope': true }, t(search ? 'mobile.searchScope' : 'mobile.groupScope')),
+              !snapshot?.available || (!allPlugins.length && (snapshot?.error || status === 'error')) ? h('p', { className: 'dsh-toolbox-mobile-state', 'data-mobile-inventory-state': 'unavailable' }, t('mobile.inventoryUnavailable'))
+                : !snapshot?.writable ? h('p', { className: 'dsh-toolbox-mobile-state', 'data-mobile-inventory-state': 'readonly' }, t('mobile.inventoryReadOnly')) : null,
+              snapshot?.topology?.source !== 'loader' ? h('p', { className: 'dsh-toolbox-identity-warn' }, t('mobile.topologyUnavailable')) : null,
+              h('div', { className: 'dsh-toolbox-mobile-list' },
+                [...groups.values()].map(renderGroup),
+                groups.size === 0 && snapshot?.available && snapshot?.writable && !snapshot?.error && status !== 'error' ? h('p', { className: 'dsh-toolbox-muted', 'data-mobile-empty': true }, t('mobile.empty')) : null,
+                missing.map(id => h('div', { key: id, className: 'dsh-toolbox-mobile-row' },
+                  h('span', { className: 'dsh-toolbox-mobile-copy' }, t('mobile.missing', { id })),
+                  h('button', { type: 'button', className: 'dsh-toolbox-button', disabled: blocked, onClick: () => toggle(id) }, t('mobile.remove')))))),
+            h('div', { className: 'dsh-toolbox-card dsh-toolbox-mobile-preview', 'data-mobile-preview': true },
+              h('h3', { className: 'dsh-toolbox-card-title' }, t('mobile.preview')),
+              h('p', null, t('mobile.previewDirect', { count: plan.directEntryIds.length })),
+              plan.directEntryIds.length ? h('ul', null, plan.directEntryIds.map(id => h('li', { key: id, 'data-mobile-direct': id }, nameOf(id)))) : null,
+              h('p', null, t('mobile.previewIndirect', { count: plan.indirectEffects.length })),
+              plan.indirectEffects.length ? h('ul', null, plan.indirectEffects.map(effect => h('li', { key: effect.entryId, 'data-mobile-indirect': effect.entryId }, t('mobile.previewEffect', { name: nameOf(effect.entryId), parent: Array.isArray(effect.causedBy) ? effect.causedBy.map(nameOf).join(', ') : nameOf(effect.causedBy) })))) : null,
+              plan.blockers.length ? h('div', { className: 'dsh-toolbox-mobile-state', 'data-mobile-blockers': true },
+                h('strong', null, t('mobile.previewBlocked')),
+                h('ul', null, plan.blockers.map((item, index) => h('li', { key: `${item.entryId}:${index}` }, t('mobile.previewBlocker', { name: nameOf(item.entryId), reason: reasonText(item.reason) }))))) : null,
+              snapshot?.topology?.dependenciesKnown !== true ? h('p', { className: 'dsh-toolbox-identity-warn' }, t('mobile.dependenciesUnknown')) : null,
+              plan.warnings.filter(warning => warning !== 'dependencies-unverified' && (warning !== 'topology-unavailable' || snapshot?.topology?.source === 'loader')).map((warning, index) => h('p', { key: index, className: 'dsh-toolbox-identity-warn' }, warning === 'topology-unavailable' ? t('mobile.topologyUnavailable') : t('mobile.previewWarning', { warning })))),
+            h('div', { className: 'dsh-toolbox-row' },
+              h('button', { type: 'button', className: 'dsh-toolbox-button', 'data-variant': 'primary', 'data-mobile-save': true,
+                disabled: blocked || !draft || (value.enabled && plan.blockers.length > 0), onClick: save }, t('mobile.save')),
+              h('button', { type: 'button', className: 'dsh-toolbox-button', disabled: busy || !client, onClick: refresh }, t('mobile.refresh'))),
+            notice ? h('p', { className: 'dsh-toolbox-notice', 'data-kind': notice.kind, role: 'status' }, notice.text) : null,
+            snapshot?.error ? h('p', { className: 'dsh-toolbox-notice', 'data-kind': 'error', role: 'alert' }, t('mobile.error', { message: snapshot.error })) : null,
+            h('div', { className: 'dsh-toolbox-card', role: 'status' },
+              h('p', null, t('mobile.status', { status: t(`mobile.status.${status}`), count: snapshot?.onlineCount ?? 0 })),
+              h('h4', null, t('mobile.pending', { count: snapshot?.pending?.length ?? 0 })),
+              (snapshot?.pending ?? []).map(row => h('p', { key: row.entryId, className: 'dsh-toolbox-mobile-detail' }, `${row.moduleName ?? row.entryId}: ${row.reason ?? row.state ?? ''}`)),
+              (snapshot?.issues?.length ?? 0) > 0 ? h('h4', null, t('mobile.issues')) : null,
+              (snapshot?.issues ?? []).map((issue, index) => h('p', { key: index, className: 'dsh-toolbox-mobile-detail' }, `${issue.entryId ?? ''} ${issue.message ?? issue.code}`))),
+            h('p', { className: 'dsh-toolbox-identity-warn' }, t('mobile.lifecycle')),
+            h('p', { className: 'dsh-toolbox-muted' }, t('mobile.backup')))
+        }
+      }
+      return { createMobileModeSettings }
+    }
+    __defs["src/mobile-mode/locales.js"] = () => {
+      const zhMobile = {
+        'settings.tabs.mobileMode': '手机访问',
+        'mobile.title': '手机访问期间停用插件',
+        'mobile.enabled': '自动停用所选插件',
+        'mobile.scope': '全局生效：同一 profile 的电脑页面也会停用这些插件。默认关闭，名单为空时不改变任何插件。',
+        'mobile.timeout': '无心跳恢复等待（秒）',
+        'mobile.timeoutHint': '60–600 秒，默认 120 秒。锁屏、后台冻结或断网超时也视为离线；正常离开等待 5 秒，避免刷新时反复开关。',
+        'mobile.list': '停用名单',
+        'mobile.search': '搜索插件名称或包名',
+        'mobile.listHint': '按安装包分组，缩进仅表示宿主确认的父子关系。停用父项会连带停止子项；分组勾选只保存当前条目，不是停用整个包。请避开模型提供方及基础能力。',
+        'mobile.groupUnknown': '未分组条目',
+        'mobile.groupSelect': '选择“{name}”当前可编辑的 {count} 个条目',
+        'mobile.groupSelectMatches': '仅选择“{name}”中搜索命中且可编辑的 {count} 个条目',
+        'mobile.groupCounts': '已选 {selected} / {total}',
+        'mobile.groupCovered': '含随父级覆盖 {count} 项',
+        'mobile.groupScope': '分组复选框只选择当前条目，不会自动选择以后新增的条目。取消分组会清除组内全部可选条目的显式选择；单独取消父项则保留原有子项选择。',
+        'mobile.groupClear': '清除“{name}”中 {count} 个条目的显式选择',
+        'mobile.groupClearMatches': '仅清除“{name}”中搜索命中的 {count} 个显式选择',
+        'mobile.ownOn': '自身开关：开启',
+        'mobile.ownOff': '自身开关：关闭',
+        'mobile.ownConditional': '自身开关：宿主条件控制',
+        'mobile.ownOnInactive': '自身开关开启，但当前未生效',
+        'mobile.stoppedWithParent': '自身开关开启；因父级停止而未运行',
+        'mobile.phase.pending': '等待启动',
+        'mobile.phase.loading': '正在加载',
+        'mobile.phase.active': '运行中',
+        'mobile.phase.failed': '启动失败',
+        'mobile.phase.unloading': '正在停止',
+        'mobile.phase.inactive': '未运行',
+        'mobile.phase.unknown': '宿主未提供',
+        'mobile.searchScope': '搜索期间，分组批选仅作用于命中且可编辑的条目；取消会清除命中的所有可选条目的显式选择，包含随父级停用的子项。祖先路径不参与批选；选择父项仍会连带停止其全部子项，请查看预览。',
+        'mobile.ancestorPath': '上级路径：{path}',
+        'mobile.inherited': '随父级“{parent}”停用，不能单独取消',
+        'mobile.inheritedExplicit': '随父级“{parent}”停用；保留原有显式选择',
+        'mobile.runtimeState': '运行状态：{state}',
+        'mobile.inventoryUnavailable': '宿主列表暂不可用，不能将此状态视为空名单。请刷新或检查下方错误。',
+        'mobile.inventoryReadOnly': '当前宿主配置只读，不能修改停用名单。',
+        'mobile.topologyUnavailable': '宿主父子关系暂不可用；不会根据名称猜测关系或预估连带停止。',
+        'mobile.dependenciesUnknown': '服务依赖关系尚未验证：即使不在父子树中，其它功能也可能因所选插件停用而受影响。',
+        'mobile.preview': '操作预览',
+        'mobile.previewDirect': '直接停用 {count} 个条目',
+        'mobile.previewIndirect': '随父级停止 {count} 个条目',
+        'mobile.previewEffect': '{name} — 随“{parent}”停止',
+        'mobile.previewBlocked': '以下项目阻止开启；请移出名单或关闭功能后保存',
+        'mobile.previewBlocker': '{name}：{reason}',
+        'mobile.previewWarning': '注意：{warning}',
+        'mobile.reason.protected-plugin': '受保护的插件',
+        'mobile.reason.protected-descendant': '包含受保护的后代，不能停用父项',
+        'mobile.reason.parent-managed': '由父项管理',
+        'mobile.reason.conditional-enable': '启用条件由宿主控制',
+        'mobile.reason.missing-entry': '条目当前不存在',
+        'mobile.reason.not-manageable': '条目不可管理',
+        'mobile.reason.not-profile-installed': '不是当前 profile 安装的第三方条目',
+        'mobile.reason.invalid-topology': '父子关系异常',
+        'mobile.reason.unaddressable': '条目不能独立设置',
+        'mobile.reason.management-required': '需要宿主管理能力',
+        'mobile.count': '已选 {count} 项',
+        'mobile.empty': '没有匹配的插件条目。',
+        'mobile.on': '已开启',
+        'mobile.off': '已关闭',
+        'mobile.protected': '不可选：{reason}',
+        'mobile.missing': '当前不可用的已选项：{id}',
+        'mobile.remove': '移出名单',
+        'mobile.save': '保存设置',
+        'mobile.refresh': '刷新状态',
+        'mobile.loading': '正在读取宿主状态…',
+        'mobile.saved': '设置已保存。运行结果请查看下方状态。',
+        'mobile.confirm': '允许手机访问时全局停用所选插件吗？这会影响电脑页面和相关功能。原本关闭的插件不会自动开启；请避开正在使用的模型提供方及连接插件。',
+        'mobile.error': '操作失败：{message}',
+        'mobile.status': '状态：{status} · 手机在线 {count} 页',
+        'mobile.devicePhone': '当前浏览器识别为手机；页面可见时每 20 秒发送心跳。',
+        'mobile.deviceDesktop': '当前浏览器未识别为手机，不触发停用。手机的“桌面网站”模式可能无法自动识别。',
+        'mobile.pending': '恢复记录（{count}）',
+        'mobile.issues': '需要注意',
+        'mobile.lifecycle': '停用或卸载 Toolbox 前，请先关闭这里的功能并保存，等待恢复记录清空。若宿主意外退出，恢复记录会保留，在 Toolbox 再次加载后处理。',
+        'mobile.backup': '本页为宿主配置，不包含在“其它设置”的基础数据备份与重置中。',
+        'mobile.status.disabled': '已关闭',
+        'mobile.status.idle': '等待手机访问',
+        'mobile.status.active': '手机模式运行中',
+        'mobile.status.recovering': '正在等待或处理恢复',
+        'mobile.status.error': '需要检查',
+        'mobile.status.unavailable': '宿主功能不可用',
+      }
+
+      const enMobile = {
+        'settings.tabs.mobileMode': 'Mobile access',
+        'mobile.title': 'Pause plugins during mobile access',
+        'mobile.enabled': 'Automatically disable selected plugins',
+        'mobile.scope': 'Profile-wide: desktop pages using this profile are also affected. Off by default; an empty selection changes nothing.',
+        'mobile.timeout': 'Restore after no heartbeat (seconds)',
+        'mobile.timeoutHint': '60–600 seconds; default 120. A locked, frozen background or disconnected phone also expires. Normal departures wait 5 seconds to tolerate refreshes.',
+        'mobile.list': 'Plugins to disable',
+        'mobile.search': 'Search plugin names or packages',
+        'mobile.listHint': 'Grouped by installed package; indentation shows only host-confirmed parent relationships. Stopping a parent also stops its children. Group checkboxes save individual entries, not a bundle switch. Avoid model providers and essential services.',
+        'mobile.groupUnknown': 'Ungrouped entries',
+        'mobile.groupSelect': 'Select {count} currently editable entries in {name}',
+        'mobile.groupSelectMatches': 'Select only {count} editable search matches in {name}',
+        'mobile.groupCounts': '{selected} / {total} selected',
+        'mobile.groupCovered': '{count} covered including parent effects',
+        'mobile.groupScope': 'Group checkboxes select current entries, never future additions. Clearing a group removes all selectable explicit choices in it; deselecting an individual parent retains earlier child choices.',
+        'mobile.groupClear': 'Clear {count} explicit choices in {name}',
+        'mobile.groupClearMatches': 'Clear only {count} explicit search matches in {name}',
+        'mobile.ownOn': 'Own switch: enabled',
+        'mobile.ownOff': 'Own switch: disabled',
+        'mobile.ownConditional': 'Own switch: host condition',
+        'mobile.ownOnInactive': 'Own switch enabled, but not currently effective',
+        'mobile.stoppedWithParent': 'Own switch enabled; not running because a parent is stopped',
+        'mobile.phase.pending': 'Waiting to start',
+        'mobile.phase.loading': 'Loading',
+        'mobile.phase.active': 'Running',
+        'mobile.phase.failed': 'Failed to start',
+        'mobile.phase.unloading': 'Stopping',
+        'mobile.phase.inactive': 'Not running',
+        'mobile.phase.unknown': 'Not provided by host',
+        'mobile.searchScope': 'During search, group selection affects only editable matches, not ancestor context rows. Clearing removes all matching selectable explicit choices, including children covered by a parent. Selecting a parent still stops all its children; check the preview.',
+        'mobile.ancestorPath': 'Ancestor path: {path}',
+        'mobile.inherited': 'Stops with parent {parent}; cannot be deselected separately',
+        'mobile.inheritedExplicit': 'Stops with parent {parent}; previous explicit selection is retained',
+        'mobile.runtimeState': 'Runtime state: {state}',
+        'mobile.inventoryUnavailable': 'The host inventory is unavailable, not an empty selection. Refresh or check the error below.',
+        'mobile.inventoryReadOnly': 'Host settings are read-only; the selection cannot be changed.',
+        'mobile.topologyUnavailable': 'Host parent relationships are unavailable. Relationships and indirect effects will not be guessed from names.',
+        'mobile.dependenciesUnknown': 'Service dependencies are unverified: other features outside this parent tree may also be affected when selected plugins stop.',
+        'mobile.preview': 'Operation preview',
+        'mobile.previewDirect': '{count} entries stopped directly',
+        'mobile.previewIndirect': '{count} entries stopped with a parent',
+        'mobile.previewEffect': '{name} — stops with {parent}',
+        'mobile.previewBlocked': 'These entries prevent enabling; remove them or switch the feature off before saving',
+        'mobile.previewBlocker': '{name}: {reason}',
+        'mobile.previewWarning': 'Note: {warning}',
+        'mobile.reason.protected-plugin': 'Protected plugin',
+        'mobile.reason.protected-descendant': 'Contains a protected descendant; this parent cannot be stopped',
+        'mobile.reason.parent-managed': 'Managed by its parent',
+        'mobile.reason.conditional-enable': 'Enablement is controlled by a host condition',
+        'mobile.reason.missing-entry': 'Entry currently missing',
+        'mobile.reason.not-manageable': 'Entry is not manageable',
+        'mobile.reason.not-profile-installed': 'Not a profile-installed third-party entry',
+        'mobile.reason.invalid-topology': 'Invalid parent relationships',
+        'mobile.reason.unaddressable': 'Entry cannot be configured independently',
+        'mobile.reason.management-required': 'Host management is required',
+        'mobile.count': '{count} selected',
+        'mobile.empty': 'No matching plugin entries.',
+        'mobile.on': 'Enabled',
+        'mobile.off': 'Disabled',
+        'mobile.protected': 'Unavailable: {reason}',
+        'mobile.missing': 'Selected entry currently unavailable: {id}',
+        'mobile.remove': 'Remove from selection',
+        'mobile.save': 'Save settings',
+        'mobile.refresh': 'Refresh status',
+        'mobile.loading': 'Reading host status…',
+        'mobile.saved': 'Settings saved. Check the runtime status below for the result.',
+        'mobile.confirm': 'Allow mobile visits to disable the selected plugins profile-wide? Desktop pages and related capabilities will also be affected. Previously disabled plugins will not be enabled. Avoid active model providers and connection plugins.',
+        'mobile.error': 'Operation failed: {message}',
+        'mobile.status': 'Status: {status} · {count} phone pages online',
+        'mobile.devicePhone': 'This browser is recognized as a phone; visible pages send a heartbeat every 20 seconds.',
+        'mobile.deviceDesktop': 'This browser is not recognized as a phone and does not trigger disabling. A phone in desktop-site mode may not be recognized.',
+        'mobile.pending': 'Recovery records ({count})',
+        'mobile.issues': 'Needs attention',
+        'mobile.lifecycle': 'Before disabling or removing Toolbox, switch this feature off and save, then wait for recovery records to clear. After an unexpected host shutdown, records remain for the next Toolbox activation.',
+        'mobile.backup': 'These host settings are excluded from the basic backup and reset under Other settings.',
+        'mobile.status.disabled': 'Off',
+        'mobile.status.idle': 'Waiting for mobile access',
+        'mobile.status.active': 'Mobile mode active',
+        'mobile.status.recovering': 'Waiting for or processing recovery',
+        'mobile.status.error': 'Needs attention',
+        'mobile.status.unavailable': 'Host capability unavailable',
+      }
+      return { zhMobile, enMobile }
     }
     const { createToolbox } = __require('src/features.js')
     const toolbox = createToolbox({ React })

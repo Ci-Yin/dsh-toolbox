@@ -30,7 +30,7 @@ function identitySnapshot() {
   }
 }
 
-test('the settings page renders three sub-page tabs with configuration data only in other settings', () => {
+test('the settings page renders four sub-page tabs with configuration data only in other settings', () => {
   const Panel = createSettingsPanel(React)
   const html = renderToStaticMarkup(React.createElement(Panel, { t, storage: fixtureStorage() }))
   assert.match(html, /role="tablist"/u)
@@ -71,7 +71,7 @@ test('clicking the identity tab switches the page and remembers the choice', asy
   const tabs = [...dom.window.document.querySelectorAll('.dsh-toolbox-settings-tab')]
   assert.deepEqual(
     tabs.map((tab) => tab.textContent),
-    ['模型分组', '请求身份改写', '其它设置'],
+    ['模型分组', '请求身份改写', '手机访问', '其它设置'],
   )
   assert.equal(tabs[0].getAttribute('aria-selected'), 'true')
 
@@ -87,10 +87,10 @@ test('clicking the identity tab switches the page and remembers the choice', asy
   // The groups page stays mounted (CSS hides it) so its edits are not lost.
   assert.ok(dom.window.document.querySelector('[data-page="groups"]'))
   await act(async () => {
-    tabs[2].click()
+    tabs.find(tab => tab.dataset.tab === 'other').click()
   })
   assert.equal(container.getAttribute('data-tab'), 'other')
-  assert.equal(tabs[2].getAttribute('aria-selected'), 'true')
+  assert.equal(tabs.find(tab => tab.dataset.tab === 'other').getAttribute('aria-selected'), 'true')
   assert.equal(storage.getItem(SETTINGS_TAB_KEY), 'other')
 
   await act(async () => {

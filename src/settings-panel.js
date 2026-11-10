@@ -28,6 +28,7 @@ import {
 } from './model-storage.js'
 import { matchesQuery } from './model-groups.js'
 import { createIdentitySection } from './identity-client.js'
+import { createMobileModeSettings } from './mobile-mode/settings.js'
 import {
   exportToolboxData,
   importToolboxData,
@@ -58,6 +59,7 @@ export function createSettingsPanel(React) {
   const h = React.createElement
   const { useState, useEffect, useMemo, useCallback, useRef } = React
   const IdentitySection = createIdentitySection(React)
+  const MobileModeSection = createMobileModeSettings(React)
 
   return function SettingsPanel(props) {
     const t = props.t ?? ((key, params) => key)
@@ -440,7 +442,7 @@ export function createSettingsPanel(React) {
       h(
         'div',
         { className: 'dsh-toolbox-settings-tabs', role: 'tablist', 'aria-label': t('settings.tabs.aria') },
-        ['groups', 'identity', 'other'].map((tab) =>
+        ['groups', 'identity', 'mobileMode', 'other'].map((tab) =>
           h(
             'button',
             {
@@ -855,6 +857,13 @@ export function createSettingsPanel(React) {
         'div',
         { className: 'dsh-toolbox-settings-page', 'data-page': 'identity' },
         h(IdentitySection, { key: 'identity', t, win, refreshToken: identityRefreshToken }),
+      ),
+
+      // Mobile presence and global plugin policy are host-owned, not browser backup data.
+      h(
+        'div',
+        { className: 'dsh-toolbox-settings-page', 'data-page': 'mobileMode' },
+        h(MobileModeSection, { client: props.mobileModeClient, active: activeTab === 'mobileMode', t, win }),
       ),
 
       // Page: other settings and full plugin data

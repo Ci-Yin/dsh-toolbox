@@ -1,6 +1,6 @@
 {
   "meta.title": "DSH Toolbox",
-  "meta.description": "模型选择器增强（搜索与自定义分组）与请求身份改写（User-Agent / 请求头），并提供其它设置与完整数据管理。",
+  "meta.description": "模型分组、请求身份改写、工作区快捷切换与手机访问插件控制。",
   "search.placeholder": "搜索模型、提供方或 ID…",
   "search.clear": "清除搜索",
   "search.aria": "搜索模型",
@@ -104,5 +104,9 @@
   "settings.missing.remove": "清理全部失效项",
   "settings.missing.one": "清理",
   "settings.emptyCatalog": "模型目录还是空的。打开一次模型选择器后再回来。",
-  "settings.saved": "配置已保存"
+  "settings.saved": "配置已保存",
+  "meta": {
+    "title": "DSH Toolbox",
+    "description": "模型分组、请求身份改写、工作区快捷切换与手机访问插件控制。"
+  }
 }

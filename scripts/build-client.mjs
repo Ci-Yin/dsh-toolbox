@@ -29,6 +29,11 @@ const modules = [
   'src/toolbox-data.js',
   'src/settings-panel.js',
   'src/features.js',
+  'src/mobile-mode/shared.js',
+  'src/mobile-mode/plan.js',
+  'src/mobile-mode/client.js',
+  'src/mobile-mode/settings.js',
+  'src/mobile-mode/locales.js',
 ]
 
 function resolveModule(fromId, specifier) {

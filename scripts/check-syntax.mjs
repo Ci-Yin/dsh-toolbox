@@ -33,6 +33,22 @@ const files = [
   'test/identity-client.test.js',
   'test/identity-entry.test.js',
   'test/client-bundle.test.js',
+  'src/mobile-mode/client.js',
+  'src/mobile-mode/controller.js',
+  'src/mobile-mode/host.js',
+  'src/mobile-mode/locales.js',
+  'src/mobile-mode/plan.js',
+  'src/mobile-mode/settings.js',
+  'src/mobile-mode/shared.js',
+  'src/mobile-mode/topology.js',
+  'test/mobile-mode-client.test.js',
+  'test/mobile-mode-controller.test.js',
+  'test/mobile-mode-hierarchy.test.js',
+  'test/mobile-mode-host.test.js',
+  'test/mobile-mode-integration.test.js',
+  'test/mobile-mode-plan.test.js',
+  'test/mobile-mode-settings.test.js',
+  'test/mobile-mode-topology.test.js',
 ]
 
 for (const file of files) {

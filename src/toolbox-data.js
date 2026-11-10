@@ -22,7 +22,7 @@ import {
 import { sanitizeIdentityConfig } from './identity-core.js'
 import { createIdentityApi } from './identity-client.js'
 import { LAST_GROUPED_VIEW_KEY, GROUPED_VIEW_MODES, normalizeGroupBy } from './workspace-flat-toggle.js'
-import { normalizeSettingsTab, SETTINGS_TAB_KEY } from './settings-preferences.js'
+import { BACKUP_SETTINGS_TABS, normalizeSettingsTab, projectBackupSettingsTab, SETTINGS_TAB_KEY } from './settings-preferences.js'
 import {
   DEFAULT_FEATURE_SETTINGS,
   FEATURE_SETTINGS_KEY,
@@ -139,7 +139,7 @@ function normalizeWorkspace(raw) {
 function normalizeSettings(raw) {
   rejectUnknownKeys(raw, SETTINGS_KEYS, 'local.settings')
   const tab = normalizeSettingsTab(raw.tab)
-  if (typeof raw.tab !== 'string' || tab === null) {
+  if (typeof raw.tab !== 'string' || !BACKUP_SETTINGS_TABS.includes(tab)) {
     throw new ToolboxDataError('invalid-settings-tab', 'The settings tab is invalid', 'local.settings.tab')
   }
   return { tab }
@@ -262,7 +262,7 @@ function localPayload(storage, settingsTab = null) {
     modelConfig: config.config,
     catalog: catalogPayload,
     workspace: { lastGroupedView: savedView ?? 'workspace' },
-    settings: { tab: normalizeSettingsTab(settingsTab) ?? savedTab ?? 'groups' },
+    settings: { tab: projectBackupSettingsTab(normalizeSettingsTab(settingsTab) ?? savedTab) },
     features: featureResult.settings,
   }
 }

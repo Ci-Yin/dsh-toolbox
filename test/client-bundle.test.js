@@ -76,8 +76,9 @@ test('the generated client bundle registers a classic-script factory and applies
   }
 
   module.apply(ctx)
-  assert.deepEqual(injected, ['settings.plugins.tab'])
-  assert.equal(registered.length, 1)
+  assert.deepEqual(injected, ['settings.section', 'plugins.bundle.config'])
+  assert.equal(registered.length, 2)
+  assert.equal(registered[1].options.key, 'dsh-toolbox')
   assert.equal(registered[0].options.id, 'dsh-toolbox')
   assert.equal(registered[0].options.order, 20)
   assert.equal(typeof registered[0].component, 'function')

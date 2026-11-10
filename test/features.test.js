@@ -81,8 +81,8 @@ test('settings panel registration remains active when optional features are disa
   try {
     withGlobals(dom, () => {
       const cleanup = settingsPanelFeature.apply(ctx, helpers)
-      assert.ok(registrations.some((entry) => entry.name === 'settings.plugins.tab'))
-      registrations.find((entry) => entry.name === 'settings.plugins.tab').callback()
+      assert.ok(registrations.some((entry) => entry.name === 'settings.section'))
+      registrations.find((entry) => entry.name === 'settings.section').callback()
       assert.ok(registrations.some((entry) => entry.options?.id === 'dsh-toolbox'))
       cleanup()
     })
