@@ -58,8 +58,8 @@ test('settings panel renders the group editor with the cached catalog', () => {
   assert.match(html, /加入全部结果/)
   const groupsPage = html.slice(html.indexOf('data-page="groups"'), html.indexOf('data-page="identity"'))
   const otherPage = html.slice(html.indexOf('data-page="other"'))
-  assert.doesNotMatch(groupsPage, /配置数据/)
-  assert.match(otherPage, /配置数据/)
+  assert.doesNotMatch(groupsPage, /Toolbox 基础数据/)
+  assert.match(otherPage, /Toolbox 基础数据/)
   assert.match(otherPage, /导入 JSON/)
 })
 

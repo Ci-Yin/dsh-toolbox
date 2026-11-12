@@ -1,7 +1,7 @@
 /** Persistent UI preferences shared by the settings page and full-data export. */
 
 export const SETTINGS_TAB_KEY = 'dsh-toolbox:settings-tab:v1'
-export const SETTINGS_TABS = Object.freeze(['groups', 'identity', 'mobileMode', 'other'])
+export const SETTINGS_TABS = Object.freeze(['groups', 'identity', 'runConfig', 'mobileMode', 'other'])
 
 // Backup v1 deliberately retains its original enum for downgrade compatibility.
 export const BACKUP_SETTINGS_TABS = Object.freeze(['groups', 'identity', 'other'])

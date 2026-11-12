@@ -2419,7 +2419,7 @@ window.__ModuleLoader__.load({
       /** Persistent UI preferences shared by the settings page and full-data export. */
 
       const SETTINGS_TAB_KEY = 'dsh-toolbox:settings-tab:v1'
-      const SETTINGS_TABS = Object.freeze(['groups', 'identity', 'mobileMode', 'other'])
+      const SETTINGS_TABS = Object.freeze(['groups', 'identity', 'runConfig', 'mobileMode', 'other'])
 
       // Backup v1 deliberately retains its original enum for downgrade compatibility.
       const BACKUP_SETTINGS_TABS = Object.freeze(['groups', 'identity', 'other'])
@@ -2597,7 +2597,7 @@ window.__ModuleLoader__.load({
       const zh = {
         ...zhMobile,
         'meta.title': 'DSH Toolbox',
-        'meta.description': '模型分组、请求身份改写、工作区快捷切换与手机访问插件控制。',
+        'meta.description': '模型分组、请求身份改写、工作区快捷切换、运行配置与手机访问插件控制。',
         'search.placeholder': '搜索模型、提供方或 ID…',
         'search.clear': '清除搜索',
         'search.aria': '搜索模型',
@@ -2670,29 +2670,29 @@ window.__ModuleLoader__.load({
         'settings.feature.workspaceFlatToggle': '工作区单列表快捷切换',
         'settings.feature.workspaceFlatToggleHint': '工作区标题栏中的单列表快捷按钮。',
         'settings.feature.error': '功能开关保存失败：{message}',
-        'settings.data.title': '配置数据',
+        'settings.data.title': 'Toolbox 基础数据',
         'settings.data.export': '导出 JSON',
         'settings.data.import': '导入 JSON',
         'settings.data.copy': '复制',
         'settings.data.download': '下载',
         'settings.data.chooseFile': '选择 JSON 文件…',
         'settings.data.restore': '恢复默认',
-        'settings.data.restoreConfirm': '恢复全部插件数据的默认值？模型分组、缓存、视图偏好、功能开关和请求身份规则都会被覆盖。 不影响手机访问配置及其开关。',
-        'settings.data.importHint': '粘贴完整数据 JSON 或旧版模型配置 JSON，也可选择文件；旧版格式只更新模型分组。',
+        'settings.data.restoreConfirm': '恢复 Toolbox 基础数据的默认值？模型分组、缓存、视图偏好、浏览器功能开关和请求身份规则会被覆盖；不影响运行配置库、手机访问配置及其开关。',
+        'settings.data.importHint': '粘贴基础数据 JSON 或旧版模型配置 JSON，也可选择文件；旧版格式只更新模型分组。',
         'settings.data.importPlaceholder': '在此粘贴导出的 JSON…',
         'settings.data.importSuccess': '配置已导入',
         'settings.data.importError': '导入失败：{message}',
         'settings.data.exportError': '导出失败：{message}',
-        'settings.data.downloaded': '完整数据已下载',
-        'settings.data.exportReady': '完整数据已填入下方文本框，可手动复制。',
+        'settings.data.downloaded': '基础数据已下载',
+        'settings.data.exportReady': '基础数据已填入下方文本框，可手动复制。',
         'settings.data.fileReadError': '无法读取 JSON 文件',
         'settings.data.rollbackWarning': '导入失败且自动回滚未能确认完成；请检查本地数据与宿主身份规则后再重试。',
-        'settings.data.scope': '完整数据包含模型分组、模型目录缓存、工作区视图偏好、设置页偏好、功能开关和请求身份规则；不会包含宿主 provider 凭据或运行时命中统计。 手机访问配置与恢复记录不包含在内；手机访问页签导出为模型分组页签，以保持 v1 备份兼容。',
-        'settings.data.securityWarning': '安全提示：请求身份规则中的自定义请求头值也会随完整数据导出，请妥善保管导出的文件。',
-        'settings.data.exportHint': '粘贴完整数据 JSON 或旧版模型配置 JSON。校验失败或写入失败时会保留原数据。',
+        'settings.data.scope': '基础数据包含模型分组、模型目录缓存、工作区视图偏好、设置页偏好、浏览器功能开关和请求身份规则；不包含运行配置库、手机访问配置与恢复记录、接管与 AI 开关、宿主 provider 凭据或运行时统计。运行配置和手机访问页签导出为默认模型分组页签，以保持 v1 备份兼容。',
+        'settings.data.securityWarning': '安全提示：请求身份规则中的自定义请求头值也会随基础数据导出，请妥善保管导出的文件。',
+        'settings.data.exportHint': '粘贴基础数据 JSON 或旧版模型配置 JSON。校验失败或写入失败时会保留原数据。',
         'settings.data.saved': '已保存',
         'settings.data.copied': '已复制',
-        'settings.data.tooLarge': '文件超过完整数据大小上限',
+        'settings.data.tooLarge': '文件超过基础数据大小上限',
         'settings.data.invalidJson': 'JSON 格式错误',
         'settings.data.unknownField': '包含未知字段',
         'settings.data.unsupportedVersion': '配置版本高于当前插件支持的版本',
@@ -2770,13 +2770,15 @@ window.__ModuleLoader__.load({
         'identity.fieldError.invalid-header-name': '请求头名必须是合法的 HTTP token（不能含空格或非 ASCII）。',
         'identity.fieldError.invalid-header-value': '请求头值过长或包含控制字符。',
         'identity.fieldError.too-many-headers': '自定义请求头数量超出上限。',
+        'settings.tabs.runConfig': '运行配置',
+        'settings.runConfig.unavailable': '运行配置服务尚不可用；其它 Toolbox 功能不受影响。',
       }
 
       /** English dictionary. */
       const en = {
         ...enMobile,
         'meta.title': 'DSH Toolbox',
-        'meta.description': 'Model groups, request identity, workspace shortcuts, and mobile plugin control.',
+        'meta.description': 'Model groups, request identity, workspace shortcuts, run configurations, and mobile plugin control.',
         'search.placeholder': 'Search models, providers, or IDs…',
         'search.clear': 'Clear search',
         'search.aria': 'Search models',
@@ -2849,29 +2851,29 @@ window.__ModuleLoader__.load({
         'settings.feature.workspaceFlatToggle': 'Workspace flat-list shortcut',
         'settings.feature.workspaceFlatToggleHint': 'The one-list shortcut in the workspace header.',
         'settings.feature.error': 'Could not save feature switch: {message}',
-        'settings.data.title': 'Configuration data',
+        'settings.data.title': 'Toolbox basic data',
         'settings.data.export': 'Export JSON',
         'settings.data.import': 'Import JSON',
         'settings.data.copy': 'Copy',
         'settings.data.download': 'Download',
         'settings.data.chooseFile': 'Choose JSON file…',
         'settings.data.restore': 'Restore defaults',
-        'settings.data.restoreConfirm': 'Restore all plugin data to defaults? Model groups, cache, view preferences, feature switches, and request-identity rules will be replaced. Mobile-access settings and their switches are not affected.',
-        'settings.data.importHint': 'Paste complete data JSON or legacy model configuration JSON, or choose a file. Legacy files update only model groups.',
+        'settings.data.restoreConfirm': 'Restore Toolbox basic data? Model groups, cache, view preferences, browser feature switches, and identity rules will be replaced. Run configurations, mobile-access settings, and their switches are not affected.',
+        'settings.data.importHint': 'Paste basic data JSON or legacy model configuration JSON, or choose a file. Legacy files update only model groups.',
         'settings.data.importPlaceholder': 'Paste exported JSON here…',
         'settings.data.importSuccess': 'Configuration imported',
         'settings.data.importError': 'Import failed: {message}',
         'settings.data.exportError': 'Export failed: {message}',
-        'settings.data.downloaded': 'Complete data downloaded',
-        'settings.data.exportReady': 'Complete data is in the text box below for manual copying.',
+        'settings.data.downloaded': 'Basic data downloaded',
+        'settings.data.exportReady': 'Basic data is in the text box below for manual copying.',
         'settings.data.fileReadError': 'Could not read the JSON file',
         'settings.data.rollbackWarning': 'Import failed and automatic rollback could not be confirmed. Check local data and host identity rules before retrying.',
-        'settings.data.scope': 'Complete data includes model groups, the model catalog cache, workspace view preference, settings-tab preference, feature switches, and request-identity rules. Host provider credentials and runtime hit statistics are not included. Mobile-access settings and recovery records are excluded; the mobile tab exports as the groups tab for v1 compatibility.',
-        'settings.data.securityWarning': 'Security note: custom header values in identity rules are included in complete exports. Keep exported files secure.',
-        'settings.data.exportHint': 'Paste complete data JSON or legacy model configuration JSON. Validation or write failures keep the existing data.',
+        'settings.data.scope': 'Basic data includes model groups, the model catalog cache, workspace and settings-tab preferences, browser feature switches, and identity rules. It excludes run configurations, mobile-access settings and recovery records, takeover and AI switches, host provider credentials, and runtime statistics. The run-configuration and mobile-access tabs export as the default groups tab for v1 compatibility.',
+        'settings.data.securityWarning': 'Security note: custom header values in identity rules are included in basic-data exports. Keep exported files secure.',
+        'settings.data.exportHint': 'Paste basic data JSON or legacy model configuration JSON. Validation or write failures keep the existing data.',
         'settings.data.saved': 'Saved',
         'settings.data.copied': 'Copied',
-        'settings.data.tooLarge': 'The complete data file exceeds its size limit',
+        'settings.data.tooLarge': 'The basic data file exceeds its size limit',
         'settings.data.invalidJson': 'Invalid JSON',
         'settings.data.unknownField': 'Unknown field',
         'settings.data.unsupportedVersion': 'Configuration version is newer than this plugin supports',
@@ -2949,6 +2951,8 @@ window.__ModuleLoader__.load({
         'identity.fieldError.invalid-header-name': 'Header names must be valid HTTP tokens (no spaces or non-ASCII).',
         'identity.fieldError.invalid-header-value': 'Header value is too long or contains control characters.',
         'identity.fieldError.too-many-headers': 'Too many custom headers.',
+        'settings.tabs.runConfig': 'Run configurations',
+        'settings.runConfig.unavailable': 'Run configuration services are unavailable; other Toolbox features remain available.',
       }
 
       /** Pick a dictionary for a locale id such as `zh`, `zh-CN`, or `en-US`. */
@@ -3270,6 +3274,7 @@ window.__ModuleLoader__.load({
       }
       .dsh-toolbox-settings[data-tab="groups"] .dsh-toolbox-settings-page[data-page="groups"],
       .dsh-toolbox-settings[data-tab="identity"] .dsh-toolbox-settings-page[data-page="identity"],
+      .dsh-toolbox-settings[data-tab="runConfig"] .dsh-toolbox-settings-page[data-page="runConfig"],
       .dsh-toolbox-settings[data-tab="mobileMode"] .dsh-toolbox-settings-page[data-page="mobileMode"],
       .dsh-toolbox-settings[data-tab="other"] .dsh-toolbox-settings-page[data-page="other"] {
         display: block;
@@ -5976,7 +5981,7 @@ window.__ModuleLoader__.load({
       const { createIdentitySection } = __require("src/identity-client.js")
       const { createMobileModeSettings } = __require("src/mobile-mode/settings.js")
       const { exportToolboxData, importToolboxData, resetToolboxData, ToolboxDataError, MAX_FULL_DATA_BYTES } = __require("src/toolbox-data.js")
-      const { SETTINGS_TAB_KEY: SETTINGS_TAB_STORAGE_KEY, readSettingsTab: readSettingsTabValue, writeSettingsTab: writeSettingsTabValue } = __require("src/settings-preferences.js")
+      const { SETTINGS_TAB_KEY: SETTINGS_TAB_STORAGE_KEY, SETTINGS_TABS, readSettingsTab: readSettingsTabValue, writeSettingsTab: writeSettingsTabValue } = __require("src/settings-preferences.js")
       const { readFeatureSettings, subscribeFeatureSettings, writeFeatureSettings } = __require("src/feature-settings.js")
 
       const SETTINGS_TAB_KEY = SETTINGS_TAB_STORAGE_KEY
@@ -6374,7 +6379,7 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'dsh-toolbox-settings-tabs', role: 'tablist', 'aria-label': t('settings.tabs.aria') },
-              ['groups', 'identity', 'mobileMode', 'other'].map((tab) =>
+              SETTINGS_TABS.map((tab) =>
                 h(
                   'button',
                   {
@@ -6791,6 +6796,15 @@ window.__ModuleLoader__.load({
               h(IdentitySection, { key: 'identity', t, win, refreshToken: identityRefreshToken }),
             ),
 
+            // Page: run configurations (host-owned, excluded from the v1 backup).
+            h(
+              'div',
+              { className: 'dsh-toolbox-settings-page', 'data-page': 'runConfig' },
+              props.RunConfigSection
+                ? h(props.RunConfigSection, { active: activeTab === 'runConfig' })
+                : h('p', { className: 'dsh-toolbox-muted' }, t('settings.runConfig.unavailable')),
+            ),
+
             // Mobile presence and global plugin policy are host-owned, not browser backup data.
             h(
               'div',
@@ -6798,7 +6812,7 @@ window.__ModuleLoader__.load({
               h(MobileModeSection, { client: props.mobileModeClient, active: activeTab === 'mobileMode', t, win }),
             ),
 
-            // Page: other settings and full plugin data
+            // Page: other settings and toolbox basic data
             h(
               'div',
               { className: 'dsh-toolbox-settings-page', 'data-page': 'other' },
@@ -6921,15 +6935,13 @@ window.__ModuleLoader__.load({
       const { createWorkspaceFlatToggleController } = __require("src/workspace-flat-toggle.js")
       const { createSettingsPanel } = __require("src/settings-panel.js")
       const { installStyles } = __require("src/styles.js")
+      const { createRunConfigClient } = __require("src/run-config/client/install.js")
       const { createMobileModeClient } = __require("src/mobile-mode/client.js")
       const { readFeatureSettings, subscribeFeatureSettings } = __require("src/feature-settings.js")
       const { NS, en, zh } = __require("src/i18n.js")
 
       /**
-       * Best-effort navigation from the model menu to Settings → Plugins → DSH
-       * Toolbox. This only clicks visible host controls; it never calls a private
-       * host service. If the structure differs, the button stays on the menu and the
-       * user can open Settings manually.
+       * Storage access is optional: private-mode browsers may deny localStorage.
        */
       function safeFeatureStorage(win) {
         try {
@@ -6939,7 +6951,33 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function navigateToToolboxSettings(doc = globalThis.document) {
+      function navigateToToolboxSettings(doc = globalThis.document, slots = null, getNavigation = null) {
+        try {
+          const navigation = getNavigation?.()
+          if (typeof navigation?.openBundle === 'function') {
+            navigation.openBundle('dsh-toolbox')
+            return true
+          }
+        } catch {
+          // Older or restricted deployments may not expose plugin-manager navigation.
+        }
+        // The settings shell publishes a singleton store, just like the workspace
+        // browser. Use its public action rather than depending on sidebar DOM shape.
+        try {
+          const entries = slots?.entriesOfSlot?.('sidebar.settings') ?? []
+          const handles = entries.map((entry) => entry.store).filter((handle) =>
+            typeof handle?.spec?.actions?.openSection === 'function' &&
+            typeof handle.create === 'function' && handle.create.length === 0)
+          if (handles.length === 1) {
+            const shell = handles[0].create()
+            if (typeof shell?.actions?.openSection === 'function') {
+              shell.actions.openSection('dsh-toolbox')
+              return true
+            }
+          }
+        } catch {
+          // A host without the shared shell action may still expose clickable controls.
+        }
         if (!doc) return false
         const existing = doc.querySelector?.('div[role="dialog"][data-shortcut-modal="settings"]')
         if (existing) {
@@ -6969,9 +7007,14 @@ window.__ModuleLoader__.load({
         return true
       }
 
-      /** Click the Plugins navigation entry and then the DSH Toolbox tab. */
+      /** Prefer our direct settings section; retain the older nested-tab fallback. */
       function selectToolboxTab(dialog) {
         const nav = [...(dialog.querySelectorAll?.('nav button') ?? [])]
+        const direct = nav.find((button) => /dsh toolbox/i.test(button.textContent || ''))
+        if (direct) {
+          direct.click?.()
+          return true
+        }
         const plugins = nav.find((button) => /内置插件|插件|plugins/i.test(button.textContent || ''))
         if (plugins) plugins.click?.()
         const start = Date.now()
@@ -7046,6 +7089,7 @@ window.__ModuleLoader__.load({
               t: props.t ?? t,
               storage,
               window: win,
+              RunConfigSection: helpers.runConfigClient?.SettingsSection,
               mobileModeClient: helpers.mobileModeClient,
             })
           const disposers = []
@@ -7093,7 +7137,7 @@ window.__ModuleLoader__.load({
             window: win,
             storage,
             t,
-            openSettings: () => navigateToToolboxSettings(doc),
+            openSettings: () => navigateToToolboxSettings(doc, ctx.slots, () => ctx.get?.('pluginNavigation')),
             logger: ctx.logger ?? console,
           })
           helpers.controller = controller
@@ -7110,23 +7154,38 @@ window.__ModuleLoader__.load({
         },
       }
 
-      /** Active features. Append `messageEditFeature` here in phase 2. */
-      const features = [settingsPanelFeature, modelGroupsFeature, workspaceFlatToggleFeature]
+      const runConfigFeature = {
+        id: 'run-config',
+        name: 'Run configurations',
+        defaultEnabled: false,
+        apply(ctx, helpers) {
+          return helpers.runConfigClient?.apply(ctx)
+        },
+      }
+
+      /** Features own independent lifecycles; optional dependencies stay inside them. */
+      const features = [settingsPanelFeature, modelGroupsFeature, workspaceFlatToggleFeature, runConfigFeature]
 
       /**
        * Build the plugin face consumed by the Web module factory.
        * @param {{ React: object }} runtime
        */
-      function createToolbox({ React }) {
+      function createToolbox({ React, getPrimitives }) {
         return {
           inject: ['slots', 'locale'],
           apply(ctx) {
             const t = ctx.locale.bind(NS)
             ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-toolbox: locale dictionaries')
+            let runConfigClient
+            try {
+              runConfigClient = createRunConfigClient({ React, getPrimitives })
+            } catch (error) {
+              ctx.logger?.error?.('[dsh-toolbox] run-config client initialization failed', error)
+            }
             const mobileModeClient = createMobileModeClient({ window: typeof window !== 'undefined' ? window : null })
             mobileModeClient.start()
             ctx.effect(() => () => mobileModeClient.stop(), 'dsh-toolbox: mobile presence')
-            const helpers = { React, t, ctx, controller: null, workspaceFlatToggle: null, mobileModeClient }
+            const helpers = { React, t, ctx, controller: null, workspaceFlatToggle: null, runConfigClient, mobileModeClient }
             const offLocale = ctx.locale.subscribe(() => {
               const nextTranslator = ctx.locale.bind(NS)
               helpers.controller?.setTranslator(nextTranslator)
@@ -7164,7 +7223,7 @@ window.__ModuleLoader__.load({
           features,
         }
       }
-      return { navigateToToolboxSettings, createToolbox, workspaceFlatToggleFeature, settingsPanelFeature, modelGroupsFeature, features }
+      return { navigateToToolboxSettings, createToolbox, workspaceFlatToggleFeature, settingsPanelFeature, modelGroupsFeature, runConfigFeature, features }
     }
     __defs["src/mobile-mode/shared.js"] = () => {
       /** Shared wire contract. No imports from Host modules belong in the browser bundle. */
@@ -7845,8 +7904,5070 @@ window.__ModuleLoader__.load({
       }
       return { zhMobile, enMobile }
     }
+    __defs["src/run-config/shared/android-input.js"] = () => {
+      /** One module-qualified assemble task, never shell source, flags or install tasks. */
+      function isAndroidGradleTask(value) {
+        return typeof value === 'string' && value.length <= 200
+          && /^:?(?:[A-Za-z_][A-Za-z0-9_-]*:)*assemble[A-Z][A-Za-z0-9_]*$/.test(value)
+      }
+
+      /** An explicit APK filename; filesystem containment is checked by the Host at run time. */
+      function isAndroidApkPath(value) {
+        return typeof value === 'string' && value.toLowerCase().endsWith('.apk')
+          && !/[\u0000\r\n*?]/u.test(value)
+      }
+      return { isAndroidGradleTask, isAndroidApkPath }
+    }
+    __defs["src/run-config/shared/app-lifecycle.js"] = () => {
+      /** App state is not the host process job state. Pure wire constants only. */
+      const ANDROID_APP_PHASES = Object.freeze(['deploying', 'running', 'stopping', 'unknown', 'exited', 'stopped', 'failed'])
+      const ANDROID_APP_TERMINAL_PHASES = Object.freeze(['exited', 'stopped', 'failed'])
+      const ANDROID_APP_STAGES = Object.freeze(['preflight', 'build', 'apk', 'install', 'verify', 'launch', 'observe', 'stop'])
+      function isAndroidAppTerminal(phase) {
+        return ANDROID_APP_TERMINAL_PHASES.includes(phase)
+      }
+      return { isAndroidAppTerminal, ANDROID_APP_PHASES, ANDROID_APP_TERMINAL_PHASES, ANDROID_APP_STAGES }
+    }
+    __defs["src/run-config/shared/config-view.js"] = () => {
+      /** Shared, storage-independent view of the two run-configuration sources. */
+      const CONFIG_SOURCES = Object.freeze(['task', 'android'])
+      const CONFIG_TYPES = Object.freeze(['llm', 'command', 'android'])
+      const CONFIG_GROUPS = Object.freeze(['current', 'global', 'other'])
+
+      function invalid(message) {
+        return Object.assign(new Error(message), { code: 'invalid-input' })
+      }
+
+      function sourceForConfigType(type) {
+        if (!CONFIG_TYPES.includes(type)) throw invalid('unknown configuration type')
+        return type === 'android' ? 'android' : 'task'
+      }
+
+      function qualifyConfigId(source, recordId) {
+        if (!CONFIG_SOURCES.includes(source) || typeof recordId !== 'string' || !recordId.length) {
+          throw invalid('configuration id requires a known source and a non-empty record id')
+        }
+        try { return source + ':' + encodeURIComponent(recordId) } catch { throw invalid('invalid record id') }
+      }
+
+      function parseConfigId(id) {
+        if (typeof id !== 'string') throw invalid('configuration id must be qualified')
+        const separator = id.indexOf(':')
+        const source = id.slice(0, separator)
+        const encoded = id.slice(separator + 1)
+        if (separator < 0 || !CONFIG_SOURCES.includes(source) || !encoded) throw invalid('configuration id must be qualified')
+        let recordId
+        try { recordId = decodeURIComponent(encoded) } catch { throw invalid('invalid encoded configuration id') }
+        // One spelling per identity prevents aliases in persisted order and CAS requests.
+        if (qualifyConfigId(source, recordId) !== id) throw invalid('configuration id must use canonical encoding')
+        return { source, recordId }
+      }
+
+      function comparablePath(value) {
+        if (typeof value !== 'string' || !value) return undefined
+        const slash = String.fromCharCode(92)
+        const windows = /^[a-z]:/i.test(value) || value.startsWith(slash + slash) || value.startsWith('//')
+        let normalized = windows ? value.split(slash).join('/').toLowerCase() : value
+        // Canonicalization belongs to the source store; compare representations only.
+        while (normalized.length > 1 && normalized.endsWith('/')) normalized = normalized.slice(0, -1)
+        return normalized
+      }
+
+      function configGroupKey(record) {
+        if (record.scope === 'global') return 'global'
+        if (record.scope !== 'workspace' || typeof record.workspacePath !== 'string' || !record.workspacePath) {
+          throw invalid('workspace configuration requires a canonical workspace path')
+        }
+        return 'workspace:' + comparablePath(record.workspacePath)
+      }
+
+      function configGroup(record, workspacePath) {
+        if (record.scope === 'global') return 'global'
+        const current = comparablePath(workspacePath)
+        return current !== undefined && comparablePath(record.workspacePath) === current ? 'current' : 'other'
+      }
+
+      function sameConfigGroup(left, right) {
+        if (left === 'global' || right === 'global') return left === right
+        if (typeof left !== 'string' || typeof right !== 'string' || !left.startsWith('workspace:') || !right.startsWith('workspace:')) return false
+        const path = comparablePath(left.slice(10))
+        return path !== undefined && path === comparablePath(right.slice(10))
+      }
+
+      function toConfigView(source, record) {
+        return { ...record, id: qualifyConfigId(source, record.id), recordId: record.id, source }
+      }
+
+      /** Unknown persisted ids stay metadata only; unknown records append stably. */
+      function orderConfigs(records, order = []) {
+        const remaining = new Map(records.map(record => [record.id, record]))
+        const result = []
+        for (const id of order) {
+          if (!remaining.has(id)) continue
+          result.push(remaining.get(id))
+          remaining.delete(id)
+        }
+        return result.concat([...remaining.values()])
+      }
+
+      function groupConfigs(records, workspacePath) {
+        const groups = { current: [], global: [], other: [] }
+        for (const record of records) groups[configGroup(record, workspacePath)].push(record)
+        return groups
+      }
+
+      /** Strip view identity and fields owned by the previous type when saving a copy. */
+      function payloadForType(record, type = record.type) {
+        sourceForConfigType(type)
+        const fields = ['name', 'description', 'scope']
+        if (record.scope === 'workspace') fields.push('workspacePath')
+        if (type === 'llm') fields.push('llmPrompt', 'autoSend')
+        if (type === 'command') fields.push('command', 'notifyLlm')
+        if (type === 'android') fields.push('gradleTask', 'apkPath', 'applicationId', 'launchActivity', 'adbPath', 'apkAnalyzerPath')
+        const result = { type }
+        for (const field of fields) if (record[field] !== undefined) result[field] = record[field]
+        return result
+      }
+      return { sourceForConfigType, qualifyConfigId, parseConfigId, configGroupKey, configGroup, sameConfigGroup, toConfigView, orderConfigs, groupConfigs, payloadForType, CONFIG_SOURCES, CONFIG_TYPES, CONFIG_GROUPS }
+    }
+    __defs["src/run-config/shared/contract.js"] = () => {
+      /**
+       * Browser↔Host wire constants for the task-runner RPC. Both halves must agree:
+       * the Host registers one exact Fetch route per endpoint on the Connection
+       * shared API channel, and the browser calls the same logical endpoint on that
+       * channel. They live together so the two bundles cannot drift.
+       * @module @xiaoso/dsh-run-config/shared/wire
+       */
+
+      /** The Connection channel carrying our calls: the one carrier-owned browser entry point. */
+      const TASK_RUNNER_CHANNEL = '/api'
+
+      /** Endpoint namespace inside the shared channel (keeps our routes disjoint). */
+      const TASK_RUNNER_NAMESPACE = 'task-runner'
+
+      /** Every endpoint the Host serves; one exact POST route each. */
+      const TASK_RUNNER_ENDPOINTS = [
+        'client/locale',
+        'tasks/list',
+        'tasks/create',
+        'tasks/update',
+        'tasks/delete',
+        'tasks/duplicate',
+        'tasks/reorder',
+        // Generic-looking but COMMAND-ONLY: the handler rejects any other task type,
+        // and LLM configurations never call it (their run is the browser's standard
+        // send flow). Kept as-is rather than renamed so the wire stays stable.
+        'tasks/run',
+      ]
+
+      /** Toolbox-owned route: never probes or returns task data. */
+      const RUN_CONFIG_STATUS_ENDPOINT = 'dsh-toolbox/run-config/status'
+      const RUN_CONFIG_STATUS_ROUTE = '/api/dsh-toolbox/run-config/status'
+      const RUN_CONFIG_PROVIDER = 'dsh-toolbox'
+      const RUN_CONFIG_STATUSES = ['disabled', 'starting', 'ready', 'conflict', 'unavailable', 'error']
+
+      /**
+       * Absolute path of one endpoint's exact Fetch route.
+       * @param endpoint - endpoint name such as `tasks/list`.
+       * @returns the path below `/api` the Host registers for it.
+       */
+      function taskRunnerRoutePath(endpoint) {
+        return `${TASK_RUNNER_CHANNEL}/${TASK_RUNNER_NAMESPACE}/${endpoint}`
+      }
+
+      /**
+       * Logical endpoint the browser calls on the shared channel.
+       * @param endpoint - endpoint name such as `tasks/list`.
+       * @returns the endpoint segment pair the caller passes to `connection.rpc.call`.
+       */
+      function taskRunnerEndpointName(endpoint) {
+        return `${TASK_RUNNER_NAMESPACE}/${endpoint}`
+      }
+      /** Unified browser view. Legacy wire and persisted IDs above stay unchanged. */
+      const CONFIG_VIEW_NAMESPACE = 'dsh-toolbox/run-config'
+      const CONFIG_VIEW_ENDPOINTS = [
+        'configs/list', 'configs/create', 'configs/update', 'configs/delete',
+        'configs/duplicate', 'configs/reorder', 'configs/run', 'configs/devices',
+        'configs/job', 'configs/cancel', 'configs/stop', 'configs/rerun', 'configs/runs',
+      ]
+      function configViewEndpointName(endpoint) {
+        return CONFIG_VIEW_NAMESPACE + '/' + endpoint
+      }
+      function configViewRoutePath(endpoint) {
+        return TASK_RUNNER_CHANNEL + '/' + configViewEndpointName(endpoint)
+      }
+      return { taskRunnerRoutePath, taskRunnerEndpointName, configViewEndpointName, configViewRoutePath, TASK_RUNNER_CHANNEL, TASK_RUNNER_NAMESPACE, TASK_RUNNER_ENDPOINTS, RUN_CONFIG_STATUS_ENDPOINT, RUN_CONFIG_STATUS_ROUTE, RUN_CONFIG_PROVIDER, RUN_CONFIG_STATUSES, CONFIG_VIEW_NAMESPACE, CONFIG_VIEW_ENDPOINTS }
+    }
+    __defs["src/run-config/client/android.js"] = () => {
+      /** Device discovery and jobs share the unified config store; no second task library. */
+      const { createTaskRunnerStore } = __require("src/run-config/client/core/store.js")
+      const { CONFIG_ENDPOINTS, createUnifiedRunConfigRpc, requestId } = __require("src/run-config/client/core/unified-rpc.js")
+      const { configGroupKey, payloadForType } = __require("src/run-config/shared/config-view.js")
+      const { isAndroidApkPath, isAndroidGradleTask } = __require("src/run-config/shared/android-input.js")
+      const { createAppLifecycleClient } = __require("src/run-config/client/core/app-lifecycle.js")
+
+      const ANDROID_TASK_TYPE = 'android'
+      const ANDROID_RPC_CHANNEL = '/api'
+      const ANDROID_RPC_ENDPOINTS = CONFIG_ENDPOINTS
+      const EMPTY_DEVICES = Object.freeze({ status: 'idle', devices: [], fetchedAt: 0 })
+      const terminalJob = status => ['completed', 'failed', 'killed'].includes(status)
+      function deviceContextKey({ sessionId, workspacePath, adbPath } = {}) {
+        return JSON.stringify([sessionId ?? null, workspacePath ? configGroupKey({ scope: 'workspace', workspacePath }) : null, adbPath ?? ''])
+      }
+      function configRunKey(id, sessionId) { return JSON.stringify([sessionId, id]) }
+      function normalizeAndroidDevice(value = {}) {
+        const status = ['device', 'offline', 'unauthorized'].includes(value.status) ? value.status : 'offline'
+        const serial = typeof value.serial === 'string' ? value.serial : ''
+        return { serial, model: typeof value.model === 'string' ? value.model : '', status, selectable: status === 'device' && serial.length > 0 }
+      }
+      function androidDeviceLabel(value) { return value.model?.trim() || '' }
+      function normalizeAndroidTask(value = {}) {
+        const result = { ...value, type: 'android' }
+        for (const key of ['name', 'gradleTask', 'apkPath', 'applicationId', 'launchActivity']) {
+          result[key] = typeof value[key] === 'string' ? value[key].trim() : ''
+        }
+        return result
+      }
+      function validateAndroidTask(value = {}) {
+        const normalized = normalizeAndroidTask(value)
+        const errors = {}
+        for (const key of ['name', 'gradleTask', 'apkPath', 'applicationId', 'launchActivity']) if (!normalized[key]) errors[key] = 'required'
+        if (value.scope === 'workspace' && (typeof value.workspacePath !== 'string' || !value.workspacePath.trim())) errors.workspacePath = 'required'
+        if (normalized.gradleTask && !isAndroidGradleTask(normalized.gradleTask)) errors.gradleTask = 'invalid'
+        if (normalized.apkPath && !isAndroidApkPath(normalized.apkPath)) errors.apkPath = 'invalid'
+        return { valid: !Object.keys(errors).length, errors, value: normalized }
+      }
+      function toAndroidTaskPayload(value) { return payloadForType(value, 'android') }
+
+      function createAndroidClient({ connection, rpc, store = createTaskRunnerStore(), pollIntervalMs = 1000, isLifecycleSupported = () => true } = {}) {
+        let active = true
+        const adapter = rpc ?? createUnifiedRunConfigRpc(connection, () => active)
+        const discoveries = new Map()
+        const call = async (endpoint, args) => {
+          if (!active) throw new Error('run-config-inactive')
+          const result = await adapter.call(endpoint, args)
+          if (!active) throw new Error('run-config-inactive')
+          return result
+        }
+        const getDeviceSnapshot = options => store.getSnapshot().deviceSnapshots[deviceContextKey(options)] ?? EMPTY_DEVICES
+        const lifecycle = createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive: () => active, isSupported: isLifecycleSupported, pollIntervalMs })
+        const api = {
+          store,
+          getSnapshot: store.getSnapshot,
+          subscribe: store.subscribe,
+          getDeviceSnapshot,
+          invalidateDevices(options) {
+            if (!active) return
+            const key = deviceContextKey(options)
+            const old = getDeviceSnapshot(options)
+            store.setDeviceSnapshot(key, { ...old, status: 'idle', fetchedAt: 0 })
+          },
+          refreshDevices(options = {}) {
+            const { sessionId, workspacePath, adbPath, force = false } = options
+            if (!active) return Promise.reject(new Error('run-config-inactive'))
+            if (!sessionId && !workspacePath) return Promise.reject(new Error('workspace-required'))
+            const key = deviceContextKey(options)
+            if (discoveries.has(key)) return discoveries.get(key)
+            const old = getDeviceSnapshot(options)
+            if (!force && old.status === 'ready' && Date.now() - old.fetchedAt < 3000) return Promise.resolve(old.devices)
+            store.setDeviceSnapshot(key, { ...old, status: 'loading', error: undefined })
+            const args = { ...(sessionId ? { sessionId } : {}), ...(workspacePath ? { workspacePath } : {}), ...(adbPath ? { adbPath } : {}) }
+            const operation = call(CONFIG_ENDPOINTS.devices, args).then(result => {
+              if (!Array.isArray(result?.devices)) throw new Error('invalid-device-response')
+              const devices = result.devices.map(normalizeAndroidDevice)
+              store.setDeviceSnapshot(key, { status: 'ready', devices, fetchedAt: Date.now() })
+              return devices
+            }).catch(error => {
+              if (active) store.setDeviceSnapshot(key, { ...old, status: 'error', error: error.message, fetchedAt: 0 })
+              throw error
+            }).finally(() => discoveries.delete(key))
+            discoveries.set(key, operation)
+            return operation
+          },
+          run: lifecycle.run,
+          stop: lifecycle.stop,
+          rerun: lifecycle.rerun,
+          refreshRun: lifecycle.refreshRun,
+          hydrateRuns: lifecycle.hydrateRuns,
+          retainSession: lifecycle.retainSession,
+          recoverStart: lifecycle.recoverStart,
+          dispose() {
+            active = false
+            lifecycle.dispose()
+          },
+        }
+        return api
+      }
+      return { deviceContextKey, configRunKey, normalizeAndroidDevice, androidDeviceLabel, normalizeAndroidTask, validateAndroidTask, toAndroidTaskPayload, createAndroidClient, ANDROID_TASK_TYPE, ANDROID_RPC_CHANNEL, ANDROID_RPC_ENDPOINTS, EMPTY_DEVICES, terminalJob }
+    }
+    __defs["src/run-config/client/components.js"] = () => {
+      const { createSpinner } = __require("src/run-config/client/components/spinner.js")
+      const { createTaskListNotice } = __require("src/run-config/client/components/task-list-notice.js")
+      const { createRunCombo } = __require("src/run-config/client/components/run-combo.js")
+      const { createSearchPickerMenu } = __require("src/run-config/client/components/search-picker-menu.js")
+      const { createRunConfigDialog } = __require("src/run-config/client/components/run-config-dialog.js")
+      const { createRunControl } = __require("src/run-config/client/components/run-control.js")
+      const { createHeroRunControl } = __require("src/run-config/client/components/hero-run-control.js")
+      const { createUseToast } = __require("src/run-config/client/core/use-toast.js")
+      const { createUseTaskLoader } = __require("src/run-config/client/core/use-task-loader.js")
+      const { createDevicePicker } = __require("src/run-config/client/components/device-picker.js")
+
+      /** No host module is resolved until the lease is eligible to mount. */
+      function createComponents(runtime) {
+        runtime.useToast = createUseToast(runtime)
+        runtime.useTaskLoader = createUseTaskLoader(runtime)
+        runtime.Spinner = createSpinner(runtime)
+        runtime.TaskListNotice = createTaskListNotice(runtime)
+        runtime.RunCombo = createRunCombo(runtime)
+        runtime.SearchPickerMenu = createSearchPickerMenu(runtime)
+        runtime.DevicePicker = createDevicePicker(runtime)
+        return {
+          RunConfigDialog: createRunConfigDialog(runtime),
+          RunControl: createRunControl(runtime),
+          HeroRunControl: createHeroRunControl(runtime),
+        }
+      }
+      return { createComponents }
+    }
+    __defs["src/run-config/client/components/config-icon.js"] = () => {
+      function createConfigIcon(React, primitives, type, size = 14) {
+        if (type !== 'android') return React.createElement(type === 'llm' ? primitives.IconThinkOutlineRegular : primitives.IconCodeOutlineRegular, { size })
+        return React.createElement('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true, style: { color: '#70bf83' } },
+          React.createElement('path', { d: 'M5 13a7 7 0 0 1 14 0v5H5zM8 6 6 3m10 3 2-3M3 13v6m18-6v6M8 18v3m8-3v3', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' }),
+          React.createElement('circle', { cx: 9, cy: 10, r: 1, fill: 'currentColor' }), React.createElement('circle', { cx: 15, cy: 10, r: 1, fill: 'currentColor' }))
+      }
+      return { createConfigIcon }
+    }
+    __defs["src/run-config/client/components/device-picker.js"] = () => {
+      const { deviceContextKey, EMPTY_DEVICES } = __require("src/run-config/client/android.js")
+      const { classes } = __require("src/run-config/client/styles.js")
+
+      function createDevicePicker(runtime) {
+        const { React, taskRunnerStore, SearchPickerMenu } = runtime
+        const { useEffect, useRef, useState, useSyncExternalStore } = React
+        const h = React.createElement
+        const css = classes.RunCombo
+        const { Tooltip } = runtime.primitives
+        return function DevicePicker({ client = runtime.androidClient, context, value = '', onChange, active = true, disabled = false, t, label, lockedModel }) {
+          const snap = useSyncExternalStore(taskRunnerStore.subscribe, taskRunnerStore.getSnapshot)
+          const [open, setOpen] = useState(false)
+          const triggerRef = useRef(null)
+          const knownModels = useRef({ key: null, models: new Map() })
+          const key = deviceContextKey(context)
+          const snapshot = snap.deviceSnapshots?.[key] ?? EMPTY_DEVICES
+          if (knownModels.current.key !== key) knownModels.current = { key, models: new Map() }
+          for (const device of snapshot.devices) {
+            if (device.model?.trim()) knownModels.current.models.set(device.serial, device.model.trim())
+          }
+          const modelLabel = device => device.model?.trim() || knownModels.current.models.get(device.serial) || t('deviceUnknownModel')
+          const validContext = Boolean(context?.sessionId || context?.workspacePath)
+          const refresh = () => client?.refreshDevices?.({ ...context, force: true }).catch(() => {})
+          useEffect(() => {
+            if (!active || !client || !validContext) return
+            let stopped = false
+            let timer
+            const tick = async () => {
+              if (stopped) return
+              if (!globalThis.document?.hidden) await client.refreshDevices({ ...context, force: true }).catch(() => {})
+              if (!stopped) timer = setTimeout(tick, 3000)
+            }
+            const visibility = () => {
+              clearTimeout(timer)
+              client.invalidateDevices(context)
+              if (!globalThis.document?.hidden) void tick()
+            }
+            void tick()
+            globalThis.document?.addEventListener('visibilitychange', visibility)
+            return () => { stopped = true; clearTimeout(timer); globalThis.document?.removeEventListener('visibilitychange', visibility); client.invalidateDevices(context) }
+          }, [active, client, key, validContext])
+          useEffect(() => { if (disabled || !active) setOpen(false) }, [disabled, active])
+          if (!active) return null
+          const selected = snapshot.devices.find(device => device.serial === value)
+          const stateLabel = status => status === 'unauthorized' ? t('deviceUnauthorized') : status === 'offline' ? t('deviceOffline') : ''
+          const name = value && disabled && lockedModel ? lockedModel : value ? selected ? modelLabel(selected) : knownModels.current.models.get(value) || t('deviceUnknownModel') : t('chooseDevice')
+          const detail = snapshot.status === 'error' ? [t('deviceFailure'), snapshot.error].filter(Boolean).join(': ') : value ? selected ? stateLabel(selected.status) : t('deviceMissing') : ''
+          const items = [{ id: '::none', label: t('chooseDevice') }, ...snapshot.devices.map(device => ({ id: device.serial, label: modelLabel(device) + (device.selectable ? '' : ' · ' + stateLabel(device.status)), disabled: !device.selectable }))]
+          return h(React.Fragment, null, h('div', { className: 'dsh-toolbox-run-config-device' },
+            h(Tooltip, { label: [name, detail].filter(Boolean).join(' · '), portal: true, side: 'bottom', maxWidth: 360 },
+            h('span', { className: 'dsh-toolbox-run-config-device-anchor', tabIndex: disabled || !validContext ? 0 : undefined, 'aria-label': detail || undefined }, h('button', { ref: triggerRef, type: 'button', className: css.pick, disabled: disabled || !validContext, 'aria-label': label ?? t('device'), 'aria-expanded': open,
+              onClick: () => { if (!open) void refresh(); setOpen(!open) } }, h('span', { 'aria-hidden': true }, '▯'), h('span', { className: css.name, title: name }, name), h('span', { 'aria-hidden': true }, '⌄'))))),
+            h(SearchPickerMenu, { open, getAnchorRect: () => triggerRef.current?.getBoundingClientRect() ?? null, triggerRef, items, selectedId: value, onSelect: id => {
+              if (id === '::none') onChange('')
+              else if (snapshot.status === 'ready' && snapshot.devices.some(device => device.serial === id && device.selectable)) onChange(id)
+              setOpen(false)
+            }, onClose: () => setOpen(false), footerExtra: open && detail ? h('div', { className: 'dsh-toolbox-run-config-diagnostics', role: 'status' }, detail) : null, searchAction: h('button', { type: 'button', className: css.run, disabled: disabled || !validContext || snapshot.status === 'loading', onClick: () => { void refresh() }, 'aria-label': t('deviceRefresh'), title: t('deviceRefresh') }, '↻'), searchPlaceholder: t('device'), emptyText: snapshot.status === 'loading' ? t('deviceLoading') : snapshot.status === 'error' ? t('deviceFailure') : t('deviceNone'), dense: true }))
+        }
+      }
+      return { createDevicePicker }
+    }
+    __defs["src/run-config/client/components/hero-run-control.js"] = () => {
+      const { heroVisibleTasks, heroWorkspace } = __require("src/run-config/client/core/hero-run.js")
+      const { taskListNotice } = __require("src/run-config/client/core/task-list-state.js")
+      const { classes } = __require("src/run-config/client/styles.js")
+      const { deviceContextKey, EMPTY_DEVICES } = __require("src/run-config/client/android.js")
+      const { requestId } = __require("src/run-config/client/core/unified-rpc.js")
+      const { createConfigIcon } = __require("src/run-config/client/components/config-icon.js")
+
+      // Source port: @xiaoso/dsh-run-config 0.2.4, 13ea0048 (MIT).
+      function createHeroRunControl(runtime) {
+        const { React, taskRunnerStore, androidClient, useToast, useTaskLoader, TaskListNotice, RunCombo, SearchPickerMenu, DevicePicker } = runtime
+        const { useEffect, useMemo, useRef, useState, useSyncExternalStore } = React
+        const { IconCheckOutlineRegular, IconCodeOutlineRegular, IconFolderOpenOutlineRegular, IconPlusOutlineRegular, IconSettingsOutlineRegular, IconThinkOutlineRegular, IconWarningOutlineRegular } = runtime.primitives
+        const css = classes.HeroRunControl
+        /**
+        * The hero-page run control, registered into `conversation.hero.workspace`
+        * (a single slot whose default occupant is the workspace picker menu). This
+        * composite keeps the picker working and adds the run control beside the
+        * workspace chip: when the owner's menu is open it renders the workspace
+        * picker (list + manual-path add); it always renders the compact run
+        * control row.
+        *
+        * Hero run semantics: no session exists yet, so a run opens the workspace through
+        * the official `openWorkspace` and delivers into its synchronous callback; a
+        * delivery that fails is handed to that session's own run control (pending slot).
+        * @module @xiaoso/dsh-run-config/client/HeroRunControl
+        */
+        const ADD_WORKSPACE = '::add-workspace'
+        /** Footer entry id: open the run-config dialog. */
+        const EDIT_CONFIG = '::edit-config'
+        /**
+        * The hero composite: workspace picker menu (when the owner opens it) plus
+        * the always-visible run control row.
+        * @param props - owner share, global slot currency, injected face, and `t`.
+        */
+        function HeroRunControl({ open, anchorRef, selectedId, onPick, onClose, useWorkspaces, rpc, androidClient: injectedAndroidClient, openWorkspace, createWorkspace, deliverLlmTask, t, }) {
+          useSyncExternalStore(runtime.subscribeStatus ?? (() => () => {}), runtime.getStatus ?? (() => null))
+          const snap = useSyncExternalStore(taskRunnerStore.subscribe, taskRunnerStore.getSnapshot)
+          const workspaces = useWorkspaces((state) => state.items)
+          const [adding, setAdding] = useState(false)
+          const [path, setPath] = useState('')
+          const [busy, setBusy] = useState(false)
+          const [taskMenuOpen, setTaskMenuOpen] = useState(false)
+          const effectiveAndroid = injectedAndroidClient ?? androidClient
+          const taskTriggerRef = useRef(null)
+          // Synchronous door for "create workspace": see `create` below.
+          const createGate = useRef(false)
+          const createGeneration = useRef(0)
+          const mounted = useRef(true)
+          useEffect(() => {
+            mounted.current = true
+            return () => {
+              mounted.current = false
+              createGeneration.current++
+              createGate.current = false
+            }
+          }, [])
+          const cancelCreate = () => {
+            createGeneration.current++
+            if (createGate.current) setBusy(false)
+            createGate.current = false
+            setAdding(false)
+            setPath('')
+          }
+          const closeWorkspaceMenu = () => {
+            cancelCreate()
+            onClose()
+          }
+          const runGate = useRef(false)
+          const { node: toastNode, show: showToast } = useToast()
+          // Load tasks once and after every mutation revision (the hero page has no
+          // session header, so this composite owns the initial load). The transport
+          // error is the official Connection's English wording, wrapped here in this
+          // plugin's own sentence.
+          useTaskLoader(rpc, snap.revision, (message) => {
+            showToast(t('tasksLoadFailedDetail', { message }), React.createElement(IconWarningOutlineRegular, { size: 14 }))
+          })
+          // LLM tasks only: a blank hero has no session to run a command against
+          // (command tasks live in the session header / run-config dialog). The target
+          // is ONLY the workspace the chip shows — never a silent `workspaces[0]`
+          // fallback (the chip would keep showing its placeholder while the run control
+          // acted on another workspace).
+          const currentWorkspace = heroWorkspace(workspaces, selectedId)
+          const visible = useMemo(() => heroVisibleTasks(snap.tasks ?? [], currentWorkspace?.path), [snap.tasks, currentWorkspace?.path])
+          const selected = visible.find((task) => task.id === snap.selectedId) ?? visible[0]
+          const deviceContext = { workspacePath: currentWorkspace?.path, adbPath: selected?.adbPath }
+          const deviceKey = deviceContextKey(deviceContext)
+          const selectionKey = JSON.stringify([selected?.id, deviceKey])
+          const androidSerial = snap.deviceSelections[selectionKey] ?? ''
+          const deviceSnapshot = snap.deviceSnapshots[deviceKey] ?? EMPTY_DEVICES
+          const androidReady = runtime.canRunAndroid?.() === true && runtime.canControlAndroid?.() === true && deviceSnapshot.status === 'ready' && deviceSnapshot.devices.some(device => device.serial === androidSerial && device.selectable)
+          // Loading / empty / failed must not read the same: the notice replaces the
+          // placeholder (and the menu's empty row) whenever the cache has not landed or
+          // the last load failed.
+          const notice = taskListNotice({ status: snap.tasksStatus, loaded: snap.tasks !== null })
+          const noticeText = notice === undefined ? undefined : t(notice.key)
+          const run = () => {
+            const task = selected
+            if (!runtime.isActive() || task === undefined || busy || runGate.current)
+              return
+            if (task.type === 'android') {
+              const target = currentWorkspace
+              if (!target || !effectiveAndroid || !androidReady || !androidSerial) {
+                showToast(t('androidUnavailable'), React.createElement(IconWarningOutlineRegular, { size: 14 }))
+                return
+              }
+              const serial = androidSerial
+              const rid = requestId('hero-android')
+              setBusy(true)
+              runGate.current = true
+              let targetSessionId
+              void Promise.resolve().then(() => openWorkspace(target.workspaceId, sessionId => { targetSessionId = sessionId }))
+                .then(async () => {
+                  if (!runtime.isActive() || !targetSessionId) throw new Error('session-unavailable')
+                  const context = { sessionId: targetSessionId, workspacePath: target.path, adbPath: task.adbPath, force: true }
+                  await effectiveAndroid.hydrateRuns(targetSessionId, { force: true })
+                  await effectiveAndroid.refreshDevices(context)
+                  const key = JSON.stringify([task.id, deviceContextKey(context)])
+                  taskRunnerStore.setDeviceSelection(key, serial)
+                  return effectiveAndroid.run(task, serial, { ...context, requestId: rid })
+                })
+                .catch(error => { if (runtime.isActive() && mounted.current) showToast(t('runFailed', { message: error.message }), React.createElement(IconWarningOutlineRegular, { size: 14 })) })
+                .finally(() => { runGate.current = false; if (mounted.current) setBusy(false) })
+              return
+            }
+            if ((task.llmPrompt ?? '').trim().length === 0) {
+              showToast(t('runFailed', { message: 'empty prompt' }), React.createElement(IconWarningOutlineRegular, { size: 14 }))
+              return
+            }
+            const target = currentWorkspace
+            if (target === undefined) {
+              // Nothing is picked: NOT "no workspaces at all" and not "no visible
+              // configurations" (a visible task may well exist; there is simply no
+              // workspace the user authorized). The chip shows its pick-a-workspace
+              // placeholder and ▶ is disabled; this branch covers the keyboard path.
+              showToast(t('heroNoWorkspace'), React.createElement(IconWarningOutlineRegular, { size: 14 }))
+              return
+            }
+            setBusy(true)
+            // The Session id handed to `beforeOpen` — kept so a failed delivery can be
+            // handed to that exact Session's own run control instead of being lost.
+            let targetSessionId
+            let deliveryAttempted = false
+            runGate.current = true
+            void Promise.resolve().then(() => openWorkspace(target.workspaceId, (sessionId) => {
+              targetSessionId = sessionId
+              // llm tasks: deliver into the Session the navigation just retained, through
+              // the session-addressed input facade; a throw from it aborts the open and is
+              // handled below, never swallowed.
+              if (deliveryAttempted) return
+              deliveryAttempted = true
+              deliverLlmTask(sessionId, task.llmPrompt ?? '', task.autoSend !== false)
+              if (task.autoSend === false) {
+                showToast(t('filledIn'), React.createElement(IconCheckOutlineRegular, { size: 14 }))
+              }
+            }))
+              .catch((error) => {
+                // The toast below is the failure signal. The pending slot is a
+                // best-effort second chance: only a Session that renders a header
+                // consumes it (a blank session does not).
+                // Retry only a proven pre-delivery failure, never a failed navigation
+                // after setDraft/submit may already have delivered the prompt.
+                if (runtime.isActive() && targetSessionId !== undefined && error?.runConfigRetryable === true) {
+                  taskRunnerStore.requestPendingRun({ taskId: task.id, sessionId: targetSessionId })
+                }
+                showToast(t('runFailed', {
+                  message: String(error instanceof Error ? error.message : error),
+                }), React.createElement(IconWarningOutlineRegular, { size: 14 }))
+              })
+              .finally(() => {
+                runGate.current = false
+                setBusy(false)
+              })
+          }
+          const items = workspaces.map((workspace) => ({
+            id: workspace.workspaceId,
+            label: workspace.title,
+            icon: React.createElement(IconFolderOpenOutlineRegular, { size: 14 }),
+          }))
+          const footer = adding
+            ? []
+            : [
+              {
+                id: ADD_WORKSPACE,
+                label: t('heroAddWorkspace'),
+                icon: React.createElement(IconPlusOutlineRegular, { size: 14 }),
+              },
+            ]
+          const handleSelect = (id) => {
+            if (id === ADD_WORKSPACE) {
+              setAdding(true)
+              return
+            }
+            cancelCreate()
+            onPick(id)
+          }
+          // "Add workspace" is a mode of the OPEN menu, not of the control: any close
+          // (outside click, Escape, picking a workspace, the owner collapsing it) ends it.
+          useEffect(() => {
+            cancelCreate()
+          }, [open, selectedId])
+          // Picker rows: GLOBAL / current-workspace groups, with the "edit
+          // configurations" entry pinned in the footer.
+          const taskItems = useMemo(() => {
+            const out = []
+            const entry = (task) => ({
+              id: task.id,
+              label: task.name,
+              icon: createConfigIcon(React, runtime.primitives, task.type),
+            })
+            const currentTasks = visible.filter((task) => task.scope !== 'global')
+            const globalTasks = visible.filter((task) => task.scope === 'global')
+            if (currentTasks.length > 0) {
+              out.push({
+                type: 'label',
+                id: 'label-workspace',
+                text: t('groupWorkspace'),
+              })
+              for (const task of currentTasks)
+                out.push(entry(task))
+            }
+            if (globalTasks.length > 0) {
+              out.push({ type: 'label', id: 'label-global', text: t('groupGlobal') })
+              for (const task of globalTasks)
+                out.push(entry(task))
+            }
+            if (out.length === 0) {
+              out.push({
+                type: 'label',
+                id: 'label-empty',
+                text: noticeText ?? t('noVisibleTasks'),
+              })
+            }
+            return out
+          }, [visible, t, noticeText])
+          const taskFooter = [
+            {
+              id: EDIT_CONFIG,
+              label: t('editConfig'),
+              icon: React.createElement(IconSettingsOutlineRegular, { size: 14 }),
+            },
+          ]
+          const handleTaskSelect = (id) => {
+            if (id === EDIT_CONFIG) {
+              setTaskMenuOpen(false)
+              // Re-pull before opening the dialog (host-side mutations may exist).
+              taskRunnerStore.bumpRevision()
+              taskRunnerStore.setDialogOpen(true)
+              return
+            }
+            taskRunnerStore.setSelected(id)
+            setTaskMenuOpen(false)
+          }
+          const create = () => {
+            // One create in flight at a time. The ref is the gate: every Enter press in
+            // the same tick reads the same `busy` state, and the keyboard path never
+            // passes the button whose `disabled` is the only other door. A second
+            // `workspace/create` would register a real directory a second time.
+            if (!runtime.isActive() || !mounted.current || !open || !adding || createGate.current)
+              return
+            const trimmed = path.trim()
+            if (trimmed.length === 0)
+              return
+            createGate.current = true
+            const generation = ++createGeneration.current
+            const isCurrent = () => mounted.current && runtime.isActive() && createGeneration.current === generation
+            setBusy(true)
+            void Promise.resolve().then(() => isCurrent() ? createWorkspace(trimmed) : undefined)
+              .then((workspace) => {
+                if (!isCurrent()) return
+                setAdding(false)
+                setPath('')
+                onPick(workspace.workspaceId)
+              })
+              .catch((error) => {
+                if (!isCurrent()) return
+                showToast(String(error instanceof Error ? error.message : error), React.createElement(IconWarningOutlineRegular, { size: 14 }))
+              })
+              .finally(() => {
+                if (!isCurrent()) return
+                createGate.current = false
+                setBusy(false)
+              })
+          }
+          return (React.createElement(React.Fragment, null,
+            React.createElement(SearchPickerMenu, {
+              open: open, getAnchorRect: () => anchorRef?.current?.getBoundingClientRect() ?? null, items: items, footer: footer, selectedId: selectedId, onSelect: handleSelect, onClose: closeWorkspaceMenu, searchPlaceholder: t('heroSearchWorkspace'), emptyText: t('heroNoWorkspaces'), dense: true, triggerRef: anchorRef,
+              // The add row renders INSIDE the menu card: the card's outside-pointerdown
+              // judge treats only its own subtree as interior.
+              footerExtra: open && adding ? (React.createElement("div", { className: css.addRow },
+                React.createElement("input", {
+                  className: css.pathInput, placeholder: t('heroPathPlaceholder'), value: path, onChange: (event) => {
+                    setPath(event.target.value)
+                  }, onKeyDown: (event) => {
+                    if (event.key === 'Enter')
+                      create()
+                    if (event.key === 'Escape') {
+                      cancelCreate()
+                    }
+                  }
+                }),
+                React.createElement("button", { type: "button", className: css.addButton, disabled: busy, onClick: create },
+                  React.createElement(IconPlusOutlineRegular, { size: 13 }),
+                  t('heroCreate')))) : null
+            }),
+            React.createElement("div", { className: css.control },
+              selected?.type === 'android' ? React.createElement(DevicePicker, { client: effectiveAndroid, t, context: deviceContext, value: androidSerial,
+                onChange: value => taskRunnerStore.setDeviceSelection(selectionKey, value), active: !snap.dialogOpen, disabled: busy }) : null,
+              React.createElement(RunCombo, {
+                icon: selected === undefined ? undefined : createConfigIcon(React, runtime.primitives, selected.type), name: selected?.name, placeholder: t('selectTask'), open: taskMenuOpen, runEnabled: selected !== undefined && currentWorkspace !== undefined && !busy && (selected.type === 'llm' || (selected.type === 'android' && androidReady)), pickLabel: t('selectTask'), runLabel: () => selected === undefined ? t('noVisibleTasks') : t('runTaskHint', { name: selected.name }), primaryTooltip: selected === undefined ? noticeText : undefined, runTooltipDisabled: busy, runAriaLabel: t('run'), onPick: () => {
+                  // Re-pull before showing (host-side mutations may exist).
+                  taskRunnerStore.bumpRevision()
+                  setTaskMenuOpen((value) => !value)
+                }, onRun: run, triggerRef: taskTriggerRef
+              })),
+            toastNode,
+            React.createElement(SearchPickerMenu, {
+              open: taskMenuOpen, getAnchorRect: () => taskTriggerRef.current?.getBoundingClientRect() ?? null, items: taskItems, footer: taskFooter, selectedId: selected?.id, onSelect: handleTaskSelect, onClose: () => {
+                setTaskMenuOpen(false)
+              }, searchPlaceholder: t('searchPlaceholder'), emptyText: notice !== undefined && noticeText !== undefined ? (React.createElement(TaskListNotice, { notice: notice, text: noticeText })) : (t('noVisibleTasks')), noMatchText: t('noMatchTasks'), dense: true, triggerRef: taskTriggerRef
+            })))
+        }
+
+        return HeroRunControl
+      }
+      return { createHeroRunControl }
+    }
+    __defs["src/run-config/client/components/run-combo.js"] = () => {
+      const { classes } = __require("src/run-config/client/styles.js")
+
+      /** The existing run pill, with two fixed control positions for Android apps. */
+      function createRunCombo(runtime) {
+        const { React, Spinner } = runtime
+        const { IconChevronDownOutlineMedium, Tooltip } = runtime.primitives
+        const h = React.createElement
+        const css = classes.RunCombo
+        const glyph = kind => kind === 'spinner' ? h(Spinner) : h('svg', {
+          width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', 'aria-hidden': true,
+        }, kind === 'stop' ? h('rect', { x: 3, y: 3, width: 8, height: 8, rx: 1, fill: 'currentColor' })
+          : kind === 'rerun' || kind === 'refresh' ? h('path', { d: 'M11.5 6A4.6 4.6 0 1 0 11 10 M11.5 2.5V6H8', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' })
+            : h('path', { d: 'M4 2.5 L11.5 7 L4 11.5 Z', fill: 'currentColor' }))
+        return function RunCombo({ icon, name, placeholder, open, runEnabled, pickLabel, runLabel, runTooltipDisabled = false,
+          runAriaLabel, onPick, onRun, triggerRef, appPhase, lifecycle = false, controlPending = false, stopEnabled = false,
+          onStop, onRefresh, rerunLabel, stopLabel, retryStopLabel, refreshLabel, busyLabel, primaryTooltip, refreshRequired = false, orphaned = false, refreshEnabled = true,
+        }) {
+          const deploying = appPhase === 'deploying'
+          const stopping = appPhase === 'stopping'
+          const unknown = appPhase === 'unknown'
+          const refreshing = unknown || refreshRequired
+          const again = ['running', 'exited', 'stopped', 'failed'].includes(appPhase)
+          const primaryKind = controlPending || !refreshing && (deploying || stopping) ? 'spinner' : refreshing ? 'refresh' : again ? 'rerun' : 'play'
+          const primaryLabel = primaryKind === 'spinner' ? busyLabel ?? runAriaLabel : refreshing ? refreshLabel : again ? rerunLabel : runAriaLabel
+          const primaryEnabled = refreshing ? refreshEnabled && !controlPending : runEnabled && !deploying && !stopping && !controlPending && !orphaned
+          const hasStop = lifecycle && (deploying || stopping || unknown || appPhase === 'running')
+          const control = (label, enabled, attributes, kind, tooltip = label) => h(Tooltip, {
+            label: tooltip, side: 'bottom', maxWidth: 400, portal: true, disabled: runTooltipDisabled || attributes['aria-hidden'] === true,
+          }, h('span', { className: 'dsh-toolbox-run-config-action-anchor', tabIndex: enabled || attributes['aria-hidden'] ? undefined : 0,
+            'aria-label': enabled || attributes['aria-hidden'] ? undefined : label, 'aria-disabled': enabled ? undefined : true,
+            'aria-hidden': attributes['aria-hidden'], style: attributes['aria-hidden'] ? { visibility: 'hidden' } : undefined },
+            h('button', { type: 'button', className: css.run, ...attributes, 'aria-label': label, disabled: !enabled }, glyph(kind))))
+          return h('div', { className: css.combo, 'data-app-phase': lifecycle ? appPhase ?? 'idle' : undefined },
+            h(Tooltip, { label: pickLabel ?? placeholder, side: 'bottom', maxWidth: 240, portal: true },
+              h('button', { ref: triggerRef, type: 'button', className: open ? css.pick + ' ' + css.pickOpen : css.pick, 'aria-expanded': open, onClick: onPick },
+                icon !== undefined ? h('span', { className: css.icon }, icon) : null,
+                h('span', { className: css.name, title: typeof name === 'string' ? name : undefined }, name ?? placeholder),
+                h(IconChevronDownOutlineMedium, { className: open ? css.chevron + ' ' + css.chevronOpen : css.chevron }))),
+            control(primaryLabel ?? runAriaLabel, primaryEnabled, {
+              'data-action': primaryKind, onClick: refreshing ? onRefresh : onRun,
+            }, primaryKind, primaryTooltip ?? (lifecycle ? primaryLabel : runLabel)),
+            lifecycle ? control(unknown ? retryStopLabel : stopLabel, hasStop && !stopping && !controlPending && stopEnabled, {
+              'aria-hidden': hasStop ? undefined : true, tabIndex: hasStop ? undefined : -1,
+              style: hasStop ? undefined : { visibility: 'hidden' }, 'data-action': 'stop', onClick: onStop,
+            }, 'stop') : null)
+        }
+      }
+      return { createRunCombo }
+    }
+    __defs["src/run-config/client/components/run-config-dialog.js"] = () => {
+      const { nextCreateInput } = __require("src/run-config/client/core/create-input.js")
+      const { draftSignature, sameAsTask, toDraft } = __require("src/run-config/client/core/draft.js")
+      const { firstVisibleTaskId } = __require("src/run-config/client/core/first-visible-task.js")
+      const { emptyListReason, taskListNotice } = __require("src/run-config/client/core/task-list-state.js")
+      const { classes } = __require("src/run-config/client/styles.js")
+      const { createConfigIcon } = __require("src/run-config/client/components/config-icon.js")
+      const { validateAndroidTask } = __require("src/run-config/client/android.js")
+      const { configGroup, configGroupKey, payloadForType, sourceForConfigType } = __require("src/run-config/shared/config-view.js")
+
+      // Source port: @xiaoso/dsh-run-config 0.2.4, 13ea0048 (MIT).
+      function createRunConfigDialog(runtime) {
+        const { React, taskRunnerStore, useTaskLoader, TaskListNotice, SearchPickerMenu } = runtime
+        const { useEffect, useMemo, useRef, useState, useSyncExternalStore } = React
+        const { Button, IconChecklistOutlineMedium, IconCheckOutlineRegular, IconChevronDownOutlineMedium, IconCodeOutlineRegular, IconCopyOutlineRegular, IconEllipsisOutlineRegular, IconFolderOpenOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular, IconThinkOutlineRegular, IconTrashOutlineRegular, IconWarningOutlineRegular, Modal } = runtime.primitives
+        const css = classes.RunConfigDialog
+        /**
+        * The run-config dialog (IDEA Run/Debug Configurations style), registered
+        * into `shell.overlay`. Left pane: searchable, grouped task list with
+        * add / duplicate / delete (with confirmation) and drag reordering. Right
+        * pane: the selected task's form. Footer: Cancel + Save (Save is disabled while
+        * the form is unchanged), plus the "expose the task tool to the LLM" switch
+        * bound to the `task-runner` settings namespace.
+        *
+        * Visual language: host design tokens only, precision-tool density. See
+        * RunConfigDialog.module.css for the shape / motion / height rules.
+        * @module @xiaoso/dsh-run-config/client/RunConfigDialog
+        */
+        /**
+        * The run-config dialog.
+        * @param props - global slot currency, the injected RPC + settings faces, and `t`.
+        */
+        function RunConfigDialog({ useSessions, useWorkspaces, rpc, settings, t, }) {
+          const snap = useSyncExternalStore(taskRunnerStore.subscribe, taskRunnerStore.getSnapshot)
+          // The current session is the one retained by the main view: dsh 0.1.7
+          // removed `SessionListState.current`, and this is the official replacement
+          // selector (ui-layout's DocumentTitle and ui-settings-general use it too).
+          const currentCwd = useSessions((state) => {
+            const current = Object.values(state.byId).find((session) => (session.retainedBy.mainView ?? 0) > 0)?.id
+            return current === undefined ? undefined : state.byId[current]?.cwd
+          })
+          const workspaces = useWorkspaces((state) => state.items)
+          const [query, setQuery] = useState('')
+          const [draft, setDraft] = useState(null)
+          const [saveError, setSaveError] = useState(undefined)
+          const [androidErrors, setAndroidErrors] = useState({})
+          const [savedSeq, setSavedSeq] = useState(0)
+          const [confirmDelete, setConfirmDelete] = useState(false)
+          const [dragId, setDragId] = useState(null)
+          const [workspaceOpen, setWorkspaceOpen] = useState(false)
+          const [newTypeOpen, setNewTypeOpen] = useState(false)
+          const newTypeRef = useRef(null)
+          const [writeBusy, setWriteBusy] = useState(false)
+          const workspaceTriggerRef = useRef(null)
+          const writeGate = useRef(false)
+          // Keep the settings switch live (the form snapshot is identity-stable
+          // arrow wrappers keep the class methods' `this` binding).
+          useTaskLoader(rpc, snap.revision, (message) => setSaveError(t('tasksLoadFailedDetail', { message })), snap.dialogOpen)
+          const settingsSnap = useSyncExternalStore((listener) => settings.subscribe(listener), () => settings.getSnapshot())
+          const tasks = snap.tasks ?? []
+          const selected = tasks.find((task) => task.id === snap.selectedId)
+          // What the form is rebuilt on: the selected task's stored VALUE, not the store
+          // revision (a reorder bumps the revision and replaces the task array, and
+          // rebuilding then threw the user's unsaved edits away).
+          const selectedSignature = selected === undefined ? undefined : draftSignature(selected)
+          // Loading / empty / failed are three different messages here as well.
+          const notice = taskListNotice({ status: snap.tasksStatus, loaded: snap.tasks !== null })
+          const noticeText = notice === undefined ? undefined : t(notice.key)
+          // Rebuild the form when the dialog opens, when the selection changes, and when
+          // the value it shows changes — never on every reload.
+          useEffect(() => {
+            // Opening is what re-syncs: "Cancel" closes the dialog without saving, so
+            // the next open must show the stored value again.
+            if (!snap.dialogOpen)
+              return
+            const task = (snap.tasks ?? []).find((candidate) => candidate.id === snap.selectedId)
+            setDraft(task === undefined ? null : taskRunnerStore.getDraft(task.id) ?? toDraft(task))
+            setConfirmDelete(false)
+            setSaveError(undefined)
+            setAndroidErrors({})
+          }, [snap.dialogOpen, snap.selectedId, selectedSignature])
+          // The "saved" hint clears on selection change and by its own timer. It carries
+          // a counter rather than a boolean because a boolean set to `true` again does
+          // not change: the second save would not restart the timer, and the hint would
+          // disappear on the first save's clock instead of its own.
+          useEffect(() => {
+            setSavedSeq(0)
+          }, [snap.selectedId])
+          useEffect(() => {
+            if (savedSeq === 0)
+              return
+            const timer = setTimeout(() => {
+              setSavedSeq(0)
+            }, 2_000)
+            return () => {
+              clearTimeout(timer)
+            }
+          }, [savedSeq])
+          const filtered = useMemo(() => {
+            const needle = query.trim().toLowerCase()
+            // All tasks are visible (no workspace filtering): global first, then the
+            // current workspace, then every other workspace grouped by name — a
+            // task never becomes unreachable.
+            if (needle.length === 0)
+              return tasks
+            return tasks.filter((task) => task.name.toLowerCase().includes(needle) ||
+              (task.description ?? '').toLowerCase().includes(needle))
+          }, [tasks, query])
+          // A search that matched nothing is NOT an empty library: "no configurations
+          // yet / click + to create one" told a searching user the opposite of what
+          // happened.
+          const emptyReason = emptyListReason({ total: tasks.length, shown: filtered.length })
+          const globalTasks = filtered.filter((task) => task.scope === 'global')
+          const currentTasks = filtered.filter(task => configGroup(task, currentCwd) === 'current')
+          // Other workspace tasks, grouped by workspace path, groups sorted by name.
+          const otherGroups = useMemo(() => {
+            const groups = new Map()
+            for (const task of filtered) {
+              if (task.scope === 'global')
+                continue
+              if (configGroup(task, currentCwd) === 'current')
+                continue
+              const path = task.workspacePath ?? ''
+              const list = groups.get(path)
+              if (list === undefined)
+                groups.set(path, [task])
+              else
+                list.push(task)
+            }
+            return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+          }, [filtered, currentCwd])
+          // The group a row renders in: the same three groups the list is rendered with
+          // (global → the current workspace → one group per other workspace).
+          const groupOf = configGroupKey
+          // Group title for a workspace path: the workspace title when resolvable,
+          // otherwise the path's basename (tasks may reference removed workspaces).
+          const groupTitle = (path) => {
+            const workspace = workspaces.find((candidate) => candidate.path === path)
+            if (workspace !== undefined)
+              return workspace.title
+            const parts = path.split(/[\\/]/)
+            return parts[parts.length - 1] || path
+          }
+          const toolEnabled = settingsSnap.status === 'ready' && settingsSnap.value?.toolEnabled === true
+          const close = () => {
+            taskRunnerStore.clearDrafts()
+            taskRunnerStore.setDialogOpen(false)
+          }
+          const refresh = () => {
+            taskRunnerStore.bumpRevision()
+          }
+          const select = (id) => {
+            taskRunnerStore.setSelected(id)
+          }
+          // One write in flight at a time. The ref is the gate (clicks inside one React
+          // batch read the same `writeBusy` state); the state only renders the buttons
+          // disabled.
+          const beginWrite = () => {
+            if (!runtime.isActive() || writeGate.current)
+              return false
+            writeGate.current = true
+            setWriteBusy(true)
+            return true
+          }
+          const endWrite = () => {
+            writeGate.current = false
+            setWriteBusy(false)
+          }
+          // The first row of the list as rendered (`core/firstVisibleTask.ts`), so the
+          // dialog can open on a configuration instead of an empty right pane.
+          const firstVisibleId = firstVisibleTaskId({
+            global: globalTasks,
+            current: currentTasks,
+            others: otherGroups,
+          })
+          // Open with a row selected; an explicit selection that still exists is always
+          // kept (the header's "edit this configuration" flow must not jump elsewhere).
+          useEffect(() => {
+            if (!snap.dialogOpen)
+              return
+            if (firstVisibleId === undefined)
+              return
+            if (snap.selectedId !== undefined && tasks.some((task) => task.id === snap.selectedId))
+              return
+            select(firstVisibleId)
+          }, [snap.dialogOpen, snap.selectedId, tasks, firstVisibleId])
+          // "New" creates a configuration of the CURRENT workspace — the same default
+          // the `task_run_config` tool applies when the model omits `scope`. The
+          // derivation lives in `core/createInput.ts` so it can be asserted without a
+          // DOM; this handler only performs the side effects.
+          const createTask = (type = 'llm') => {
+            setNewTypeOpen(false)
+            const decision = nextCreateInput({ currentCwd, workspaces })
+            if (decision.kind === 'refuse') {
+              setSaveError(t('saveFailed', { message: 'no workspace available' }))
+              return
+            }
+            const id = 'local:' + Date.now().toString(36) + ':' + Math.random().toString(36).slice(2)
+            const draft = { id, name: t('newTaskName'), description: '', type, scope: decision.input.scope, workspacePath: decision.input.workspacePath, llmPrompt: '', command: '', autoSend: true, notifyLlm: true, gradleTask: '', apkPath: '', applicationId: '', launchActivity: '', adbPath: '', apkAnalyzerPath: '' }
+            taskRunnerStore.upsertTask(draft)
+            taskRunnerStore.saveDraft(id, draft)
+            select(id)
+          }
+          const duplicateTask = () => {
+            if (selected?.id.startsWith('local:')) {
+              const id = 'local:' + globalThis.crypto.randomUUID()
+              const copy = { ...selected, ...(taskRunnerStore.getDraft(selected.id) ?? {}), id }
+              taskRunnerStore.upsertTask(copy)
+              taskRunnerStore.saveDraft(id, toDraft(copy))
+              select(id)
+              return
+            }
+            if (selected === undefined)
+              return
+            if (!beginWrite())
+              return
+            void rpc
+              .call('configs/duplicate', { id: selected.id })
+              .then((res) => {
+                if (!runtime.isActive()) return
+                // Same rule as `createTask`: the duplicate must be selectable at once.
+                taskRunnerStore.upsertTask(res.task)
+                if (taskRunnerStore.getSnapshot().selectedId === selected.id) select(res.task.id)
+                refresh()
+              })
+              .catch((error) => {
+                setSaveError(String(error instanceof Error ? error.message : error))
+              })
+              .finally(endWrite)
+          }
+          const deleteTask = () => {
+            if (selected?.id.startsWith('local:')) {
+              taskRunnerStore.removeTask(selected.id)
+              taskRunnerStore.clearDraft(selected.id)
+              taskRunnerStore.setSelected(undefined)
+              setConfirmDelete(false)
+              return
+            }
+            if (selected === undefined)
+              return
+            if (!beginWrite())
+              return
+            void rpc
+              .call('configs/delete', { id: selected.id })
+              .then(() => {
+                if (!runtime.isActive()) return
+                refresh()
+                const remaining = tasks.filter((task) => task.id !== selected.id)
+                if (taskRunnerStore.getSnapshot().selectedId === selected.id) {
+                  select(remaining[0]?.id)
+                  setConfirmDelete(false)
+                }
+              })
+              .catch((error) => {
+                setSaveError(String(error instanceof Error ? error.message : error))
+              })
+              .finally(endWrite)
+          }
+          const applyDraft = () => {
+            if (draft === null || selected === undefined)
+              return
+            if (!beginWrite())
+              return
+            const validation = draft.type === 'android' ? validateAndroidTask(draft) : undefined
+            if (validation && !validation.valid) {
+              setAndroidErrors(validation.errors)
+              const message = Object.entries(validation.errors).map(([key, reason]) => androidFieldError(key, reason)).join('；')
+              setSaveError(t('saveFailed', { message }))
+              endWrite()
+              return
+            }
+            setAndroidErrors({})
+            const patch = payloadForType(validation?.value ?? draft, draft.type)
+            const local = selected.id.startsWith('local:')
+            const copy = !local && (selected.source ?? sourceForConfigType(selected.type)) !== sourceForConfigType(draft.type)
+            void rpc
+              .call(local || copy ? 'configs/create' : 'configs/update', local || copy ? patch : { id: selected.id, patch, ...(selected.updatedAt ? { expectedUpdatedAt: selected.updatedAt } : {}) })
+              .then((res) => {
+                if (!runtime.isActive()) return
+                // The response is the committed record: caching it is what turns the
+                // form clean (`sameAsTask`) without waiting for the reload.
+                const committed = res.task ?? res
+                if (taskRunnerStore.getDraft(selected.id) === draft) taskRunnerStore.clearDraft(selected.id)
+                if (selected.id?.startsWith('local:')) taskRunnerStore.removeTask(selected.id)
+                taskRunnerStore.upsertTask(committed)
+                if (taskRunnerStore.getSnapshot().selectedId === selected.id) {
+                  taskRunnerStore.setSelected(committed.id)
+                  setSaveError(undefined)
+                  setSavedSeq((seq) => seq + 1)
+                }
+                refresh()
+              })
+              .catch((error) => {
+                setSaveError(String(error instanceof Error ? error.message : error))
+              })
+              .finally(endWrite)
+          }
+          const patchDraft = (patch) => {
+            if (draft === null) return
+            const next = { ...draft, ...patch }
+            taskRunnerStore.saveDraft(snap.selectedId, next)
+            setDraft(next)
+            setSaveError(undefined)
+            setAndroidErrors({})
+          }
+          const onScopeChange = (scope) => {
+            // Switching away from `workspace` unmounts the picker subtree, so its open
+            // state has to end with it: otherwise switching back re-mounts the card with
+            // `open={true}` and a dropdown the user never asked for appears.
+            setWorkspaceOpen(false)
+            // The `workspaces[0]` fallback here is a FORM PREFILL, not a run target: it
+            // only fills an empty, visible, editable field, and nothing runs until the
+            // user saves and presses ▶. That is why it stays while the hero's silent
+            // `workspaces[0]` substitution was removed (round-1 review P2).
+            patchDraft({
+              scope,
+              ...(scope === 'workspace' && (draft?.workspacePath ?? '') === ''
+                ? { workspacePath: currentCwd ?? workspaces[0]?.path ?? '' }
+                : {}),
+            })
+          }
+          const onDrop = (event, targetId) => {
+            event.preventDefault()
+            if (dragId === null || dragId === targetId)
+              return
+            const dragged = tasks.find((task) => task.id === dragId)
+            const target = tasks.find((task) => task.id === targetId)
+            // The list is GROUPED (global, then the current workspace, then every other
+            // workspace) and the group order follows from scope/workspacePath, so only
+            // the order inside a group is free. A drop across groups has no position to
+            // express, and the index of a row in `tasks` is not the index of that row on
+            // screen: computing the move anyway wrote a permutation the rendering
+            // ignored — the dragged row stayed put while the stored order changed.
+            if (dragged === undefined || target === undefined || groupOf(dragged) !== groupOf(target))
+              return
+            if (query.trim() || snap.viewRevision === null || tasks.some(task => task.id.startsWith('local:'))) return
+            const groupKey = configGroupKey(dragged)
+            const groupTasks = tasks.filter(task => configGroupKey(task) === groupKey)
+            const ids = groupTasks.map(task => task.id)
+            const from = ids.indexOf(dragId)
+            const to = ids.indexOf(targetId)
+            if (from < 0 || to < 0)
+              return
+            const next = [...ids]
+            const [moved] = next.splice(from, 1)
+            if (moved === undefined)
+              return
+            next.splice(to, 0, moved)
+            if (!beginWrite()) return
+            setDragId(null)
+            void rpc
+              .call('configs/reorder', { groupKey, ids: next, revision: snap.viewRevision })
+              .then(() => {
+                if (!runtime.isActive()) return
+                refresh()
+              })
+              .catch((error) => {
+                setSaveError(String(error instanceof Error ? error.message : error))
+              })
+              .finally(endWrite)
+          }
+          const toggleToolEnabled = () => {
+            void settings
+              .set('toolEnabled', !toolEnabled)
+              .then((accepted) => {
+                // 0.1.7: a Host refusal resolves `false` instead of rejecting.
+                if (!accepted)
+                  setSaveError(t('saveFailed', { message: 'refused by the Host' }))
+              })
+              .catch((error) => {
+                setSaveError(String(error instanceof Error ? error.message : error))
+              })
+          }
+          function androidFieldError(key, reason) {
+            const labelKey = key === 'name' ? 'fieldName' : key === 'workspacePath' ? 'fieldWorkspace' : key
+            if (reason === 'required') return t('androidFieldRequired', { field: t(labelKey) })
+            if (key === 'gradleTask') return t('androidGradleTaskInvalid')
+            if (key === 'apkPath') return t('androidApkPathInvalid')
+            return t('androidFieldInvalid', { field: t(labelKey) })
+          }
+          function renderAndroidFields() {
+            const h = React.createElement
+            const field = key => h('label', { className: css.field, key },
+              h('span', { className: css.fieldLabel }, t(key)),
+              h('input', { className: css.input, name: key, value: draft[key] ?? '', 'aria-invalid': androidErrors[key] ? true : undefined, 'aria-describedby': androidErrors[key] ? 'run-config-error-' + key : undefined, onChange: event => patchDraft({ [key]: event.target.value }) }),
+              androidErrors[key] ? h('span', { id: 'run-config-error-' + key, className: css.fieldHint }, androidFieldError(key, androidErrors[key])) : null)
+            return h(React.Fragment, null,
+              ...['gradleTask', 'apkPath', 'applicationId', 'launchActivity'].map(field),
+              h('p', { className: css.fieldHint }, t('androidHint')),
+              h('details', null, h('summary', null, t('advancedAndroid')), ...['adbPath', 'apkAnalyzerPath'].map(field)))
+          }
+          const dirty = draft !== null && selected !== undefined && (selected.id.startsWith('local:') || !sameAsTask(draft, selected))
+          const saveCopy = draft && selected && !selected.id.startsWith('local:') && sourceForConfigType(draft.type) !== (selected.source ?? sourceForConfigType(selected.type))
+          // The right pane follows the SELECTION, the left pane follows the SEARCH:
+          // the two can disagree, and the user must be able to tell.
+          const selectedHidden = selected !== undefined && !filtered.some((task) => task.id === selected.id)
+          // Workspace picker rows for the scope === 'workspace' field (searchable).
+          const workspaceItems = useMemo(() => workspaces.map((workspace) => ({
+            id: workspace.path,
+            label: workspace.path,
+            icon: React.createElement(IconFolderOpenOutlineRegular, { size: 14 }),
+          })), [workspaces])
+          return (React.createElement(Modal, {
+            open: snap.dialogOpen, onClose: close, closeLabel: t('btnCancel'), title: t('configTitle'), className: css.dialog, contentClassName: css.modalContent, footer: React.createElement("div", { className: css.footer },
+              saveError !== undefined ? (React.createElement("span", { className: css.footerError, role: "alert" },
+                React.createElement(IconWarningOutlineRegular, { size: 14 }),
+                React.createElement("span", { className: css.footerErrorText }, saveError))) : savedSeq !== 0 ? (React.createElement("span", { className: css.footerSaved, role: "status" },
+                  React.createElement(IconCheckOutlineRegular, { size: 14 }),
+                  React.createElement("span", null, t('savedText')))) : null,
+              React.createElement("span", { className: css.spacer }),
+              React.createElement(Button, { variant: "outline", size: "sm", onClick: close }, t('btnCancel')),
+              React.createElement(Button, { variant: "primary", size: "sm", disabled: !dirty || writeBusy, onClick: applyDraft }, t(saveCopy ? 'copyAsNew' : 'btnSave')))
+          },
+            React.createElement(SearchPickerMenu, { open: newTypeOpen, triggerRef: newTypeRef, getAnchorRect: () => newTypeRef.current?.getBoundingClientRect() ?? null,
+              items: [{ id: 'llm', label: t('typeLlm') }, { id: 'command', label: t('typeCommand') }, { id: 'android', label: t('typeAndroid'), disabled: snap.sources?.android?.status === 'unavailable' }],
+              onSelect: createTask, onClose: () => setNewTypeOpen(false), searchPlaceholder: t('fieldType'), emptyText: t('noMatchTasks'), dense: true }),
+            ...Object.entries(snap.sources ?? {}).filter(([, value]) => value.status !== 'ready').map(([source, value]) => React.createElement('p', { key: source, role: 'status', className: css.fieldHint }, t('sourceUnavailable', { source }) + ' · ' + (value.reason ?? ''))),
+            saveCopy ? React.createElement('p', { className: css.fieldHint }, t('copyTypeHint')) : null,
+            React.createElement("div", { className: css.layout },
+              React.createElement("div", { className: css.left },
+                React.createElement("div", { className: css.toolbar },
+                  React.createElement("button", { type: "button", className: css.toolButton, title: t('btnAdd'), "aria-label": t('btnAdd'), disabled: writeBusy, ref: newTypeRef, onClick: () => setNewTypeOpen(!newTypeOpen) },
+                    React.createElement(IconPlusOutlineRegular, { size: 14 })),
+                  React.createElement("button", { type: "button", className: css.toolButton, title: t('btnDuplicate'), "aria-label": t('btnDuplicate'), disabled: selected === undefined || writeBusy, onClick: duplicateTask },
+                    React.createElement(IconCopyOutlineRegular, { size: 14 })),
+                  React.createElement("button", {
+                    type: "button", className: `${css.toolButton} ${css.toolButtonDanger}`, title: t('btnDelete'), "aria-label": t('btnDelete'), disabled: selected === undefined || writeBusy, onClick: () => {
+                      setConfirmDelete((current) => !current)
+                    }
+                  },
+                    React.createElement(IconTrashOutlineRegular, { size: 14 })),
+                  React.createElement("div", { className: css.searchWrap },
+                    React.createElement(IconSearchOutlineRegular, { className: css.searchIcon, size: 13 }),
+                    React.createElement("input", {
+                      className: css.search, placeholder: t('searchPlaceholder'), value: query, onChange: (event) => {
+                        setQuery(event.target.value)
+                      }
+                    }))),
+                confirmDelete && selected !== undefined ? (React.createElement("div", { className: css.confirmBar, role: "alertdialog", "aria-label": t('deleteConfirmTitle') },
+                  React.createElement("span", { className: css.confirmIcon },
+                    React.createElement(IconWarningOutlineRegular, { size: 14 })),
+                  React.createElement("span", { className: css.confirmText }, t('deleteConfirmBody', { name: selected.name })),
+                  React.createElement("div", { className: css.confirmActions },
+                    React.createElement(Button, { variant: "outline", size: "sm", className: css.confirmDanger, disabled: writeBusy, onClick: deleteTask }, t('deleteConfirmYes')),
+                    React.createElement(Button, {
+                      variant: "outline", size: "sm", onClick: () => {
+                        setConfirmDelete(false)
+                      }
+                    }, t('deleteConfirmNo'))))) : null,
+                React.createElement("div", { className: css.list }, filtered.length === 0 ? (React.createElement("div", { className: css.empty }, emptyReason === 'filtered' ? (React.createElement(React.Fragment, null,
+                  React.createElement("span", { className: css.emptyIcon },
+                    React.createElement(IconChecklistOutlineMedium, { size: 18 })),
+                  React.createElement("span", null, t('noMatchTasks')))) : notice !== undefined && noticeText !== undefined ? (React.createElement(TaskListNotice, { notice: notice, text: noticeText })) : (React.createElement(React.Fragment, null,
+                    React.createElement("span", { className: css.emptyIcon },
+                      React.createElement(IconChecklistOutlineMedium, { size: 18 })),
+                    React.createElement("span", null, t('emptyList')),
+                    React.createElement("span", null, t('emptyListHint')))))) : (React.createElement(React.Fragment, null,
+                      currentTasks.length > 0 ? (React.createElement(React.Fragment, null,
+                        React.createElement("div", { className: css.groupLabel },
+                          React.createElement("span", null, t('groupWorkspace')),
+                          React.createElement("span", { className: css.groupCount }, currentTasks.length)),
+                        currentTasks.map((task, index) => row(task, globalTasks.length + index)))) : null,
+                      globalTasks.length > 0 ? (React.createElement(React.Fragment, null,
+                        React.createElement("div", { className: css.groupLabel },
+                          React.createElement("span", null, t('groupGlobal')),
+                          React.createElement("span", { className: css.groupCount }, globalTasks.length)),
+                        globalTasks.map((task, index) => row(task, index)))) : null,
+                      otherGroups.map(([path, groupTasks], groupIndex) => (React.createElement("span", { key: path },
+                        React.createElement("div", { className: css.groupLabel },
+                          React.createElement("span", { title: path }, groupTitle(path)),
+                          React.createElement("span", { className: css.groupCount }, groupTasks.length)),
+                        groupTasks.map((task, index) => row(task, globalTasks.length + currentTasks.length + groupIndex * 4 + index))))))))),
+              React.createElement("div", { className: css.right }, draft === null || selected === undefined ? (React.createElement("div", { className: css.empty }, notice !== undefined && noticeText !== undefined ? (React.createElement(TaskListNotice, { notice: notice, text: noticeText })) : (React.createElement(React.Fragment, null,
+                React.createElement("span", { className: css.emptyIcon },
+                  React.createElement(IconChecklistOutlineMedium, { size: 18 })),
+                React.createElement("span", null, t('emptyList')))))) : (React.createElement("div", { className: css.form },
+                  selectedHidden ? (React.createElement("div", { className: css.filterNotice, role: "status" },
+                    React.createElement(IconWarningOutlineRegular, { size: 14 }),
+                    React.createElement("span", null, t('editingOutsideFilter')))) : null,
+                  React.createElement("label", { className: css.field },
+                    React.createElement("span", { className: css.fieldLabel }, t('fieldName')),
+                    React.createElement("input", {
+                      className: css.input, value: draft.name, onChange: (event) => {
+                        patchDraft({ name: event.target.value })
+                      }
+                    })),
+                  React.createElement("label", { className: css.field },
+                    React.createElement("span", { className: css.fieldLabel }, t('fieldDescription')),
+                    React.createElement("input", {
+                      className: css.input, value: draft.description, onChange: (event) => {
+                        patchDraft({ description: event.target.value })
+                      }
+                    }),
+                    React.createElement("span", { className: css.fieldHint }, t('fieldDescriptionHint'))),
+                  React.createElement("div", { className: css.field },
+                    React.createElement("span", { className: css.fieldLabel }, t('fieldType')),
+                    React.createElement(SegmentGroup, {
+                      ariaLabel: t('fieldType'), value: draft.type, onChange: (type) => {
+                        patchDraft({ type: type })
+                      }, options: [
+                        {
+                          id: 'llm',
+                          label: (React.createElement(React.Fragment, null,
+                            React.createElement(IconThinkOutlineRegular, { size: 14 }),
+                            t('typeLlm'))),
+                        },
+                        {
+                          id: 'command',
+                          label: (React.createElement(React.Fragment, null,
+                            React.createElement(IconCodeOutlineRegular, { size: 14 }),
+                            t('typeCommand'))),
+                        },
+                        { id: 'android', label: t('typeAndroid') },
+                      ]
+                    })),
+                  React.createElement("div", { className: css.field },
+                    React.createElement("span", { className: css.fieldLabel }, t('fieldScope')),
+                    React.createElement(SegmentGroup, {
+                      ariaLabel: t('fieldScope'), value: draft.scope, onChange: (scope) => {
+                        onScopeChange(scope)
+                      }, options: [
+                        { id: 'global', label: t('scopeGlobal') },
+                        { id: 'workspace', label: t('scopeWorkspace') },
+                      ]
+                    })),
+                  draft.scope === 'workspace' ? (React.createElement("div", { className: `${css.field} ${css.fieldReveal}` },
+                    React.createElement("span", { className: css.fieldLabel }, t('fieldWorkspace')),
+                    React.createElement("div", { className: css.pickerField },
+                      React.createElement("button", {
+                        ref: workspaceTriggerRef, type: "button", className: workspaceOpen ? `${css.input} ${css.pickerTriggerOpen}` : css.input, "aria-expanded": workspaceOpen, onClick: () => {
+                          setWorkspaceOpen((current) => !current)
+                        }
+                      },
+                        React.createElement("span", { className: css.pickerValue, title: draft.workspacePath }, draft.workspacePath !== ''
+                          ? draft.workspacePath
+                          : t('workspacePlaceholder')),
+                        React.createElement(IconChevronDownOutlineMedium, { className: workspaceOpen ? css.selectArrowOpen : css.selectArrow })),
+                      React.createElement(SearchPickerMenu, {
+                        open: workspaceOpen, getAnchorRect: () => workspaceTriggerRef.current?.getBoundingClientRect() ?? null, items: workspaceItems, selectedId: draft.workspacePath, onSelect: (id) => {
+                          patchDraft({ workspacePath: id })
+                          setWorkspaceOpen(false)
+                        }, onClose: () => {
+                          setWorkspaceOpen(false)
+                        }, searchPlaceholder: t('heroSearchWorkspace'), emptyText: t('heroNoWorkspaces'), dense: true, matchWidth: true, triggerRef: workspaceTriggerRef
+                      })))) : null,
+                  draft.type === 'android' ? renderAndroidFields() : draft.type === 'llm' ? (React.createElement(React.Fragment, null,
+                    React.createElement("label", { className: `${css.field} ${css.fieldReveal}` },
+                      React.createElement("span", { className: css.fieldLabel }, t('fieldPrompt')),
+                      React.createElement("textarea", {
+                        className: `${css.input} ${css.textarea}`, value: draft.llmPrompt, onChange: (event) => {
+                          patchDraft({ llmPrompt: event.target.value })
+                        }
+                      }),
+                      React.createElement("span", { className: css.fieldHint }, t('fieldPromptHint'))),
+                    React.createElement("div", { className: css.switchRow },
+                      React.createElement("label", { className: css.switchLabel },
+                        React.createElement("input", {
+                          type: "checkbox", className: css.switchInput, checked: draft.autoSend, onChange: (event) => {
+                            patchDraft({ autoSend: event.target.checked })
+                          }
+                        }),
+                        React.createElement("span", { className: css.switchText },
+                          React.createElement("span", { className: css.switchTitle }, t('fieldAutoSend')),
+                          React.createElement("span", { className: css.switchHint }, t('fieldAutoSendHint'))),
+                        React.createElement("span", { className: css.switchTrack, "aria-hidden": "true" },
+                          React.createElement("span", { className: css.switchThumb })))))) : (React.createElement(React.Fragment, null,
+                            React.createElement("label", { className: `${css.field} ${css.fieldReveal}` },
+                              React.createElement("span", { className: css.fieldLabel }, t('fieldCommand')),
+                              React.createElement("textarea", {
+                                className: `${css.input} ${css.textarea}`, value: draft.command, onChange: (event) => {
+                                  patchDraft({ command: event.target.value })
+                                }
+                              }),
+                              React.createElement("span", { className: css.fieldHint }, t('fieldCommandHint'))),
+                            React.createElement("label", { className: `${css.checkboxRow} ${css.fieldReveal}` },
+                              React.createElement("input", {
+                                type: "checkbox", className: css.checkInput, checked: draft.notifyLlm, onChange: (event) => {
+                                  patchDraft({ notifyLlm: event.target.checked })
+                                }
+                              }),
+                              React.createElement("span", { className: css.checkbox, "aria-hidden": "true" }, draft.notifyLlm ? React.createElement(IconCheckOutlineRegular, { size: 12 }) : null),
+                              React.createElement("span", { className: css.checkboxText },
+                                React.createElement("span", { className: css.checkboxTitle }, t('fieldNotifyLlm')),
+                                React.createElement("span", { className: css.checkboxHint }, t('fieldNotifyLlmHint')))))))))),
+            React.createElement("div", { className: css.switchRow },
+              React.createElement("label", { className: css.switchLabel },
+                React.createElement("input", { type: "checkbox", className: css.switchInput, checked: toolEnabled, onChange: toggleToolEnabled }),
+                React.createElement("span", { className: css.switchText },
+                  React.createElement("span", { className: css.switchTitle }, t('exposeToolToLlm')),
+                  React.createElement("span", { className: css.switchHint }, t('exposeToolToLlmHint'))),
+                React.createElement("span", { className: css.switchTrack, "aria-hidden": "true" },
+                  React.createElement("span", { className: css.switchThumb }))))))
+          function row(task, index) {
+            const isSelected = task.id === snap.selectedId
+            return (React.createElement("button", {
+              key: task.id, type: "button", draggable: !query.trim() && snap.viewRevision !== null && !tasks.some(item => item.id.startsWith('local:')), style: { animationDelay: `${Math.min(index, 12) * 24}ms` }, onDragStart: () => {
+                setDragId(task.id)
+              }, onDragOver: (event) => {
+                event.preventDefault()
+              }, onDrop: (event) => {
+                onDrop(event, task.id)
+              }, className: isSelected ? `${css.row} ${css.rowSelected}` : css.row, onClick: () => {
+                select(task.id)
+              }
+            },
+              React.createElement("span", { className: css.dragHandle, "aria-hidden": "true" },
+                React.createElement(IconEllipsisOutlineRegular, { className: css.dragHandleIcon, size: 12 })),
+              React.createElement("span", { className: css.typeChip }, createConfigIcon(React, runtime.primitives, task.type, 13)),
+              React.createElement("span", { className: css.rowName, title: task.name }, task.name),
+              isSelected ? (React.createElement("span", { className: css.rowCheck },
+                React.createElement(IconCheckOutlineRegular, { size: 12 }))) : null))
+          }
+        }
+        /**
+        * Segmented control with a sliding indicator (Tab-like, GPU-only: the
+        * indicator is positioned with `transform: translateX`, so switching
+        * animates on the compositor instead of repainting).
+        */
+        function SegmentGroup({ options, value, onChange, ariaLabel, }) {
+          const groupRef = useRef(null)
+          const [indicator, setIndicator] = useState(null)
+          // Measure the active segment and slide the indicator to it. Runs on mount
+          // and whenever the value changes (type / scope switches).
+          useEffect(() => {
+            const group = groupRef.current
+            if (group === null)
+              return
+            const active = group.querySelector('[aria-checked="true"]')
+            if (active === null) {
+              setIndicator(null)
+              return
+            }
+            const g = group.getBoundingClientRect()
+            const a = active.getBoundingClientRect()
+            setIndicator({ left: a.left - g.left, width: a.width })
+          }, [value])
+          return (React.createElement("div", { ref: groupRef, className: css.segmentGroup, role: "radiogroup", "aria-label": ariaLabel },
+            indicator !== null ? (React.createElement("span", {
+              className: css.segmentIndicator, style: {
+                transform: `translateX(${indicator.left}px)`,
+                width: indicator.width,
+              }, "aria-hidden": "true"
+            })) : null,
+            options.map((option) => (React.createElement("button", {
+              key: option.id, type: "button", role: "radio", "aria-checked": value === option.id, className: value === option.id ? `${css.segment} ${css.segmentActive}` : css.segment, onClick: () => {
+                onChange(option.id)
+              }
+            }, option.label)))))
+        }
+
+        return RunConfigDialog
+      }
+      return { createRunConfigDialog }
+    }
+    __defs["src/run-config/client/components/run-control.js"] = () => {
+      const { consumePendingRun } = __require("src/run-config/client/core/pending-run.js")
+      const { taskListNotice } = __require("src/run-config/client/core/task-list-state.js")
+      const { classes } = __require("src/run-config/client/styles.js")
+      const { configRunKey, deviceContextKey, EMPTY_DEVICES } = __require("src/run-config/client/android.js")
+      const { appRunPhase, activeAppRun, EMPTY_RUN_HYDRATION } = __require("src/run-config/client/core/app-lifecycle.js")
+      const { configGroup } = __require("src/run-config/shared/config-view.js")
+      const { requestId } = __require("src/run-config/client/core/unified-rpc.js")
+      const { createConfigIcon } = __require("src/run-config/client/components/config-icon.js")
+      const { createRunFailureTracker } = __require("src/run-config/client/core/run-feedback.js")
+
+      function createRunControl(runtime) {
+        const { React, taskRunnerStore, useToast, useTaskLoader, RunCombo, SearchPickerMenu, DevicePicker } = runtime
+        const { useEffect, useRef, useState, useSyncExternalStore } = React
+        const { IconWarningOutlineRegular, IconCheckOutlineRegular, IconSettingsOutlineRegular } = runtime.primitives
+        const h = React.createElement
+        return function RunControl({ sessionId, useSessions, useInput, inputActions, rpc, androidClient = runtime.androidClient, t }) {
+          useSyncExternalStore(runtime.subscribeStatus ?? (() => () => {}), runtime.getStatus ?? (() => null))
+          const snap = useSyncExternalStore(taskRunnerStore.subscribe, taskRunnerStore.getSnapshot)
+          const cwd = useSessions(state => state.byId[sessionId]?.cwd)
+          const input = useInput(state => state)
+          const [open, setOpen] = useState(false)
+          const [busy, setBusy] = useState(false)
+          const [hydratingSession, setHydratingSession] = useState(null)
+          const failureTracker = useRef(null)
+          if (!failureTracker.current) failureTracker.current = createRunFailureTracker()
+          const gate = useRef(false)
+          const triggerRef = useRef(null)
+          const { node: toastNode, show: showToast } = useToast()
+          const error = message => showToast(t('runFailed', { message }), h(IconWarningOutlineRegular, { size: 14 }))
+          const lifecycleSupported = runtime.canControlAndroid?.() === true
+          useTaskLoader(rpc, sessionId + ':' + snap.revision, message => error(message))
+          useEffect(() => {
+            if (!androidClient || !lifecycleSupported || !runtime.isActive()) return
+            const release = androidClient.retainSession(sessionId)
+            setHydratingSession(sessionId)
+            return release
+          }, [androidClient, sessionId, lifecycleSupported])
+          const hydration = snap.runHydration[sessionId] ?? EMPTY_RUN_HYDRATION
+          const restored = hydratingSession === sessionId && hydration.status === 'ready'
+          useEffect(() => {
+            if (!restored || !runtime.isActive()) return
+            const notices = failureTracker.current(sessionId, Object.values(snap.appRuns))
+            if (notices.length) {
+              const notice = notices[notices.length - 1]
+              showToast(t('runFailed', { message: (notice.name ? notice.name + ': ' : '') + notice.message }), h(IconWarningOutlineRegular, { size: 14 }))
+            }
+          }, [sessionId, restored, snap.appRuns])
+          const tasks = (snap.tasks ?? []).filter(task => !task.id.startsWith('local:'))
+          const current = tasks.filter(task => configGroup(task, cwd) === 'current')
+          const global = tasks.filter(task => task.scope === 'global')
+          const selectable = [...current, ...global]
+          const orphaned = Object.values(snap.runStatus).filter(run => run.sessionId === sessionId && run.runId && activeAppRun(run) && !selectable.some(task => task.id === run.configId)).map(run => ({
+            id: '::run:' + run.runId, name: run.name || t('orphanRun'), type: 'android', orphaned: true, run,
+            outsideScope: tasks.some(task => task.id === run.configId),
+          }))
+          const visible = [...current, ...global, ...orphaned]
+          const selected = visible.find(task => task.id === snap.selectedId || task.orphaned && task.run.configId === snap.selectedId) ?? visible[0]
+          const record = selected?.orphaned ? selected.run : selected ? snap.runStatus[configRunKey(selected.id, sessionId)] : undefined
+          const phase = appRunPhase(record)
+          const configId = selected?.orphaned ? record.configId : selected?.id
+          const operation = configId ? snap.runOperations[configRunKey(configId, sessionId)] : undefined
+          const activeRun = activeAppRun(record)
+          const context = { sessionId, workspacePath: cwd, adbPath: activeRun ? record.target?.adbPath ?? selected?.adbPath : selected?.adbPath }
+          const contextKey = deviceContextKey(context)
+          const selectionKey = JSON.stringify([selected?.id, contextKey])
+          const requestedSerial = snap.deviceSelections[selectionKey] ?? ''
+          const serial = activeRun ? record.target?.serial ?? record.deviceSerial ?? '' : requestedSerial
+          const devices = snap.deviceSnapshots[contextKey] ?? EMPTY_DEVICES
+          const deviceReady = devices.status === 'ready' && devices.devices.some(device => device.serial === serial && device.selectable)
+          const knownModel = activeRun ? Object.values(snap.deviceSnapshots).flatMap(value => value.devices).find(device => device.serial === serial && device.model)?.model : undefined
+          const android = selected?.type === 'android'
+          const androidReady = android && lifecycleSupported && runtime.canRunAndroid?.() === true && restored && snap.tasksStatus === 'ready' && deviceReady
+          const notice = taskListNotice({ status: snap.tasksStatus, loaded: snap.tasks !== null })
+          const controlPending = operation?.pending === true
+          const displayPhase = operation?.uncertain ? 'unknown' : phase
+          const terminal = ['exited', 'stopped', 'failed'].includes(phase)
+          const component = selected?.launchActivity?.startsWith('.') ? selected.applicationId + selected.launchActivity : selected?.launchActivity
+          const recordedComponent = record?.target?.component?.split('/').at(-1)
+          const normalizedRecordedComponent = recordedComponent?.startsWith('.') ? record.target.applicationId + recordedComponent : recordedComponent
+          const sameTarget = Boolean(record?.target && serial === record.target.serial &&
+            selected?.applicationId === record.target.applicationId && component === normalizedRecordedComponent &&
+            (!selected?.adbPath || selected.adbPath === record.target.adbPath) && (record.cwd ?? record.target.cwd) === cwd)
+          // A terminal record does not own the newly chosen device or edited config.
+          // Only reuse an exactly matching target; otherwise start a fresh deployment.
+          const rerunExisting = phase === 'running' || terminal && sameTarget
+          const canRunApp = !selected?.orphaned && !record?.mutationUnknown && !record?.error?.mutationUnknown && !operation?.uncertain && !controlPending &&
+            (phase === 'running' ? restored && lifecycleSupported && runtime.canRunAndroid?.() === true :
+              !record || terminal ? androidReady : false)
+          const feedback = promise => {
+            void promise.catch(failure => { if (runtime.isActive()) error(failure.message) })
+          }
+          const run = task => {
+            if (!runtime.isActive() || !task || gate.current || busy) return
+            if (task.type === 'android') {
+              if (task.orphaned || !lifecycleSupported || !androidClient) return
+              if (!canRunApp) { error(t('androidUnavailable')); return }
+              if (record && rerunExisting) feedback(androidClient.rerun(record, { sessionId, expectedUpdatedAt: task.updatedAt }))
+              else feedback(androidClient.run(task, serial, { ...context, requestId: requestId('android') }))
+              return
+            }
+            if (task.type === 'llm') {
+              const prompt = task.llmPrompt ?? ''
+              if (!prompt.trim()) { error('empty prompt'); return }
+              gate.current = true
+              queueMicrotask(() => { gate.current = false })
+              const replaced = input.draft.trim() && input.draft.trim() !== prompt.trim()
+              inputActions.setDraft(prompt)
+              if (task.autoSend !== false) {
+                inputActions.submit()
+                if (replaced) error(t('draftReplaced'))
+              } else showToast(t(replaced ? 'filledInReplaced' : 'filledIn'), h(IconCheckOutlineRegular, { size: 14 }))
+              return
+            }
+            if (task.type !== 'command') return
+            if (!runtime.canRunCommand()) { error(t('commandUnavailable')); return }
+            gate.current = true
+            setBusy(true)
+            void rpc.call('configs/run', { id: task.id, sessionId, requestId: requestId('command') })
+              .then(result => { if (runtime.isActive()) showToast(t('started', { id: result.jobId }), h(IconCheckOutlineRegular, { size: 14 })) })
+              .catch(failure => { if (runtime.isActive()) error(failure.message) })
+              .finally(() => { gate.current = false; setBusy(false) })
+          }
+          useEffect(() => {
+            consumePendingRun({ pending: snap.pendingRun, sessionId, tasksLoaded: snap.tasks !== null, canStart: runtime.isActive() && !busy && !gate.current,
+              visible, clearPendingRun: taskRunnerStore.clearPendingRun, reportUnavailable: () => error(t('runUnavailable')), start: run })
+          }, [snap.pendingRun, snap.tasks, sessionId, busy])
+          const item = task => {
+            const run = task.orphaned ? task.run : snap.runStatus[configRunKey(task.id, sessionId)]
+            const marker = run && activeAppRun(run) ? ' · ' + t('app_' + appRunPhase(run)) : ''
+            return { id: task.id, label: task.name + (task.orphaned ? ' · ' + t(task.outsideScope ? 'runOutsideWorkspace' : 'orphanRun') : marker), icon: createConfigIcon(React, runtime.primitives, task.type) }
+          }
+          const items = [
+            ...(current.length ? [{ type: 'label', id: 'current', text: t('groupWorkspace') }, ...current.map(item)] : []),
+            ...(global.length ? [{ type: 'label', id: 'global', text: t('groupGlobal') }, ...global.map(item)] : []),
+            ...(orphaned.length ? [{ type: 'label', id: 'orphaned', text: t('orphanRuns') }, ...orphaned.map(item)] : []),
+          ]
+          const change = id => {
+            setOpen(false)
+            if (id === '::edit') { taskRunnerStore.bumpRevision(); taskRunnerStore.setDialogOpen(true) }
+            else taskRunnerStore.setSelected(id)
+          }
+          const refresh = () => {
+            if (!lifecycleSupported) return
+            feedback(operation?.uncertain ? androidClient.recoverStart(configId, sessionId) : hydration.status !== 'ready' ? androidClient.hydrateRuns(sessionId, { force: true }) : record ? androidClient.refreshRun(record) : androidClient.hydrateRuns(sessionId, { force: true }))
+          }
+          const restoreFailed = android && lifecycleSupported && hydration.status === 'error'
+          const diagnostics = [...new Set([
+            notice ? t(notice.key) : '', snap.loadError,
+            android && !lifecycleSupported ? t('androidLifecycleUnavailable') : '',
+            android && lifecycleSupported && !restored ? t(restoreFailed ? 'appRestoreFailed' : 'appRestoring') : '',
+            android ? hydration.error : '',
+            android && record ? t('app_' + displayPhase) : '',
+            android && record?.stage ? t('stage_' + record.stage) : '',
+            record?.error?.message, record?.observationError, operation?.error,
+            android && !deviceReady ? t(devices.status === 'error' ? 'deviceFailure' : serial ? 'deviceMissing' : 'chooseDevice') : '',
+            android ? devices.error : '',
+          ].filter(Boolean))]
+          const details = open && diagnostics.length ? h('section', { className: 'dsh-toolbox-run-config-diagnostics', 'aria-label': t('runDetails') },
+            h('strong', null, t('runDetails')),
+            ...diagnostics.map((text, index) => h('p', { key: index }, text))) : null
+          const primaryTooltip = diagnostics.length ? diagnostics.join(' · ') : undefined
+          return h(React.Fragment, null, h('div', { className: classes.RunControl.control },
+            android ? h(DevicePicker, { client: androidClient, t, context, value: serial, lockedModel: knownModel,
+              onChange: value => taskRunnerStore.setDeviceSelection(selectionKey, value), active: !snap.dialogOpen, disabled: Boolean(activeRun || controlPending || busy) }) : null,
+            h(RunCombo, { icon: selected ? createConfigIcon(React, runtime.primitives, selected.type) : undefined, name: selected?.name, placeholder: t('selectTask'),
+              open, runEnabled: Boolean(selected && !busy && (selected.type === 'llm' || selected.type === 'command' && runtime.canRunCommand() || android && canRunApp)),
+              pickLabel: t('selectTask'), runLabel: () => selected ? t('runTaskHint', { name: selected.name }) : t('noVisibleTasks'), runAriaLabel: t('run'), triggerRef,
+              lifecycle: android, appPhase: displayPhase, controlPending, refreshEnabled: lifecycleSupported, refreshRequired: restoreFailed, primaryTooltip, orphaned: selected?.orphaned,
+              busyLabel: t(operation?.pending ? operation.kind === 'stop' ? 'app_stopping' : 'app_deploying' : record?.stage ? 'stage_' + record.stage : 'app_' + displayPhase),
+              stopEnabled: lifecycleSupported && Boolean(record?.runId), stopLabel: t('stop'), retryStopLabel: t('retryStop'), rerunLabel: t('rerun'), refreshLabel: t('refreshApp'),
+              onStop: () => { if (lifecycleSupported && record) feedback(androidClient.stop(record, { sessionId })) }, onRefresh: refresh,
+              onPick: () => { if (!open) taskRunnerStore.bumpRevision(); setOpen(!open) }, onRun: () => run(selected) })),
+            h(SearchPickerMenu, { open, getAnchorRect: () => triggerRef.current?.getBoundingClientRect() ?? null, triggerRef, items,
+              footer: [{ id: '::edit', label: t('editConfig'), icon: h(IconSettingsOutlineRegular, { size: 14 }) }], footerExtra: details, selectedId: selected?.id,
+              onSelect: change, onClose: () => setOpen(false), searchPlaceholder: t('searchPlaceholder'), emptyText: notice ? t(notice.key) : t('noVisibleTasks'), noMatchText: t('noMatchTasks'), dense: true }), toastNode)
+        }
+      }
+      return { createRunControl }
+    }
+    __defs["src/run-config/client/components/search-picker-menu.js"] = () => {
+      const { classes } = __require("src/run-config/client/styles.js")
+
+      // Source port: @xiaoso/dsh-run-config 0.2.4, 13ea0048 (MIT).
+      function createSearchPickerMenu(runtime) {
+        const { React } = runtime
+        const { useEffect, useMemo, useRef, useState } = React
+        const { IconCheckOutlineRegular, IconSearchOutlineRegular } = runtime.primitives
+        const css = classes.SearchPickerMenu
+        /**
+        * Searchable picker dropdown, shared by the session-header task picker and
+        * the hero workspace picker.
+        *
+        * Visual contract mirrors the official dsh Menu (see Menu.module.css): the
+        * floating card (menu surface, radius 12, inverted hairline, shadow-lv3,
+        * 4px inset padding), 10px rows with an 8px icon slot and a trailing
+        * selection check, small-caps group labels, a pinned footer, portal
+        * positioning clamped 12px inside the viewport, and dense row sizing.
+        * On top of that it adds a search input (with icon) that filters the
+        * selectable rows; group labels vanish when their rows are filtered out.
+        * @module @xiaoso/dsh-run-config/client/SearchPickerMenu
+        */
+        const MARGIN = 12
+        function flatten(items) {
+          const out = []
+          let groupLabel
+          for (const entry of items) {
+            if ('type' in entry && entry.type === 'label') {
+              groupLabel = entry.text
+              continue
+            }
+            if ('type' in entry && entry.type === 'separator')
+              continue
+            out.push({
+              id: entry.id,
+              text: typeof entry.label === 'string' ? entry.label : String(entry.label ?? ''),
+              icon: entry.icon,
+              disabled: entry.disabled === true,
+              ...(groupLabel === undefined ? {} : { label: groupLabel }),
+            })
+          }
+          return out
+        }
+        /** Narrow a MenuEntry to a selectable row (labels/separators are not rows). */
+        function isRow(entry) {
+          return !('type' in entry)
+        }
+        /**
+        * The searchable picker dropdown. Renders nothing while closed.
+        * @param props - see {@link SearchPickerMenuProps}.
+        */
+        function SearchPickerMenu({ open, getAnchorRect, items, footer, selectedId, onSelect, onClose, searchPlaceholder, emptyText, noMatchText, dense = true, matchWidth = false, footerExtra, searchAction, triggerRef, }) {
+          const listRef = useRef(null)
+          const [query, setQuery] = useState('')
+          const [fixedPos, setFixedPos] = useState(null)
+          const [maxHeight, setMaxHeight] = useState(400)
+          const [width, setWidth] = useState(undefined)
+          const [maxWidth, setMaxWidth] = useState(undefined)
+          // Position the portal card just below the anchor (never covering it) and
+          // clamp its height to the space between the anchor and the viewport
+          // bottom, so the list scrolls internally instead of rising over the
+          // trigger. Re-fit on scroll/resize while open (mirrors Menu.tsx).
+          useEffect(() => {
+            if (!open) {
+              setFixedPos(null)
+              return
+            }
+            const place = () => {
+              const r = getAnchorRect()
+              const listEl = listRef.current
+              if (r === null || listEl === null)
+                return
+              const vw = window.innerWidth
+              const vh = window.innerHeight
+              // Preferred: open below the anchor, bounded by the space beneath it.
+              const yBelow = r.bottom + 4
+              const spaceBelow = vh - yBelow - MARGIN
+              let y
+              let maxH
+              if (spaceBelow >= 120) {
+                y = Math.max(yBelow, MARGIN)
+                maxH = Math.min(spaceBelow, 520)
+              } else {
+                // Not enough room below: open ABOVE the anchor instead (the menu
+                // never covers the trigger and never spills past the viewport).
+                const spaceAbove = r.top - MARGIN - 4
+                maxH = Math.max(120, spaceAbove)
+                y = r.top - maxH - 4
+                if (y < MARGIN) {
+                  y = MARGIN
+                  maxH = Math.max(80, r.top - MARGIN - 4)
+                }
+              }
+              setMaxHeight(Math.max(120, maxH))
+              if (matchWidth) {
+                const w = Math.min(r.width, vw - 2 * MARGIN)
+                setWidth(w)
+                setMaxWidth(w)
+              }
+              const lw = matchWidth ? Math.min(r.width, vw - 2 * MARGIN) : listEl.offsetWidth
+              const x = Math.min(Math.max(r.left, MARGIN), vw - lw - MARGIN)
+              setFixedPos({ left: x, top: y })
+            }
+            place()
+            window.addEventListener('scroll', place, true)
+            window.addEventListener('resize', place)
+            return () => {
+              window.removeEventListener('scroll', place, true)
+              window.removeEventListener('resize', place)
+            }
+          }, [open, getAnchorRect, matchWidth])
+          // Outside pointerdown / Escape close (mirrors Menu.tsx). Clicks on the
+          // trigger are excluded: the trigger's own click handler toggles the menu,
+          // and a pointerdown-dismiss here would race it (dismiss then toggle back
+          // open), making the menu flicker.
+          useEffect(() => {
+            if (!open)
+              return
+            const onPointerDown = (event) => {
+              if (!(event.target instanceof Node))
+                return
+              if (listRef.current?.contains(event.target) === true)
+                return
+              if (triggerRef?.current?.contains(event.target) === true)
+                return
+              onClose()
+            }
+            // Escape is handled in the CAPTURE phase and prevented, exactly like the
+            // official Menu (dsh-client-ui-primitives/lib/index.js:4082-4089): an open
+            // dropdown owns Escape first. The official Modal only closes on an
+            // unprevented Escape (:3690 reads `event.defaultPrevented`), so a bubble
+            // listener that does not prevent also dismissed the whole dialog behind
+            // the dropdown — unsaved form included.
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape' || event.defaultPrevented)
+                return
+              event.preventDefault()
+              onClose()
+            }
+            document.addEventListener('pointerdown', onPointerDown)
+            document.addEventListener('keydown', onKeyDown, true)
+            return () => {
+              document.removeEventListener('pointerdown', onPointerDown)
+              document.removeEventListener('keydown', onKeyDown, true)
+            }
+          }, [open, onClose, triggerRef])
+          // Reset the query when the menu opens.
+          useEffect(() => {
+            if (open)
+              setQuery('')
+          }, [open])
+          const needle = query.trim().toLowerCase()
+          const allRows = useMemo(() => flatten(items), [items])
+          const rows = useMemo(() => {
+            if (needle.length === 0)
+              return allRows
+            return allRows.filter((row) => row.text.toLowerCase().includes(needle))
+          }, [allRows, needle])
+          // "Filtered everything out" needs rows to have existed in the first place:
+          // an empty library plus a stray character is still an empty library.
+          const noMatch = needle.length > 0 && allRows.length > 0
+          if (!open)
+            return null
+          // Render rows grouped: a group label appears only before its first row.
+          let lastLabel
+          return (React.createElement("div", {
+            ref: listRef, className: dense ? `${css.card} ${css.dense}` : css.card, style: fixedPos === null
+              ? { visibility: 'hidden', left: 0, top: 0 }
+              : {
+                left: fixedPos.left,
+                top: fixedPos.top,
+                maxHeight,
+                ...(width === undefined ? {} : { width }),
+                ...(maxWidth === undefined ? {} : { maxWidth }),
+              }, role: "menu"
+          },
+            React.createElement("div", { className: "dsh-toolbox-run-config-search-header" },
+              React.createElement("div", { className: css.searchWrap },
+              React.createElement(IconSearchOutlineRegular, { className: css.searchIcon, size: 13 }),
+              React.createElement("input", {
+                className: css.search, placeholder: searchPlaceholder, value: query,
+                // Intentional: the search box must be ready for typing the moment
+                // the picker opens (keyboard-first dropdown UX).
+                // biome-ignore lint/a11y/noAutofocus: required for instant typing.
+                autoFocus: true, onChange: (event) => {
+                  setQuery(event.target.value)
+                }
+              })),
+              searchAction ? React.createElement("div", { className: "dsh-toolbox-run-config-search-action" }, searchAction) : null),
+            React.createElement("div", { className: css.body },
+              rows.length === 0 ? (React.createElement("div", { className: css.empty }, noMatch && noMatchText !== undefined ? noMatchText : emptyText)) : null,
+              rows.map((row) => {
+                const showLabel = row.label !== undefined && row.label !== lastLabel
+                if (row.label !== undefined)
+                  lastLabel = row.label
+                const selected = row.id === selectedId
+                return (React.createElement("span", { key: row.id, className: css.itemWrap },
+                  showLabel ? (React.createElement("div", { className: css.groupLabel, role: "presentation" }, row.label)) : null,
+                  React.createElement("button", {
+                    type: "button", role: "menuitem", disabled: row.disabled, className: selected ? `${css.row} ${css.rowSelected}` : css.row, onClick: () => {
+                      if (!row.disabled) onSelect(row.id)
+                    }
+                  },
+                    row.icon !== undefined ? React.createElement("span", { className: css.rowIcon }, row.icon) : null,
+                    React.createElement("span", { className: css.rowName, title: row.text }, row.text),
+                    selected ? (React.createElement("span", { className: css.check },
+                      React.createElement(IconCheckOutlineRegular, { size: 12 }))) : null)))
+              })),
+            footer !== undefined && footer.length > 0 ? (React.createElement("div", { className: css.footer }, footer.filter(isRow).map((entry) => (React.createElement("button", {
+              key: entry.id, type: "button", role: "menuitem", className: css.row, onClick: () => {
+                onSelect(entry.id)
+              }
+            },
+              entry.icon !== undefined ? React.createElement("span", { className: css.rowIcon }, entry.icon) : null,
+              React.createElement("span", { className: css.rowName }, String(entry.label))))))) : null,
+            footerExtra !== undefined && footerExtra !== null ? (React.createElement("div", { className: css.footerExtra }, footerExtra)) : null))
+        }
+
+        return SearchPickerMenu
+      }
+      return { createSearchPickerMenu }
+    }
+    __defs["src/run-config/client/components/spinner.js"] = () => {
+      const { classes } = __require("src/run-config/client/styles.js")
+
+      // Source port: @xiaoso/dsh-run-config 0.2.4, 13ea0048 (MIT).
+      function createSpinner(runtime) {
+        const { React } = runtime
+
+        const css = classes.Spinner
+        /**
+        * The inline spinner used by the task-list notice. Hand-rolled (a ring with a
+        * transparent arc) instead of the official `TextShimmer`: that primitive is a
+        * text-highlight animation, while this slot needs a bare 12px ring that follows
+        * `currentColor`.
+        * @module @xiaoso/dsh-run-config/client/Spinner
+        */
+        /** A 12px indeterminate ring, `currentColor`, frozen under reduced motion. */
+        function Spinner() {
+          return React.createElement("span", { className: css.spinner, "aria-hidden": "true" })
+        }
+
+        return Spinner
+      }
+      return { createSpinner }
+    }
+    __defs["src/run-config/client/components/task-list-notice.js"] = () => {
+      const { classes } = __require("src/run-config/client/styles.js")
+
+      // Source port: @xiaoso/dsh-run-config 0.2.4, 13ea0048 (MIT).
+      function createTaskListNotice(runtime) {
+        const { React, Spinner } = runtime
+
+        const { IconWarningOutlineRegular } = runtime.primitives
+        const css = classes.TaskListNotice
+        /**
+        * The "not ready" line of a task-list surface: a spinner plus the loading
+        * wording, or a warning icon plus the failure wording. Shared by every surface
+        * that lists configurations (hero / session-header combo, picker menus, dialog
+        * panes) so the three states — loading, empty, failed — can never collapse
+        * back into one wording again.
+        * @module @xiaoso/dsh-run-config/client/TaskListNotice
+        */
+        /**
+        * Render one non-ready list state.
+        * @param props - the notice state and its localized text.
+        */
+        function TaskListNotice({ notice, text }) {
+          return (React.createElement("span", { className: css.notice, "data-state": notice.state },
+            notice.state === 'loading' ? (React.createElement(Spinner, null)) : (React.createElement("span", { className: css.icon },
+              React.createElement(IconWarningOutlineRegular, { size: 13 }))),
+            React.createElement("span", { className: css.text }, text)))
+        }
+
+        return TaskListNotice
+      }
+      return { createTaskListNotice }
+    }
+    __defs["src/run-config/client/core/app-lifecycle.js"] = () => {
+      const { ANDROID_APP_PHASES, isAndroidAppTerminal } = __require("src/run-config/shared/app-lifecycle.js")
+      const { CONFIG_ENDPOINTS, requestId } = __require("src/run-config/client/core/unified-rpc.js")
+
+      const EMPTY_RUN_HYDRATION = Object.freeze({ status: 'idle' })
+      function appRunKey(configId, sessionId) { return JSON.stringify([sessionId, configId]) }
+      function appRunPhase(run) { return run?.observationError ? 'unknown' : run?.phase }
+      function activeAppRun(run) { return Boolean(run && !isAndroidAppTerminal(appRunPhase(run))) }
+
+      function validateRunSnapshot(run, sessionId, runId) {
+        if (!run || typeof run.runId !== 'string' || !run.runId || typeof run.configId !== 'string' ||
+            run.sessionId !== sessionId || (runId && run.runId !== runId) || !ANDROID_APP_PHASES.includes(run.phase) ||
+            !Number.isSafeInteger(run.generation) || run.generation < 0 || !Number.isSafeInteger(run.revision) || run.revision < 0 ||
+            !Number.isSafeInteger(run.slotRevision) || run.slotRevision < 0 ||
+            !(run.currentRunId === null || typeof run.currentRunId === 'string' && run.currentRunId.length > 0)) {
+          throw new Error('invalid-run-snapshot')
+        }
+        return run
+      }
+
+      /** Browser mirrors the host ledger. Timers poll snapshots, never ADB or jobs APIs. */
+      function createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive, isSupported, pollIntervalMs }) {
+        const sessions = new Map()
+        const operations = new Map()
+        const receipts = new Map()
+        const requestedOwners = new Set()
+        let disposed = false
+        // A new browser lease may inherit a lost mutation receipt, never its old
+        // in-flight UI lock. Explicit retry reuses the exact idempotency request.
+        for (const [key, operation] of Object.entries(store.getSnapshot().runOperations)) {
+          if (operation.args && (operation.pending || operation.uncertain)) {
+            receipts.set(key, { kind: operation.kind, args: operation.args })
+            store.setRunOperation(key, { ...operation, pending: false, uncertain: true })
+          }
+        }
+        const usable = () => !disposed && isActive() && isSupported()
+        const assertUsable = () => { if (!usable()) throw new Error('android-lifecycle-unavailable') }
+        const current = (configId, sessionId) => store.getSnapshot().runStatus[appRunKey(configId, sessionId)]
+        const session = id => {
+          if (!sessions.has(id)) sessions.set(id, { refs: 0, epoch: 0, timer: undefined, loading: undefined, sequence: 0 })
+          return sessions.get(id)
+        }
+        const accept = (run, sessionId, runId, configId) => {
+          assertUsable()
+          validateRunSnapshot(run, sessionId, runId)
+          if (configId && run.configId !== configId) throw new Error('invalid-run-configuration')
+          store.acceptAppRun(run)
+          const owner = store.getSnapshot().appSlots[appRunKey(run.configId, sessionId)]?.currentRunId
+          if (owner && !store.getSnapshot().appRuns[owner] && !requestedOwners.has(owner)) {
+            requestedOwners.add(owner)
+            queueMicrotask(() => { if (usable()) void hydrate(sessionId, { force: true, configs: false }).catch(() => {}) })
+          }
+          return run
+        }
+        const hydrate = (sessionId, { force = false, configs = true } = {}) => {
+          try { assertUsable() } catch (error) { return Promise.reject(error) }
+          if (!sessionId) return Promise.reject(new Error('session-required'))
+          const state = session(sessionId)
+          if (state.loading) return state.loading
+          if (!force && store.getSnapshot().runHydration[sessionId]?.status === 'ready') return Promise.resolve()
+          const epoch = state.epoch
+          const sequence = ++state.sequence
+          const previousRuns = Object.values(store.getSnapshot().runStatus).filter(run => run.sessionId === sessionId && activeAppRun(run))
+          if (configs) store.setRunHydration(sessionId, { status: 'loading' })
+          const valid = () => usable() && epoch === state.epoch && sequence === state.sequence
+          const pending = Promise.all([
+            configs ? call(CONFIG_ENDPOINTS.list, {}) : Promise.resolve(null),
+            call(CONFIG_ENDPOINTS.runs, { sessionId }),
+          ]).then(([configResult, result]) => {
+            if (!valid()) return
+            if (!Array.isArray(result?.runs)) throw new Error('invalid-runs-response')
+            for (const run of result.runs) validateRunSnapshot(run, sessionId)
+            if (configs) {
+              if (!Array.isArray(configResult?.tasks)) throw new Error('invalid-configuration-response')
+              store.setTasks(configResult.tasks)
+              if (configResult.sources !== undefined) store.setSources(configResult.sources)
+              if (configResult.revision !== undefined) store.setViewRevision(configResult.revision)
+            }
+            // Missing host records are unknown, never a fabricated exit. Only mark
+            // records that were unchanged since this request began; a new start ack
+            // must not be invalidated by an older in-flight list response.
+            for (const previous of previousRuns) {
+              if (!result.runs.some(run => run.runId === previous.runId) && current(previous.configId, sessionId) === previous) {
+                store.markRunObservationError(previous.runId, 'run-record-missing')
+              }
+            }
+            for (const run of result.runs) accept(run, sessionId)
+            store.setRunHydration(sessionId, { status: 'ready' })
+            return result.runs
+          }).catch(error => {
+            if (valid()) {
+              store.setRunHydration(sessionId, { status: 'error', error: error.message })
+              for (const run of Object.values(store.getSnapshot().runStatus)) {
+                if (run.sessionId === sessionId && activeAppRun(run)) store.markRunObservationError(run.runId, error.message)
+              }
+            }
+            throw error
+          }).finally(() => { if (state.loading === pending) state.loading = undefined })
+          state.loading = pending
+          return pending
+        }
+        const refreshRun = async run => {
+          assertUsable()
+          if (!run?.runId || !run.sessionId) throw new Error('android-run-invalid')
+          const before = current(run.configId, run.sessionId)
+          try {
+            return accept(await call(CONFIG_ENDPOINTS.job, { sessionId: run.sessionId, runId: run.runId }), run.sessionId, run.runId, run.configId)
+          } catch (error) {
+            if (usable() && current(run.configId, run.sessionId) === before) store.markRunObservationError(run.runId, error.message)
+            throw error
+          }
+        }
+        const perform = (key, kind, args, operation) => {
+          if (operations.has(key)) return Promise.reject(new Error('android-control-in-progress'))
+          const record = { kind, pending: true, requestId: args.requestId, args }
+          store.setRunOperation(key, record)
+          const ownsRecord = () => store.getSnapshot().runOperations[key] === record
+          const clearReceipt = () => {
+            if (receipts.get(key)?.args.requestId === args.requestId) receipts.delete(key)
+          }
+          const promise = Promise.resolve().then(() => { assertUsable(); return operation() }).catch(error => {
+            // Local request completion must settle even while the Host capability is
+            // temporarily unavailable. Identity, not readiness, owns this UI lock:
+            // a replacement client clones inherited records and cannot be overwritten.
+            if (ownsRecord()) {
+              const uncertain = !error.code
+              if (uncertain) receipts.set(key, { kind, args })
+              else clearReceipt()
+              store.setRunOperation(key, { ...record, pending: false, uncertain, error: error.message })
+            }
+            throw error
+          }).then(result => {
+            clearReceipt()
+            if (ownsRecord()) store.setRunOperation(key, undefined)
+            return result
+          }).finally(() => { if (operations.get(key) === promise) operations.delete(key) })
+          operations.set(key, promise)
+          return promise
+        }
+        const start = (task, serial, options = {}) => {
+          try {
+            assertUsable()
+            const { sessionId, workspacePath } = options
+            if (!sessionId || task?.type !== 'android' || !serial || task.id?.startsWith('local:')) throw new Error('android-run-invalid')
+            if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error('android-runs-not-ready')
+            if (activeAppRun(current(task.id, sessionId))) throw new Error('android-run-in-progress')
+            const key = appRunKey(task.id, sessionId)
+            if (receipts.has(key)) throw new Error('android-request-uncertain')
+            const devices = getDeviceSnapshot({ sessionId, workspacePath, adbPath: task.adbPath })
+            if (devices.status !== 'ready' || Date.now() - devices.fetchedAt > 4000 || !devices.devices.some(device => device.serial === serial && device.selectable)) throw new Error('android-devices-stale')
+            const args = { id: task.id, sessionId, deviceSerial: serial, requestId: options.requestId ?? requestId('android'), ...(task.updatedAt !== undefined ? { expectedUpdatedAt: task.updatedAt } : {}) }
+            return perform(key, 'start', args, async () => {
+              const run = await call(CONFIG_ENDPOINTS.run, args)
+              return accept({ ...run, deviceSerial: run.deviceSerial ?? serial }, sessionId, undefined, task.id)
+            })
+          } catch (error) { return Promise.reject(error) }
+        }
+        const control = (kind, run, options = {}) => {
+          try {
+            assertUsable()
+            const sessionId = options.sessionId ?? run?.sessionId
+            validateRunSnapshot(run, sessionId)
+            const latest = current(run.configId, sessionId)
+            const owner = store.getSnapshot().appSlots[appRunKey(run.configId, sessionId)]
+            if (!latest || latest.runId !== run.runId || owner?.currentRunId && owner.currentRunId !== run.runId) throw new Error('android-run-superseded')
+            const phase = appRunPhase(latest)
+            if (kind === 'rerun') {
+              if (latest.mutationUnknown || latest.error?.mutationUnknown || !['running', 'exited', 'stopped', 'failed'].includes(phase)) throw new Error('android-rerun-unavailable')
+              if (!store.getSnapshot().tasks?.some(task => task.id === run.configId && task.type === 'android')) throw new Error('android-config-missing')
+              if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error('android-runs-not-ready')
+            } else if (isAndroidAppTerminal(phase)) return Promise.resolve({ accepted: true, run: latest })
+            const key = appRunKey(run.configId, sessionId)
+            const priorReceipt = receipts.get(key)
+            if (priorReceipt && priorReceipt.kind !== kind) throw new Error('android-request-uncertain')
+            const args = priorReceipt?.args ?? { sessionId, runId: run.runId, requestId: options.requestId ?? requestId('android-' + kind),
+              ...(options.expectedUpdatedAt !== undefined ? { expectedUpdatedAt: options.expectedUpdatedAt } : {}),
+            }
+            return perform(key, kind, args, async () => {
+              const result = await call(CONFIG_ENDPOINTS[kind], args)
+              if (result?.accepted !== true) throw Object.assign(new Error('android-control-refused'), { code: 'refused' })
+              accept(result.run, sessionId, kind === 'stop' ? run.runId : undefined, run.configId)
+              return result
+            })
+          } catch (error) { return Promise.reject(error) }
+        }
+        return {
+          hydrateRuns: hydrate,
+          refreshRun,
+          run: start,
+          stop: (run, options) => control('stop', run, options),
+          rerun: (run, options) => control('rerun', run, options),
+          recoverStart(configId, sessionId) {
+            const key = appRunKey(configId, sessionId)
+            const receipt = receipts.get(key)
+            if (!receipt) return hydrate(sessionId, { force: true })
+            return perform(key, receipt.kind, receipt.args, async () => {
+              const result = await call(CONFIG_ENDPOINTS[receipt.kind === 'start' ? 'run' : receipt.kind], receipt.args)
+              accept(receipt.kind === 'start' ? result : result.run, sessionId, undefined, configId)
+              return result
+            })
+          },
+          retainSession(sessionId) {
+            if (!usable() || !sessionId) return () => {}
+            const state = session(sessionId)
+            state.refs++
+            if (state.refs === 1) {
+              state.epoch++
+              const epoch = state.epoch
+              const tick = async (initial = false) => {
+                try { await hydrate(sessionId, { force: true, configs: initial || store.getSnapshot().runHydration[sessionId]?.status !== 'ready' }) } catch {}
+                if (usable() && state.refs > 0 && epoch === state.epoch) state.timer = setTimeout(() => { void tick() }, pollIntervalMs)
+              }
+              void tick(true)
+            }
+            let released = false
+            return () => {
+              if (released) return
+              released = true
+              if (--state.refs === 0) {
+                state.epoch++
+                clearTimeout(state.timer)
+                state.loading = undefined
+                store.setRunHydration(sessionId, { status: 'idle' })
+              }
+            }
+          },
+          dispose() {
+            disposed = true
+            for (const [id, state] of sessions) {
+              state.epoch++
+              clearTimeout(state.timer)
+              store.setRunHydration(id, { status: 'idle' })
+            }
+            // No stop/cancel RPC: browser lifetimes never own remote applications.
+          },
+        }
+      }
+      return { appRunKey, appRunPhase, activeAppRun, validateRunSnapshot, createAppLifecycleClient, EMPTY_RUN_HYDRATION }
+    }
+    __defs["src/run-config/client/core/create-input.js"] = () => {
+      /**
+      * The run-config dialog's "New" button: the create input it will submit is
+      * derived here as a pure function, so the scope semantics are unit-testable
+      * without a DOM (this module imports neither React nor any browser API).
+      *
+      * Semantics — the same default the `task_run_config` tool applies when the
+      * model omits `scope`: a new configuration belongs to the CURRENT workspace,
+      * taken from the session cwd first and from the first registered workspace as
+      * the fallback (the same fallback the scope switch uses). With neither, the
+      * create is refused; it never falls back to `global`.
+      * @module @xiaoso/dsh-run-config/client/createInput
+      */
+      /**
+      * Derive the `tasks/create` input for a new configuration.
+      * @param sources - the current session cwd and the registered workspaces.
+      * @returns `create` with the workspace-scoped input, or `refuse` when no
+      *   workspace is available (never a silent `global` fallback).
+      */
+      function nextCreateInput(sources) {
+        const workspacePath = sources.currentCwd ?? sources.workspaces[0]?.path
+        if (workspacePath === undefined)
+          return { kind: 'refuse', reason: 'no-workspace' }
+        return { kind: 'create', input: { scope: 'workspace', workspacePath } }
+      }
+      return { nextCreateInput }
+    }
+    __defs["src/run-config/client/core/draft.js"] = () => {
+      const { payloadForType } = __require("src/run-config/shared/config-view.js")
+
+      /**
+      * The run-config dialog's editable draft: the form's working copy of one task
+      * plus the rules around it (pure, so they are asserted without a DOM).
+      *
+      * - `toDraft` / `sameAsTask` normalize the optional text fields on BOTH sides:
+      *   the Host stores `''` and "absent" alike (`src/host/tasks.ts` accepts an
+      *   empty prompt), so folding one side only makes `dirty` permanently true for
+      *   such a record.
+      * - `draftSignature` is what the dialog keys its "rebuild the form" effect on.
+      *   It is stable across a reorder (order changes, values do not) and moves
+      *   whenever a committed value does.
+      * @module @xiaoso/dsh-run-config/client/draft
+      */
+      /**
+      * The optional text fields compared as "unset" for both `''` and `undefined`,
+      * which is the single meaning the Host gives them.
+      * @param value - the field value from either side of the comparison.
+      * @returns `undefined` when the field carries nothing, the value otherwise.
+      */
+      function optionalText(value) {
+        return value === undefined || value === '' ? undefined : value
+      }
+      /**
+      * Build the form's working copy of a task.
+      * @param task - the task as stored on the Host.
+      * @returns the editable draft.
+      */
+      function toDraft(task) {
+        return {
+          name: task.name,
+          description: task.description ?? '',
+          type: task.type,
+          scope: task.scope,
+          workspacePath: task.workspacePath ?? '',
+          llmPrompt: task.llmPrompt ?? '',
+          autoSend: task.autoSend ?? true,
+          command: task.command ?? '',
+          notifyLlm: task.notifyLlm ?? true,
+          gradleTask: task.gradleTask ?? '',
+          apkPath: task.apkPath ?? '',
+          applicationId: task.applicationId ?? '',
+          launchActivity: task.launchActivity ?? '',
+          adbPath: task.adbPath ?? '',
+          apkAnalyzerPath: task.apkAnalyzerPath ?? '',
+        }
+      }
+      /**
+      * Whether the draft still equals the task it was built from.
+      * @param draft - the current form contents.
+      * @param task - the stored task.
+      * @returns `true` when saving would change nothing.
+      */
+      function sameAsTask(draft, task) {
+        const normalize = value => {
+          const input = payloadForType(toDraft(value), value.type)
+          for (const key of Object.keys(input)) if (input[key] === '' || input[key] === null) delete input[key]
+          return JSON.stringify(input)
+        }
+        return normalize(draft) === normalize(task)
+      }
+      /**
+      * The task's editable value as a comparable string. Field ORDER follows
+      * {@link TaskDraft}; the dialog rebuilds its form exactly when this changes.
+      * @param task - the stored task.
+      * @returns a stable signature of the task's editable fields.
+      */
+      function draftSignature(task) {
+        const draft = toDraft(task)
+        return JSON.stringify([
+          draft.name,
+          draft.description,
+          draft.type,
+          draft.scope,
+          draft.workspacePath,
+          draft.llmPrompt,
+          draft.autoSend,
+          draft.command,
+          draft.notifyLlm,
+          draft.gradleTask, draft.apkPath, draft.applicationId, draft.launchActivity, draft.adbPath, draft.apkAnalyzerPath,
+        ])
+      }
+      return { toDraft, sameAsTask, draftSignature }
+    }
+    __defs["src/run-config/client/core/first-visible-task.js"] = () => {
+      /**
+      * Which configuration the run-config dialog shows when it opens with nothing
+      * selected. The dialog renders its left pane from groups; the same groups are
+      * passed here, so "the first visible configuration" is by construction the
+      * first row of the list the user sees (global → current workspace → other
+      * workspaces by path).
+      * @module @xiaoso/dsh-run-config/client/firstVisibleTask
+      */
+      /**
+      * The id of the first row the dialog's list would render.
+      * @param groups - the dialog's grouping of the (already filtered) tasks.
+      * @returns the first visible task id, or `undefined` when there is no row.
+      */
+      function firstVisibleTaskId(groups) {
+        const firstOther = groups.others.find(([, tasks]) => tasks.length > 0)
+        return groups.current[0]?.id ?? groups.global[0]?.id ?? firstOther?.[1][0]?.id
+      }
+      return { firstVisibleTaskId }
+    }
+    __defs["src/run-config/client/core/hero-run.js"] = () => {
+      const { configGroup } = __require("src/run-config/shared/config-view.js")
+
+      /**
+      * Hero-page run targeting: which workspace the hero control acts on, and which
+      * configurations it may run there. Extracted from `HeroRunControl` as pure
+      * functions (no React, no browser API) so the rule that a hero run NEVER
+      * substitutes a workspace the user did not pick can be asserted without a DOM.
+      * @module @xiaoso/dsh-run-config/client/heroRun
+      */
+      /**
+      * The workspace a hero run targets: ONLY the one the user picked.
+      *
+      * There is deliberately no fallback to `workspaces[0]`. The chip on the same row
+      * renders the picked id (or its "pick a workspace" placeholder), so a fallback
+      * would make the run control open and send into a workspace the user never
+      * chose.
+      * @param workspaces - the registered workspaces, in registry order.
+      * @param selectedId - the workspace the owner's chip currently shows.
+      * @returns the picked workspace, or `undefined` when nothing is picked.
+      */
+      function heroWorkspace(workspaces, selectedId) {
+        if (selectedId === undefined)
+          return undefined
+        return workspaces.find((workspace) => workspace.workspaceId === selectedId)
+      }
+      /**
+      * The configurations the hero control can run: `llm` only (a blank hero has no
+      * session to run a command against), being every global one plus, with a picked
+      * workspace, the ones bound to it.
+      * @param tasks - the loaded configuration cache.
+      * @param workspacePath - the picked workspace's path, or `undefined` when none is picked.
+      * @returns the runnable configurations, in cache order.
+      */
+      function heroVisibleTasks(tasks, workspacePath) {
+        return tasks.filter((task) => {
+          if (task.id?.startsWith('local:')) return false
+          if (task.type !== 'llm' && task.type !== 'android')
+            return false
+          if (task.scope === 'global')
+            return true
+          return task.scope === 'workspace' && configGroup(task, workspacePath) === 'current'
+        })
+      }
+      return { heroWorkspace, heroVisibleTasks }
+    }
+    __defs["src/run-config/client/core/locale-report.js"] = () => {
+      /**
+      * Approval-locale reporting: the browser tells the Host which UI language the
+      * approval gate should render its reason in.
+      *
+      * The initial report alone is not enough — the user can switch language while
+      * the page stays open, and the Host keeps the last reported value — so the same
+      * report is re-sent on every locale snapshot change, and the subscription is
+      * disposed with the plugin.
+      *
+      * Extracted from the client entry as a pure function over an injected face so
+      * the "report now + report on every change" rule is unit-tested without a
+      * browser.
+      * @module @xiaoso/dsh-run-config/client/localeReport
+      */
+      /**
+      * Report the active locale now, and again after every later change.
+      * @param face - the locale source, the transport, and the change subscription.
+      * @returns the disposer that ends the subscription.
+      */
+      function installLocaleReport(face) {
+        const push = () => {
+          face.report(face.getActiveLocale())
+        }
+        push()
+        return face.subscribe(push)
+      }
+      return { installLocaleReport }
+    }
+    __defs["src/run-config/client/core/locales.js"] = () => {
+      /**
+      * Locale bundles for the dsh-run-config UI. zh is the source of truth for the
+      * key set; en is checked complete against it — both dictionaries are typed
+      * `Record<TaskRunnerLocaleKey, string>`, so a missing or extra key in either is
+      * a compile error (the official registration enforces bilingual balance).
+      * @module @xiaoso/dsh-run-config/client/locales
+      */
+      /** Locale dictionary namespace of this plugin's UI copy. */
+      const NS = 'dsh-toolbox-run-config'
+      /** Simplified Chinese copy. */
+      const zh = {
+        runDetails: "当前配置运行详情",
+        rerun: '重新运行',
+        retryStop: '重试停止',
+        refreshApp: '刷新应用状态',
+        androidLifecycleUnavailable: '请加载支持应用生命周期的新宿主后使用 Android 运行控制。',
+        appRestoring: '正在恢复配置和应用状态…',
+        appRestoreFailed: '应用状态恢复失败，请刷新。',
+        app_deploying: '正在部署',
+        app_running: '应用运行中',
+        app_stopping: '正在停止',
+        app_unknown: '应用状态未知',
+        app_exited: '应用已退出',
+        app_stopped: '应用已停止',
+        app_failed: '部署失败',
+        stage_observe: '观测应用',
+        stage_stop: '停止应用',
+        'stage_waiting-stop': '等待旧应用停止',
+        orphanRun: '配置已删除',
+        orphanRuns: '其他仍在运行的配置',
+        runOutsideWorkspace: '配置已不在当前工作区',
+        typeAndroid: "Android 应用",
+        device: "已连接设备",
+        chooseDevice: "选择设备…",
+        deviceRefresh: "刷新设备",
+        deviceLoading: "正在查找设备…",
+        deviceMissing: "未连接",
+        deviceOffline: "离线",
+        deviceUnauthorized: "未授权",
+        deviceNone: "没有可用的已连接设备",
+        deviceFailure: "设备查询失败",
+        deviceUnknownModel: "未知型号",
+        advancedAndroid: "高级工具路径（可选）",
+        gradleTask: "Gradle 任务",
+        apkPath: "APK 路径",
+        applicationId: "应用 ID",
+        launchActivity: "启动 Activity",
+        adbPath: "ADB 路径",
+        apkAnalyzerPath: "aapt 路径",
+        androidHint: '支持 Debug、Beta、Alpha、Release 等构建；校验实际 APK 包名后，在明确选择的设备上安装和启动。不自动卸载。',
+        androidFieldRequired: '{field}不能为空。',
+        androidFieldInvalid: '{field}格式不正确。',
+        androidGradleTaskInvalid: 'Gradle 任务必须是单个 assemble<Variant>，例如 :app:android:assembleBeta；不能包含命令、参数或多个任务。',
+        androidApkPathInvalid: 'APK 路径必须指向一个以 .apk 结尾的文件，不能使用通配符。',
+        copyAsNew: "另存为新配置",
+        copyTypeHint: "跨类型保存将创建新配置，原配置保留。",
+        sourceUnavailable: "部分配置来源不可用：{source}",
+        androidUnavailable: "Android 执行能力尚未就绪",
+        localDraft: "未保存",
+        stop: "停止",
+        stage_preflight: "检查设备",
+        stage_build: "构建",
+        stage_apk: "校验 APK",
+        stage_install: "安装",
+        stage_verify: "验证安装",
+        stage_launch: "启动",
+        job_unknown: "作业状态未知，正在重试查询",
+        job_completed: "运行完成",
+        job_failed: "运行失败",
+        job_killed: "已停止",
+        job_starting: "正在启动",
+        job_running: "运行中",
+        refreshJob: "重新查询作业",
+        run: '运行',
+        commandUnavailable: '命令运行服务不可用，LLM 配置仍可使用。',
+        runTaskHint: '运行任务配置「{name}」（命令任务在当前会话的工作目录执行，LLM 任务向当前会话发送）',
+        selectTask: '选择任务运行配置',
+        groupGlobal: '全局',
+        groupWorkspace: '当前工作区',
+        searchPlaceholder: '搜索任务配置…',
+        editConfig: '编辑任务配置…',
+        noVisibleTasks: '没有可见任务运行配置',
+        loadingTasks: '正在加载任务运行配置…',
+        tasksLoadFailed: '任务配置加载失败',
+        tasksLoadFailedDetail: '任务配置加载失败：{message}',
+        started: '已启动 {id}',
+        runFailed: '运行失败：{message}',
+        runUnavailable: '该任务配置已不存在，无法运行',
+        filledIn: '已填入输入框，可修改后发送',
+        draftReplaced: '已用配置的 Prompt 替换输入框中的原有内容',
+        filledInReplaced: '已填入输入框（原有草稿已被替换），可修改后发送',
+        config: '任务运行配置',
+        heroAddWorkspace: '添加工作区…',
+        heroPathPlaceholder: '输入工作区路径',
+        heroCreate: '创建',
+        heroSearchWorkspace: '搜索工作区…',
+        heroNoWorkspaces: '没有匹配的工作区',
+        heroNoWorkspace: '请先选择一个工作区',
+        configTitle: '任务运行配置',
+        fieldName: '名称',
+        fieldDescription: '描述',
+        fieldDescriptionHint: '说明这个任务是做什么的（可选）',
+        fieldType: '类型',
+        fieldScope: '作用域',
+        fieldWorkspace: '工作区',
+        fieldPrompt: 'Prompt',
+        fieldPromptHint: '运行后自动填入输入框并发送',
+        fieldAutoSend: '运行后直接发送',
+        fieldAutoSendHint: '关闭后，点击运行仅填入输入框，可修改后发送',
+        fieldCommand: '命令',
+        fieldCommandHint: '在当前会话的工作目录执行的 Shell 命令（会话没有工作目录时用任务所属工作区）',
+        fieldNotifyLlm: '完成后通知 LLM',
+        fieldNotifyLlmHint: '命令结束后把结果告知 LLM',
+        typeLlm: 'LLM 任务配置',
+        typeCommand: '命令任务配置',
+        scopeGlobal: '全局',
+        scopeWorkspace: '工作区',
+        workspacePlaceholder: '选择工作区…',
+        newTaskName: '新建任务配置',
+        btnCancel: '取消',
+        btnSave: '保存',
+        savedText: '已保存',
+        btnAdd: '新增',
+        btnDuplicate: '复制为同名副本（可在右侧改名）',
+        btnDelete: '删除',
+        deleteConfirmTitle: '删除任务配置',
+        deleteConfirmBody: '确定删除「{name}」？',
+        deleteConfirmYes: '删除',
+        deleteConfirmNo: '取消',
+        exposeToolToLlm: '暴露任务配置管理工具给 LLM',
+        exposeToolToLlmHint: '开启后，LLM 可通过 task_run_config 工具查看和修改任务运行配置',
+        saveFailed: '保存失败：{message}',
+        emptyList: '暂无任务配置',
+        emptyListHint: '点击上方 + 新建任务配置',
+        noMatchTasks: '没有匹配的任务运行配置',
+        editingOutsideFilter: '正在编辑的配置不在当前筛选结果中',
+      }
+      /** English copy. */
+      const en = {
+        runDetails: "Current configuration details",
+        rerun: 'Rerun',
+        retryStop: 'Retry stop',
+        refreshApp: 'Refresh app state',
+        androidLifecycleUnavailable: 'Load a Host with app lifecycle support to use Android run controls.',
+        appRestoring: 'Restoring configurations and app state…',
+        appRestoreFailed: 'Could not restore app state. Refresh to retry.',
+        app_deploying: 'Deploying',
+        app_running: 'App running',
+        app_stopping: 'Stopping',
+        app_unknown: 'App state unknown',
+        app_exited: 'App exited',
+        app_stopped: 'App stopped',
+        app_failed: 'Deployment failed',
+        stage_observe: 'Observing app',
+        stage_stop: 'Stopping app',
+        'stage_waiting-stop': 'Waiting for previous app to stop',
+        orphanRun: 'Configuration deleted',
+        orphanRuns: 'Other active runs',
+        runOutsideWorkspace: 'Configuration is outside this workspace',
+        typeAndroid: "Android application",
+        device: "Connected devices",
+        chooseDevice: "Select a device…",
+        deviceRefresh: "Refresh devices",
+        deviceLoading: "Discovering devices…",
+        deviceMissing: "Disconnected",
+        deviceOffline: "Offline",
+        deviceUnauthorized: "Unauthorized",
+        deviceNone: "No usable connected devices",
+        deviceFailure: "Device discovery failed",
+        deviceUnknownModel: "Unknown model",
+        advancedAndroid: "Advanced tool paths (optional)",
+        gradleTask: "Gradle task",
+        apkPath: "APK path",
+        applicationId: "Application ID",
+        launchActivity: "Launch activity",
+        adbPath: "ADB path",
+        apkAnalyzerPath: "aapt path",
+        androidHint: 'Supports Debug, Beta, Alpha, Release and other variants. Validate the actual APK package, then install and launch on the explicitly selected device. Never uninstalls automatically.',
+        androidFieldRequired: '{field} is required.',
+        androidFieldInvalid: '{field} is invalid.',
+        androidGradleTaskInvalid: 'Gradle task must be one assemble<Variant>, for example :app:android:assembleBeta, without commands, options or multiple tasks.',
+        androidApkPathInvalid: 'APK path must name one file ending in .apk, without wildcards.',
+        copyAsNew: "Save as new configuration",
+        copyTypeHint: "Saving across types creates a new configuration; the original is preserved.",
+        sourceUnavailable: "Some configurations are unavailable: {source}",
+        androidUnavailable: "Android execution is not ready",
+        localDraft: "Unsaved",
+        stop: "Stop",
+        stage_preflight: "Checking devices",
+        stage_build: "Building",
+        stage_apk: "Validating APK",
+        stage_install: "Installing",
+        stage_verify: "Verifying install",
+        stage_launch: "Launching",
+        job_unknown: "Job state unknown; retrying status",
+        job_completed: "Run completed",
+        job_failed: "Run failed",
+        job_killed: "Stopped",
+        job_starting: "Starting",
+        job_running: "Running",
+        refreshJob: "Refresh job status",
+        run: 'Run',
+        commandUnavailable: 'Command execution is unavailable; LLM configurations remain usable.',
+        runTaskHint: 'Run configuration "{name}" (a command runs in the current session working directory; an LLM one is sent to the current session)',
+        selectTask: 'Select a run configuration',
+        groupGlobal: 'Global',
+        groupWorkspace: 'Current workspace',
+        searchPlaceholder: 'Search configurations…',
+        editConfig: 'Edit configurations…',
+        noVisibleTasks: 'No visible run configurations',
+        loadingTasks: 'Loading run configurations…',
+        tasksLoadFailed: 'Failed to load run configurations',
+        tasksLoadFailedDetail: 'Failed to load run configurations: {message}',
+        started: 'Started {id}',
+        runFailed: 'Run failed: {message}',
+        runUnavailable: 'That run configuration no longer exists',
+        filledIn: 'Filled into the composer — edit and send when ready',
+        draftReplaced: 'Replaced the composer draft with this configuration prompt',
+        filledInReplaced: 'Filled into the composer (your draft was replaced) — edit and send when ready',
+        config: 'Run configurations',
+        heroAddWorkspace: 'Add workspace…',
+        heroPathPlaceholder: 'Enter a workspace path',
+        heroCreate: 'Create',
+        heroSearchWorkspace: 'Search workspaces…',
+        heroNoWorkspaces: 'No matching workspaces',
+        heroNoWorkspace: 'Select a workspace first',
+        configTitle: 'Run configurations',
+        fieldName: 'Name',
+        fieldDescription: 'Description',
+        fieldDescriptionHint: 'What this task does (optional)',
+        fieldType: 'Type',
+        fieldScope: 'Scope',
+        fieldWorkspace: 'Workspace',
+        fieldPrompt: 'Prompt',
+        fieldPromptHint: 'Fills the composer and submits when run',
+        fieldAutoSend: 'Send immediately on run',
+        fieldAutoSendHint: 'When off, running only fills the composer — edit and send when ready',
+        fieldCommand: 'Command',
+        fieldCommandHint: 'Shell command run in the current session working directory (falls back to the configuration workspace)',
+        fieldNotifyLlm: 'Notify the LLM when finished',
+        fieldNotifyLlmHint: 'Reports the result to the LLM after the command ends',
+        typeLlm: 'LLM configuration',
+        typeCommand: 'Command configuration',
+        scopeGlobal: 'Global',
+        scopeWorkspace: 'Workspace',
+        workspacePlaceholder: 'Select a workspace…',
+        newTaskName: 'New configuration',
+        btnCancel: 'Cancel',
+        btnSave: 'Save',
+        savedText: 'Saved',
+        btnAdd: 'New',
+        btnDuplicate: 'Duplicate as a same-named copy (rename it on the right)',
+        btnDelete: 'Delete',
+        deleteConfirmTitle: 'Delete configuration',
+        deleteConfirmBody: 'Delete "{name}"?',
+        deleteConfirmYes: 'Delete',
+        deleteConfirmNo: 'Cancel',
+        exposeToolToLlm: 'Expose the configuration tool to the LLM',
+        exposeToolToLlmHint: 'When on, the LLM can list and manage run configurations via the task_run_config tool',
+        saveFailed: 'Save failed: {message}',
+        emptyList: 'No configurations yet',
+        emptyListHint: 'Click + above to create a configuration',
+        noMatchTasks: 'No matching run configurations',
+        editingOutsideFilter: 'Editing a configuration the current filter hides',
+      }
+      return { NS, zh, en }
+    }
+    __defs["src/run-config/client/core/pending-run.js"] = () => {
+      /**
+      * The hero → session pending-run handoff: what a run control does with a
+      * handoff it is asked to consume. Extracted from `RunControl`'s effect as a
+      * pure orchestrator (side effects injected) so the boundary rules can be
+      * asserted without a DOM — this module imports neither React nor any browser
+      * API.
+      *
+      * Rules:
+      * - a handoff addressed to another Session is left alone (only the target
+      *   Session's own run control may execute it)
+      * - while the task cache has not loaded, the handoff is KEPT (deferred), so a
+      *   slow first load can never drop a requested run
+      * - while the target run control is busy with a run of its own, the handoff is
+      *   KEPT as well: `start` would refuse to run and the request would vanish
+      * - a target the loaded cache proves gone is reported (cleared + surfaced to
+      *   the user), never dropped silently
+      * - a visible target is cleared and started exactly once.
+      * @module @xiaoso/dsh-run-config/client/pendingRun
+      */
+      /**
+      * Consume the hero → session handoff for one run control.
+      * @param handoff - the handoff state plus the caller's effects.
+      * @returns what happened (see {@link PendingRunOutcome}).
+      */
+      function consumePendingRun(handoff) {
+        const { pending } = handoff
+        if (pending === undefined || pending.sessionId !== handoff.sessionId)
+          return { kind: 'ignored' }
+        if (!handoff.tasksLoaded)
+          return { kind: 'deferred' }
+        // Busy: keep the handoff for the next pass instead of clearing it for a start
+        // that will not happen.
+        if (!handoff.canStart)
+          return { kind: 'deferred' }
+        const task = handoff.visible.find((candidate) => candidate.id === pending.taskId)
+        if (task === undefined || task.type !== 'llm') {
+          if (handoff.clearPendingRun(pending) !== true) return { kind: 'ignored' }
+          handoff.reportUnavailable(pending.taskId)
+          return { kind: 'unavailable', taskId: pending.taskId }
+        }
+        if (handoff.clearPendingRun(pending) !== true) return { kind: 'ignored' }
+        handoff.start(task)
+        return { kind: 'started', taskId: task.id }
+      }
+      return { consumePendingRun }
+    }
+    __defs["src/run-config/client/core/rpc.js"] = () => {
+      const { TASK_RUNNER_CHANNEL, taskRunnerEndpointName, RUN_CONFIG_STATUS_ENDPOINT } = __require("src/run-config/shared/contract.js")
+
+      async function callStatus(connection) {
+        const result = await connection.rpc.call(TASK_RUNNER_CHANNEL, RUN_CONFIG_STATUS_ENDPOINT, {})
+        if (!result?.ok) throw new Error('status-unavailable')
+        return result.value
+      }
+
+      function createTaskRunnerRpc(connection, isActive = () => false) {
+        return {
+          async call(endpoint, args) {
+            if (!isActive()) throw new Error('run-config-inactive')
+            const result = await connection.rpc.call(TASK_RUNNER_CHANNEL, taskRunnerEndpointName(endpoint), args)
+            // A response belongs to its mount lease, not whichever UI is mounted now.
+            if (!isActive()) throw new Error('run-config-inactive')
+            if (!result?.ok) throw new Error(result?.error?.message ?? 'run-config-rpc-failed')
+            return result.value
+          },
+        }
+      }
+      return { callStatus, createTaskRunnerRpc }
+    }
+    __defs["src/run-config/client/core/run-feedback.js"] = () => {
+      /** Only new failures after the initial host restore produce transient notifications. */
+      function createRunFailureTracker() {
+        const sessions = new Map()
+        return (sessionId, records) => {
+          const first = !sessions.has(sessionId)
+          const seen = sessions.get(sessionId) ?? new Set()
+          sessions.set(sessionId, seen)
+          const notices = []
+          for (const run of records) {
+            if (run.sessionId !== sessionId || !run.runId) continue
+            const message = run.error?.message || run.observationError
+            if (!message || !['failed', 'unknown'].includes(run.observationError ? 'unknown' : run.phase)) continue
+            const key = JSON.stringify([run.runId, run.error?.code ?? '', message])
+            if (seen.has(key)) continue
+            seen.add(key)
+            if (!first) notices.push({ runId: run.runId, configId: run.configId, name: run.name, message })
+          }
+          return notices
+        }
+      }
+      return { createRunFailureTracker }
+    }
+    __defs["src/run-config/client/core/store.js"] = () => {
+      const { isAndroidAppTerminal } = __require("src/run-config/shared/app-lifecycle.js")
+
+      /** Per-factory state; never shared across plugin instances. */
+      function createTaskRunnerStore() {
+        /**
+        * Shared client-side state for the run control, the run-config dialog, and
+        * the hero run control: the task cache, the current selection, dialog
+        * visibility, and the hero → session pending-run handoff. A tiny
+        * module-level snapshot store consumed through `useSyncExternalStore`.
+        * @module @xiaoso/dsh-run-config/client/store
+        */
+        let state = {
+          tasks: null,
+          tasksStatus: 'idle',
+          loadError: undefined,
+          selectedId: undefined,
+          dialogOpen: false,
+          pendingRun: undefined,
+          revision: 0,
+          devices: [],
+          devicesStatus: 'idle',
+          devicesContextKey: undefined,
+          sources: undefined,
+          viewRevision: null,
+          runStatus: {},
+          appRuns: {},
+          appSlots: {},
+          runHydration: {},
+          runOperations: {},
+          deviceSnapshots: {},
+          deviceSelections: {},
+        }
+        const drafts = new Map()
+        const listeners = new Set()
+        function emit() {
+          for (const listener of [...listeners]) {
+            try {
+              listener()
+            } catch (error) {
+              console.error('[task-runner] store listener failed:', error)
+            }
+          }
+        }
+        function patch(next) {
+          state = { ...state, ...next }
+          emit()
+        }
+        /** The module-level store: subscribe via `useSyncExternalStore`. */
+        const taskRunnerStore = {
+          getSnapshot: () => state,
+          getDraft: (id) => drafts.get(id),
+          saveDraft: (id, draft) => { if (id !== undefined) drafts.set(id, draft) },
+          clearDraft: (id) => drafts.delete(id),
+          clearDrafts() {
+            drafts.clear()
+            const tasks = (state.tasks ?? []).filter(task => !task.id.startsWith('local:'))
+            patch({ tasks, selectedId: tasks.some(task => task.id === state.selectedId) ? state.selectedId : undefined })
+          },
+          suspend: () => patch({ pendingRun: undefined }),
+          subscribe(listener) {
+            listeners.add(listener)
+            return () => {
+              listeners.delete(listener)
+            }
+          },
+          /** Mark a (re)load in flight; the previous cache stays readable meanwhile. */
+          beginLoad() {
+            patch({ tasksStatus: 'loading' })
+          },
+          setTasks(tasks) {
+            const local = (state.tasks ?? []).filter(task => task.id.startsWith('local:'))
+            patch({ tasks: [...tasks, ...local], tasksStatus: 'ready', loadError: undefined })
+          },
+          setSources(sources) { patch({ sources }) },
+          setViewRevision(viewRevision) { patch({ viewRevision }) },
+          setDevicesContext(devicesContextKey) { patch({ devicesContextKey, devicesStatus: 'loading' }) },
+          setDevices(devices, devicesContextKey) {
+            if (state.devicesContextKey !== devicesContextKey) return false
+            patch({ devices, devicesContextKey, devicesStatus: 'ready' })
+            return true
+          },
+          setDevicesStatus(devicesStatus, error, devicesContextKey) {
+            if (devicesContextKey !== undefined && state.devicesContextKey !== devicesContextKey) return false
+            patch({ devicesStatus, loadError: error })
+            return true
+          },
+          setRunStatus(id, value) { patch({ runStatus: { ...state.runStatus, [id]: value } }) },
+          setRunHydration(sessionId, value) { patch({ runHydration: { ...state.runHydration, [sessionId]: value } }) },
+          setRunOperation(key, value) {
+            const next = { ...state.runOperations }
+            if (value) next[key] = value
+            else delete next[key]
+            patch({ runOperations: next })
+          },
+          acceptAppRun(run) {
+            const previous = state.appRuns[run.runId]
+            const key = JSON.stringify([run.sessionId, run.configId])
+            const current = state.runStatus[key]
+            const fresh = !previous || run.generation >= previous.generation && run.revision >= previous.revision
+            const appRuns = fresh ? { ...state.appRuns, [run.runId]: { ...run, observationError: undefined } } : state.appRuns
+            let slot = state.appSlots[key]
+            const ownsSlot = Number.isSafeInteger(run.slotRevision) && run.slotRevision >= 0 &&
+              (run.currentRunId === null || typeof run.currentRunId === 'string')
+            if (ownsSlot && (!slot || run.slotRevision > slot.slotRevision)) {
+              slot = { currentRunId: run.currentRunId, slotRevision: run.slotRevision }
+            }
+            let selected = current
+            if (slot) {
+              // Slot ownership has its own monotonic clock. A failed rerun can restore
+              // an older generation without admitting a stale observer's old owner.
+              if (slot.currentRunId !== null) selected = appRuns[slot.currentRunId]
+              else selected = Object.values(appRuns).filter(candidate => candidate.sessionId === run.sessionId &&
+                candidate.configId === run.configId && isAndroidAppTerminal(candidate.phase))
+                .sort((a, b) => b.generation - a.generation || b.revision - a.revision)[0]
+              if (selected) selected = { ...selected, ...slot }
+              else if (current) selected = { ...current, ...slot, observationError: 'slot-owner-pending' }
+            } else if (fresh && (!current || run.generation > current.generation || run.runId === current.runId && run.revision >= current.revision)) {
+              selected = appRuns[run.runId]
+            }
+            patch({ appRuns, appSlots: slot ? { ...state.appSlots, [key]: slot } : state.appSlots,
+              runStatus: selected ? { ...state.runStatus, [key]: selected } : state.runStatus })
+            return fresh
+          },
+          markRunObservationError(runId, message) {
+            const previous = state.appRuns[runId]
+            if (!previous) return
+            const key = JSON.stringify([previous.sessionId, previous.configId])
+            if (state.runStatus[key]?.runId !== runId) return
+            const next = { ...previous, observationError: message }
+            patch({ appRuns: { ...state.appRuns, [runId]: next }, runStatus: { ...state.runStatus, [key]: next } })
+          },
+          setDeviceSnapshot(key, value) { patch({ deviceSnapshots: { ...state.deviceSnapshots, [key]: value } }) },
+          setDeviceSelection(key, serial) { patch({ deviceSelections: { ...state.deviceSelections, [key]: serial } }) },
+          /**
+          * Insert or replace ONE task in the cache, so a just-written configuration is
+          * selectable before the next reload lands. The cache's own load state stays
+          * out of it: `tasks === null` still means "no list yet", and a write is not a load.
+          */
+          upsertTask(task) {
+            const current = state.tasks ?? []
+            const index = current.findIndex((candidate) => candidate.id === task.id)
+            const next = index < 0 ? [...current, task] : current.map((entry, i) => (i === index ? task : entry))
+            patch({ tasks: next })
+          },
+          removeTask(id) { patch({ tasks: (state.tasks ?? []).filter(task => task.id !== id) }) },
+          /**
+          * Record a failed load. `tasks` is intentionally left untouched: a failed
+          * refresh must not throw away the list the user is already looking at.
+          */
+          setLoadError(message) {
+            patch({ tasksStatus: 'error', loadError: message })
+          },
+          setSelected(id) {
+            patch({ selectedId: id })
+          },
+          setDialogOpen(open) {
+            patch({ dialogOpen: open })
+          },
+          /** Record one hero → session handoff (replaces any older, unconsumed one). */
+          requestPendingRun(pending) {
+            patch({ pendingRun: pending })
+          },
+          /**
+          * Clear exactly this handoff. A handoff that has since been replaced by a
+          * newer request stays put, so a slow consumer can never drop a newer run.
+          */
+          clearPendingRun(pending) {
+            if (state.pendingRun !== pending) return false
+            patch({ pendingRun: undefined })
+            return true
+          },
+          bumpRevision() {
+            patch({ revision: state.revision + 1 })
+          },
+        }
+
+        return taskRunnerStore
+      }
+      return { createTaskRunnerStore }
+    }
+    __defs["src/run-config/client/core/task-list-state.js"] = () => {
+      /**
+      * The load states of a task list surface, derived from the store snapshot
+      * alone: a surface must be able to say "loading", "empty" or "failed" instead
+      * of reading a failed load as "you have no configurations".
+      * @module @xiaoso/dsh-run-config/client/taskListState
+      */
+      /**
+      * The notice a list surface must show instead of its ordinary placeholder /
+      * empty text, or `undefined` when the surface should speak for itself.
+      *
+      * `loaded` (the cache is non-null) is what separates the two loading cases: a
+      * refresh over an already-loaded cache keeps the previous wording (so an empty
+      * list does not flicker to "loading" every time the picker re-pulls), while a
+      * first load that has not landed yet is genuinely "loading".
+      * @param input - the store's load status and whether a cache exists.
+      * @returns the notice to render, or `undefined` for the normal wording.
+      */
+      function taskListNotice(input) {
+        if (input.status === 'error')
+          return { state: 'error', key: 'tasksLoadFailed' }
+        if (input.status === 'ready')
+          return undefined
+        return input.loaded ? undefined : { state: 'loading', key: 'loadingTasks' }
+      }
+      /**
+      * Which of the two "nothing on screen" cases a surface is in: an empty list, or
+      * a search that filtered every row out. The two need different wording — the
+      * empty-library text ("nothing yet, click + to create one") is wrong for a
+      * filtered list that still holds rows.
+      * @param input - how many rows the surface has in total and after filtering.
+      * @returns `'filtered'` only when rows exist but none survived the filter.
+      */
+      function emptyListReason(input) {
+        return input.total > 0 && input.shown === 0 ? 'filtered' : 'empty'
+      }
+      return { taskListNotice, emptyListReason }
+    }
+    __defs["src/run-config/client/core/unified-rpc.js"] = () => {
+      const { TASK_RUNNER_CHANNEL, RUN_CONFIG_STATUS_ENDPOINT } = __require("src/run-config/shared/contract.js")
+
+      const RUN_CONFIG_NAMESPACE = 'dsh-toolbox/run-config'
+      const CONFIG_ENDPOINTS = Object.freeze({
+        list: 'configs/list', create: 'configs/create', update: 'configs/update', delete: 'configs/delete',
+        duplicate: 'configs/duplicate', reorder: 'configs/reorder', run: 'configs/run', devices: 'configs/devices',
+        job: 'configs/job', runs: 'configs/runs', stop: 'configs/stop', rerun: 'configs/rerun', cancel: 'configs/cancel',
+      })
+
+      const endpointMap = Object.freeze({
+        'tasks/list': CONFIG_ENDPOINTS.list,
+        'tasks/create': CONFIG_ENDPOINTS.create,
+        'tasks/update': CONFIG_ENDPOINTS.update,
+        'tasks/delete': CONFIG_ENDPOINTS.delete,
+        'tasks/duplicate': CONFIG_ENDPOINTS.duplicate,
+        'tasks/reorder': CONFIG_ENDPOINTS.reorder,
+        'tasks/run': CONFIG_ENDPOINTS.run,
+        'android/devices/list': CONFIG_ENDPOINTS.devices,
+        'android/tasks/run': CONFIG_ENDPOINTS.run,
+      })
+
+      const method = endpoint => endpoint === 'client/locale' ? 'client/locale' : (endpointMap[endpoint] ?? endpoint)
+      const namespace = endpoint => endpoint === 'client/locale' ? 'task-runner' : RUN_CONFIG_NAMESPACE
+      const envelopeValue = result => {
+        if (!result?.ok) throw Object.assign(new Error(result?.error?.message ?? 'run-config-rpc-failed'), { code: result?.error?.code, details: result?.error?.details, stage: result?.error?.details?.stage ?? result?.error?.stage })
+        return result.value
+      }
+
+      function createUnifiedRunConfigRpc(connection, isActive = () => true) {
+        const transport = connection?.rpc ?? connection
+        if (typeof transport?.call !== 'function') throw new Error('run-config-rpc-unavailable')
+        return {
+          async call(endpoint, args = {}) {
+            if (!isActive()) throw new Error('run-config-inactive')
+            const wire = method(endpoint)
+            const result = await transport.call(TASK_RUNNER_CHANNEL, namespace(endpoint) + '/' + wire, args)
+            if (!isActive()) throw new Error('run-config-inactive')
+            return envelopeValue(result)
+          },
+          endpoint: method,
+        }
+      }
+
+      async function callUnifiedStatus(connection) {
+        const transport = connection?.rpc ?? connection
+        if (typeof transport?.call !== 'function') throw new Error('run-config-rpc-unavailable')
+        return envelopeValue(await transport.call(TASK_RUNNER_CHANNEL, RUN_CONFIG_STATUS_ENDPOINT, {}))
+      }
+
+      function requestId(prefix = 'run') {
+        const random = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)
+        return prefix + '-' + random
+      }
+      return { createUnifiedRunConfigRpc, callUnifiedStatus, requestId, RUN_CONFIG_NAMESPACE, CONFIG_ENDPOINTS }
+    }
+    __defs["src/run-config/client/core/use-task-loader.js"] = () => {
+      // Source port: @xiaoso/dsh-run-config 0.2.4, 13ea0048 (MIT).
+      function createUseTaskLoader(runtime) {
+        const { React, taskRunnerStore } = runtime
+        const { useEffect, useRef } = React
+        /**
+        * Shared task-loading hook: loads the task cache once and after every
+        * mutation revision, and reports load failures to the caller. The error
+        * callback rides a ref so its identity never re-triggers the load loop.
+        * @module @xiaoso/dsh-run-config/client/useTaskLoader
+        */
+        /**
+        * Load tasks into the shared store on mount and after every mutation
+        * revision. `onError` receives load failures (transient UI feedback).
+        * @param rpc - the task-runner RPC caller.
+        * @param revision - the store revision (bumped after every mutation).
+        * @param onError - failure callback (called once per failed load).
+        */
+        function useTaskLoader(rpc, revision, onError, enabled = true) {
+          const onErrorRef = useRef(onError)
+          onErrorRef.current = onError
+          useEffect(() => {
+            if (!enabled) return
+            let cancelled = false
+            taskRunnerStore.beginLoad()
+            void rpc
+              .call('configs/list', {})
+              .then((res) => {
+                if (cancelled)
+                  return
+                if (!Array.isArray(res?.tasks)) throw new Error('invalid-configuration-response')
+                taskRunnerStore.setTasks(res.tasks)
+                if (res.sources !== undefined) taskRunnerStore.setSources(res.sources)
+                if (res.revision !== undefined) taskRunnerStore.setViewRevision(res.revision)
+              })
+              .catch((error) => {
+                if (cancelled)
+                  return
+                const message = String(error instanceof Error ? error.message : error)
+                // The store records the failure so the list can say "failed" instead of
+                // "empty" after the toast is gone; the toast is the transient half.
+                taskRunnerStore.setLoadError(message)
+                onErrorRef.current(message)
+              })
+            return () => {
+              cancelled = true
+            }
+          }, [revision, rpc, enabled])
+        }
+
+        return useTaskLoader
+      }
+      return { createUseTaskLoader }
+    }
+    __defs["src/run-config/client/core/use-toast.js"] = () => {
+      // Source port: @xiaoso/dsh-run-config 0.2.4, 13ea0048 (MIT).
+      function createUseToast(runtime) {
+        const { React } = runtime
+        const { useRef, useState } = React
+        const { Toast } = runtime.primitives
+        /**
+        * Shared transient-toast hook over the official `Toast` primitive (top-center
+        * banner: slides in, holds 3s, fades out, then unmounts). The owner calls
+        * `show(text, icon?)` from event handlers; re-showing restarts the cycle via
+        * a per-show key. Rendered wherever the caller mounts it (Toast portals to
+        * document.body itself).
+        * @module @xiaoso/dsh-run-config/client/useToast
+        */
+        /** Manage one transient `Toast` per component. */
+        function useToast() {
+          const [toast, setToast] = useState(undefined)
+          const seqRef = useRef(0)
+          return {
+            node: toast === undefined ? null : (React.createElement(Toast, {
+              key: toast.seq, text: toast.text, icon: toast.icon, onDone: () => {
+                setToast(undefined)
+              }
+            })),
+            show: (text, icon) => {
+              seqRef.current += 1
+              setToast({ seq: seqRef.current, text, icon })
+            },
+          }
+        }
+
+        return useToast
+      }
+      return { createUseToast }
+    }
+    __defs["src/run-config/client/install.js"] = () => {
+      const { createTaskRunnerStore } = __require("src/run-config/client/core/store.js")
+      const { createUnifiedRunConfigRpc, callUnifiedStatus } = __require("src/run-config/client/core/unified-rpc.js")
+      const { createComponents } = __require("src/run-config/client/components.js")
+      const { createRunConfigSettings, EMPTY_SETTINGS } = __require("src/run-config/client/settings.js")
+      const { translator, safeReasonKey } = __require("src/run-config/client/settings-copy.js")
+      const { NS, en, zh } = __require("src/run-config/client/core/locales.js")
+      const { acquireStyles } = __require("src/run-config/client/styles.js")
+      const { createAndroidClient } = __require("src/run-config/client/android.js")
+
+
+      const RUN_CONFIG_SLOTS = ['conversation.session.header.utilities', 'shell.overlay', 'conversation.hero.workspace']
+      const OWN_IDS = ['dsh-toolbox-run-config', 'dsh-toolbox-run-config-dialog', 'dsh-toolbox-run-config-hero']
+      const STATES = ['disabled', 'starting', 'ready', 'conflict', 'unavailable', 'error']
+      const NO_CAPABILITIES = Object.freeze({ tasks: false, command: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false })
+      const unavailable = (reason = 'missing-services') => ({ provider: 'dsh-toolbox', status: 'unavailable', reason, capabilities: NO_CAPABILITIES })
+
+      function normalizeStatus(value) {
+        if (value?.provider !== 'dsh-toolbox' || !STATES.includes(value?.status)) return unavailable('ownership-unverifiable')
+        if (value.status === 'ready' && value.capabilities?.unified !== true) return unavailable('backend-update-required')
+        return {
+          provider: 'dsh-toolbox', status: value.status, reason: typeof value.reason === 'string' ? value.reason : '',
+          capabilities: Object.fromEntries(Object.keys(NO_CAPABILITIES).map(key => [key, value.status === 'ready' && value.capabilities?.[key] === true])),
+        }
+      }
+
+      /** Public slot registry only. Unknown registry shapes fail closed. Lowest priority wins. */
+      function slotBlocker(slots) {
+        if (typeof slots?.entriesOfSlot !== 'function') return 'ownership-unverifiable'
+        for (const name of RUN_CONFIG_SLOTS) {
+          const entries = slots.entriesOfSlot(name)
+          if (!Array.isArray(entries)) return 'ownership-unverifiable'
+          for (const entry of entries) {
+            const id = entry?.id ?? entry?.options?.id
+            const locale = entry?.locale ?? entry?.options?.locale
+            if (OWN_IDS.includes(id)) continue
+            if (id === 'task-runner' || id === 'task-runner-dialog' || locale === 'task-runner') return 'legacy-slots'
+            const priority = entry?.priority ?? entry?.options?.priority ?? 0
+            if (name === RUN_CONFIG_SLOTS[2] && priority <= -10) return 'priority-owned'
+          }
+        }
+        return null
+      }
+
+      function dispose(value) {
+        try {
+          if (typeof value === 'function') value()
+          else value?.dispose?.()
+        } catch {
+          // A failing host disposer must not leave the other owned resources alive.
+        }
+      }
+      function once(callback) {
+        let done = false
+        return () => {
+          if (done) return
+          done = true
+          callback()
+        }
+      }
+      function service(ctx, key) { return ctx[key] ?? ctx.get?.(key) }
+
+      /** React and all host-only modules arrive here; importing this file has no side effects. */
+      function createRunConfigClient({ React, getPrimitives }) {
+        const taskRunnerStore = createTaskRunnerStore()
+        const listeners = new Set()
+        let snapshot = { settings: EMPTY_SETTINGS, host: unavailable(), locale: 'en', mounted: false }
+        let settings
+        let activeCleanup
+        let refreshStatus = async () => { }
+        let runtimeActive = false
+        const publish = (patch) => {
+          snapshot = { ...snapshot, ...patch }
+          for (const listener of [...listeners]) listener()
+        }
+        const subscribe = (listener) => {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        }
+        const getSnapshot = () => snapshot
+
+        function apply(ctx) {
+          activeCleanup?.()
+          const cleanups = []
+          if (typeof ctx?.inject !== 'function') {
+            publish({ host: unavailable(), mounted: false })
+            return () => { }
+          }
+          const bind = (keys, setup) => {
+            try {
+              const scope = ctx.inject(keys, child => {
+                try {
+                  const owned = []
+                  const cleanup = once(() => { for (const off of owned.reverse()) dispose(off) })
+                  cleanups.push(cleanup)
+                  try {
+                    const finalCleanup = setup(child, off => owned.push(off))
+                    owned.push(finalCleanup)
+                    child.effect?.(() => cleanup)
+                    return cleanup
+                  } catch {
+                    cleanup()
+                    throw new Error('missing-services')
+                  }
+                } catch {
+                  publish({ host: unavailable(), mounted: false })
+                  return () => { }
+                }
+              })
+              cleanups.push(() => dispose(scope))
+            } catch { publish({ host: unavailable(), mounted: false }) }
+          }
+          bind(['configForms', 'locale'], (child, own) => {
+            settings = createRunConfigSettings(service(child, 'configForms').get('dsh-toolbox'))
+            const form = settings
+            const locale = service(child, 'locale')
+            const update = () => publish({ settings: form.getSnapshot(), locale: locale.getLocale().active })
+            update()
+            const offSettings = form.subscribe(update)
+            own(offSettings)
+            const offLocale = locale.subscribe(update)
+            own(offLocale)
+            return () => {
+              if (settings === form) {
+                settings = undefined
+                publish({ settings: EMPTY_SETTINGS })
+              }
+            }
+          })
+          bind(['connection', 'slots', 'locale', 'configForms', 'conversation', 'sessions', 'workspaces', 'uiWorkspace'], (child, own) => {
+            const connection = service(child, 'connection')
+            const slots = service(child, 'slots')
+            const locale = service(child, 'locale')
+            const form = createRunConfigSettings(service(child, 'configForms').get('dsh-toolbox'))
+            let closed = false
+            let generation = 0
+            let timer
+            let mountCleanup
+            let hostStatus = unavailable()
+            let reconciling = false
+            const unmount = () => {
+              runtimeActive = false
+              taskRunnerStore.suspend()
+              const cleanup = mountCleanup
+              mountCleanup = undefined
+              dispose(cleanup)
+            }
+            const reconcile = () => {
+              if (closed || reconciling) return
+              reconciling = true
+              try {
+                const enabled = form.getSnapshot().value.enabled
+                const blocker = slotBlocker(slots)
+                let effective = hostStatus
+                if (!enabled) {
+                  effective = { ...hostStatus, status: 'disabled', reason: 'disabled', capabilities: NO_CAPABILITIES }
+                } else if (blocker) {
+                  effective = { ...hostStatus, status: 'conflict', reason: blocker, capabilities: NO_CAPABILITIES }
+                }
+                if (effective.status !== 'ready') {
+                  unmount()
+                  publish({ host: effective, mounted: false })
+                  return
+                }
+                if (!mountCleanup) {
+                  const owned = []
+                  let leaseActive = true
+                  const rpc = createUnifiedRunConfigRpc(connection, () => leaseActive && runtimeActive && !closed)
+                  const androidClient = createAndroidClient({ rpc, store: taskRunnerStore, isLifecycleSupported: () => hostStatus.capabilities.androidLifecycle === true })
+                  try {
+                    const primitives = getPrimitives?.()
+                    if (!primitives?.Modal || !primitives?.Button || !primitives?.Toast || !primitives?.Tooltip) throw new Error('missing-primitives')
+                    const runtime = { React, primitives, taskRunnerStore, androidClient, isActive: () => leaseActive && runtimeActive && !closed, canRunCommand: () => hostStatus.capabilities.command === true, canRunAndroid: () => hostStatus.capabilities.androidRun === true, canControlAndroid: () => hostStatus.capabilities.androidLifecycle === true, subscribeStatus: subscribe, getStatus: getSnapshot }
+                    const components = createComponents(runtime)
+                    owned.push(acquireStyles())
+                    owned.push(locale.register(NS, { en, zh }))
+                    const deliverLlmTask = (sessionId, prompt, autoSend) => {
+                      if (!leaseActive || !runtimeActive || closed) throw new Error('run-config-inactive')
+                      let input
+                      try {
+                        const binding = service(child, 'sessions').binding(sessionId)
+                        if (!binding) throw new Error('unretained-session')
+                        input = service(child, 'conversation').input.for(binding.ctx)
+                      } catch (error) {
+                        const retryable = new Error('composer-unavailable')
+                        retryable.runConfigRetryable = true
+                        throw retryable
+                      }
+                      input.setDraft(prompt)
+                      if (autoSend) input.submit()
+                    }
+                    const injections = [
+                      { rpc, androidClient }, { rpc, settings: form, androidClient },
+                      {
+                        rpc, androidClient, deliverLlmTask,
+                        openWorkspace: (id, beforeOpen) => {
+                          if (!leaseActive || !runtimeActive || closed) return Promise.reject(new Error('run-config-inactive'))
+                          return service(child, 'uiWorkspace').openWorkspace(id, beforeOpen)
+                        },
+                        createWorkspace: path => {
+                          if (!leaseActive || !runtimeActive || closed) return Promise.reject(new Error('run-config-inactive'))
+                          return service(child, 'workspaces').create({ path })
+                        },
+                      },
+                    ]
+                    const views = [components.RunControl, components.RunConfigDialog, components.HeroRunControl]
+                    runtimeActive = true
+                    for (let index = 0;index < RUN_CONFIG_SLOTS.length;index++) {
+                      const name = RUN_CONFIG_SLOTS[index]
+                      owned.push(slots.inject(name, () => slots.register({
+                        name, id: OWN_IDS[index], locale: NS,
+                        ...(index === 2 ? { priority: -10 } : { order: index === 0 ? -10 : 100 }),
+                        inject: () => injections[index],
+                      }, views[index])))
+                    }
+                    mountCleanup = once(() => {
+                      leaseActive = false
+                      androidClient.dispose()
+                      for (const off of owned.reverse()) dispose(off)
+                    })
+                    const report = () => { void rpc.call('client/locale', { locale: locale.getLocale().active }).catch(() => { }) }
+                    owned.push(locale.subscribe(report))
+                    report()
+                  } catch {
+                    leaseActive = false
+                    runtimeActive = false
+                    for (const off of owned.reverse()) dispose(off)
+                    androidClient.dispose()
+                    effective = unavailable('missing-primitives')
+                  }
+                }
+                publish({ host: effective, mounted: Boolean(mountCleanup) })
+              } catch {
+                unmount()
+                publish({ host: unavailable('ownership-unverifiable'), mounted: false })
+              } finally { reconciling = false }
+            }
+            const refresh = async () => {
+              const epoch = ++generation
+              clearTimeout(timer)
+              try {
+                const next = normalizeStatus(await callUnifiedStatus(connection))
+                if (closed || epoch !== generation) return
+                hostStatus = next
+              } catch {
+                if (closed || epoch !== generation) return
+                hostStatus = unavailable('status-unavailable')
+              }
+              reconcile()
+              // Host status has no push event. Poll only while takeover is requested;
+              // this also observes a late legacy-provider start without real UI actions.
+              if (!closed && form.getSnapshot().value.enabled) timer = setTimeout(refresh, hostStatus.status === 'starting' ? 600 : 5000)
+            }
+            refreshStatus = refresh
+            own(() => {
+              closed = true
+              generation++
+              clearTimeout(timer)
+              unmount()
+              if (refreshStatus === refresh) refreshStatus = async () => { }
+            })
+            let wasEnabled = form.getSnapshot().value.enabled
+            const offSettings = form.subscribe(() => {
+              const enabled = form.getSnapshot().value.enabled
+              if (enabled !== wasEnabled) {
+                wasEnabled = enabled
+                hostStatus = { ...unavailable(), status: enabled ? 'starting' : 'disabled', reason: enabled ? 'starting' : 'disabled' }
+              }
+              reconcile()
+              void refresh()
+            })
+            own(offSettings)
+            RUN_CONFIG_SLOTS.forEach(name => {
+              const off = slots.subscribe(name, reconcile)
+              own(off)
+            })
+            const offEvent = child.on?.('slots/changed', reconcile)
+            own(offEvent)
+            void refresh()
+            return () => {
+              closed = true
+              generation++
+              clearTimeout(timer)
+              unmount()
+              if (refreshStatus === refresh) refreshStatus = async () => { }
+              publish({ host: unavailable(), mounted: false })
+            }
+          })
+          const cleanup = once(() => { for (const off of cleanups.reverse()) dispose(off) })
+          activeCleanup = cleanup
+          return cleanup
+        }
+
+        function SettingsSection({ active = true } = {}) {
+          const state = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+          const [busy, setBusy] = React.useState(false)
+          const [error, setError] = React.useState(false)
+          const gate = React.useRef(false)
+          React.useEffect(() => { if (active) void refreshStatus() }, [active])
+          const t = translator(state.locale)
+          const update = async (field, value) => {
+            if (!settings || gate.current) return
+            gate.current = true
+            setBusy(true)
+            setError(false)
+            try { if (!await settings.set(field, value)) setError(true) } catch { setError(true) } finally {
+              gate.current = false
+              setBusy(false)
+            }
+          }
+          const h = React.createElement
+          if (!active) return null
+          const writable = state.settings.status === 'ready' && state.settings.writable
+          const checkbox = (field, label) => h('label', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+            h('input', {
+              type: 'checkbox', checked: state.settings.value[field], disabled: busy || !writable,
+              onChange: event => { void update(field, event.target.checked) }
+            }), label)
+          return h('section', { className: 'dsh-toolbox-run-config-settings', 'aria-label': t('config'), style: { display: 'grid', gap: 12 } },
+            h('h3', null, t('config')),
+            checkbox('enabled', t('takeover')),
+            checkbox('toolEnabled', t('tool')),
+            h('p', null, t('independent')),
+            h('div', { role: 'status', 'data-status': state.host.status }, t(state.host.status)),
+            h('p', null, t(safeReasonKey(state.host.reason))),
+            error ? h('p', { role: 'alert' }, t('saveError')) : null,
+            h('div', { style: { display: 'flex', gap: 8 } },
+              h('button', {
+                type: 'button', disabled: !state.mounted || state.host.status !== 'ready', onClick: () => {
+                  if (!runtimeActive) return
+                  taskRunnerStore.bumpRevision()
+                  taskRunnerStore.setDialogOpen(true)
+                }
+              }, t('manage')),
+              h('button', { type: 'button', onClick: () => { void refreshStatus() } }, t('refresh'))),
+            h('p', null, t('backup')))
+        }
+        return { apply, SettingsSection, getSnapshot, subscribe, taskRunnerStore, refresh: () => refreshStatus() }
+      }
+      return { normalizeStatus, slotBlocker, createRunConfigClient, RUN_CONFIG_SLOTS }
+    }
+    __defs["src/run-config/client/settings-copy.js"] = () => {
+      const { en, zh } = __require("src/run-config/client/core/locales.js")
+
+      const enSettings = {
+        takeover: 'Enable run-configuration takeover',
+        tool: 'Expose the AI configuration tool',
+        backendUpdate: 'The Host has not loaded unified run configurations yet. Reload DSH Toolbox after confirming; refreshing the page only updates the client.',
+        independent: 'The AI tool switch is independent; it does not enable takeover.',
+        backup: 'The run-configuration library is not included in the Toolbox basic-data backup.',
+        manage: 'Manage configurations', refresh: 'Refresh status', saveError: 'The Host did not accept this setting.',
+        disabled: 'Disabled', starting: 'Starting', ready: 'Ready', conflict: 'Conflict', unavailable: 'Unavailable', error: 'Error',
+        safeReason: 'The service is not currently available. Check the Host and refresh.',
+        conflictReason: 'Another run-configuration provider owns this surface. Toolbox will not replace it.',
+        missingReason: 'A required Host service or UI dependency is unavailable.',
+        disabledReason: 'Run-configuration takeover is off.',
+        startingReason: 'Waiting for the Host to finish starting.',
+        readyReason: 'Toolbox owns the run-configuration service.',
+      }
+      const zhSettings = {
+        takeover: '启用运行配置接管', tool: '开放 AI 配置管理工具',
+        backendUpdate: '宿主尚未加载统一运行配置。请确认后重载 DSH Toolbox；刷新网页只更新客户端。',
+        independent: 'AI 工具开关独立保存，不会自动开启接管。',
+        backup: '运行配置库不包含在 Toolbox 基础数据备份中。',
+        manage: '管理运行配置', refresh: '刷新状态', saveError: '宿主未接受此设置。',
+        disabled: '已关闭', starting: '启动中', ready: '已就绪', conflict: '冲突', unavailable: '不可用', error: '错误',
+        safeReason: '服务当前不可用，请检查宿主后刷新。',
+        conflictReason: '其他运行配置提供方已占用相关服务或界面，Toolbox 不会抢占。',
+        missingReason: '缺少所需宿主服务或界面依赖。',
+        disabledReason: '运行配置接管已关闭。', startingReason: '正在等待宿主完成启动。',
+        readyReason: 'Toolbox 已取得运行配置服务所有权。',
+      }
+      function translator(locale) {
+        const dictionary = String(locale).startsWith('zh') ? { ...zh, ...zhSettings } : { ...en, ...enSettings }
+        return (key, params = {}) => String(dictionary[key] ?? key).replace(/[{]([^}]+)[}]/g, (_, name) => String(params[name] ?? ''))
+      }
+      function safeReasonKey(reason) {
+        if (reason === 'backend-update-required') return 'backendUpdate'
+        if (reason === 'ready') return 'readyReason'
+        if (reason === 'starting') return 'startingReason'
+        if (reason === 'disabled' || reason === 'closed') return 'disabledReason'
+        if (['legacy-enabled', 'domain-owned', 'tool-owned', 'skill-owned', 'legacy-slots', 'priority-owned'].includes(reason)) return 'conflictReason'
+        if (['missing-services', 'missing-dependency', 'ownership-unverifiable', 'missing-primitives', 'slot-unavailable'].includes(reason)) return 'missingReason'
+        return 'safeReason'
+      }
+      return { translator, safeReasonKey }
+    }
+    __defs["src/run-config/client/settings.js"] = () => {
+      const EMPTY_SETTINGS = Object.freeze({ status: 'unavailable', writable: false, value: Object.freeze({ enabled: false, toolEnabled: false }) })
+
+      /** A field-level projection of the shared Toolbox document, never a replacement. */
+      function createRunConfigSettings(form) {
+        let previous
+        let projected = EMPTY_SETTINGS
+        return {
+          subscribe: (listener) => form.subscribe(listener),
+          getSnapshot() {
+            const snapshot = form.getSnapshot()
+            if (snapshot !== previous) {
+              previous = snapshot
+              projected = {
+                status: snapshot.status,
+                writable: snapshot.writable === true,
+                revision: snapshot.revision,
+                value: {
+                  enabled: snapshot.value?.runConfig?.enabled === true,
+                  toolEnabled: snapshot.value?.runConfig?.toolEnabled === true,
+                },
+              }
+            }
+            return projected
+          },
+          set(field, value) {
+            if (!['enabled', 'toolEnabled'].includes(field) || typeof value !== 'boolean') return Promise.resolve(false)
+            const snapshot = form.getSnapshot()
+            if (snapshot.status !== 'ready' || snapshot.writable !== true) return Promise.resolve(false)
+            return form.mutate([{ op: 'set', path: ['runConfig', field], value }])
+          },
+        }
+      }
+      return { createRunConfigSettings, EMPTY_SETTINGS }
+    }
+    __defs["src/run-config/client/styles.js"] = () => {
+      // Adapted from upstream 0.2.4 source CSS; owned by a reference-counted lease.
+      const classes = {
+        Spinner: {
+          spinner: 'dsh-toolbox-run-config-spinner-spinner',
+        },
+        TaskListNotice: {
+          notice: 'dsh-toolbox-run-config-task-list-notice-notice',
+          icon: 'dsh-toolbox-run-config-task-list-notice-icon',
+          text: 'dsh-toolbox-run-config-task-list-notice-text',
+        },
+        RunCombo: {
+          combo: 'dsh-toolbox-run-config-run-combo-combo',
+          pick: 'dsh-toolbox-run-config-run-combo-pick',
+          pickOpen: 'dsh-toolbox-run-config-run-combo-pickOpen',
+          icon: 'dsh-toolbox-run-config-run-combo-icon',
+          name: 'dsh-toolbox-run-config-run-combo-name',
+          chevron: 'dsh-toolbox-run-config-run-combo-chevron',
+          chevronOpen: 'dsh-toolbox-run-config-run-combo-chevronOpen',
+          run: 'dsh-toolbox-run-config-run-combo-run',
+        },
+        SearchPickerMenu: {
+          card: 'dsh-toolbox-run-config-search-picker-menu-card',
+          searchWrap: 'dsh-toolbox-run-config-search-picker-menu-searchWrap',
+          searchIcon: 'dsh-toolbox-run-config-search-picker-menu-searchIcon',
+          search: 'dsh-toolbox-run-config-search-picker-menu-search',
+          body: 'dsh-toolbox-run-config-search-picker-menu-body',
+          itemWrap: 'dsh-toolbox-run-config-search-picker-menu-itemWrap',
+          groupLabel: 'dsh-toolbox-run-config-search-picker-menu-groupLabel',
+          row: 'dsh-toolbox-run-config-search-picker-menu-row',
+          rowSelected: 'dsh-toolbox-run-config-search-picker-menu-rowSelected',
+          dense: 'dsh-toolbox-run-config-search-picker-menu-dense',
+          rowIcon: 'dsh-toolbox-run-config-search-picker-menu-rowIcon',
+          rowName: 'dsh-toolbox-run-config-search-picker-menu-rowName',
+          check: 'dsh-toolbox-run-config-search-picker-menu-check',
+          empty: 'dsh-toolbox-run-config-search-picker-menu-empty',
+          footer: 'dsh-toolbox-run-config-search-picker-menu-footer',
+          footerExtra: 'dsh-toolbox-run-config-search-picker-menu-footerExtra',
+        },
+        RunConfigDialog: {
+          dialog: 'dsh-toolbox-run-config-run-config-dialog-dialog',
+          modalContent: 'dsh-toolbox-run-config-run-config-dialog-modalContent',
+          layout: 'dsh-toolbox-run-config-run-config-dialog-layout',
+          left: 'dsh-toolbox-run-config-run-config-dialog-left',
+          toolbar: 'dsh-toolbox-run-config-run-config-dialog-toolbar',
+          toolButton: 'dsh-toolbox-run-config-run-config-dialog-toolButton',
+          toolButtonDanger: 'dsh-toolbox-run-config-run-config-dialog-toolButtonDanger',
+          searchWrap: 'dsh-toolbox-run-config-run-config-dialog-searchWrap',
+          searchIcon: 'dsh-toolbox-run-config-run-config-dialog-searchIcon',
+          search: 'dsh-toolbox-run-config-run-config-dialog-search',
+          confirmBar: 'dsh-toolbox-run-config-run-config-dialog-confirmBar',
+          filterNotice: 'dsh-toolbox-run-config-run-config-dialog-filterNotice',
+          confirmIcon: 'dsh-toolbox-run-config-run-config-dialog-confirmIcon',
+          confirmText: 'dsh-toolbox-run-config-run-config-dialog-confirmText',
+          confirmActions: 'dsh-toolbox-run-config-run-config-dialog-confirmActions',
+          confirmDanger: 'dsh-toolbox-run-config-run-config-dialog-confirmDanger',
+          list: 'dsh-toolbox-run-config-run-config-dialog-list',
+          groupLabel: 'dsh-toolbox-run-config-run-config-dialog-groupLabel',
+          groupCount: 'dsh-toolbox-run-config-run-config-dialog-groupCount',
+          row: 'dsh-toolbox-run-config-run-config-dialog-row',
+          rowSelected: 'dsh-toolbox-run-config-run-config-dialog-rowSelected',
+          dragHandle: 'dsh-toolbox-run-config-run-config-dialog-dragHandle',
+          dragHandleIcon: 'dsh-toolbox-run-config-run-config-dialog-dragHandleIcon',
+          typeChip: 'dsh-toolbox-run-config-run-config-dialog-typeChip',
+          rowName: 'dsh-toolbox-run-config-run-config-dialog-rowName',
+          rowCheck: 'dsh-toolbox-run-config-run-config-dialog-rowCheck',
+          empty: 'dsh-toolbox-run-config-run-config-dialog-empty',
+          right: 'dsh-toolbox-run-config-run-config-dialog-right',
+          emptyIcon: 'dsh-toolbox-run-config-run-config-dialog-emptyIcon',
+          form: 'dsh-toolbox-run-config-run-config-dialog-form',
+          field: 'dsh-toolbox-run-config-run-config-dialog-field',
+          fieldLabel: 'dsh-toolbox-run-config-run-config-dialog-fieldLabel',
+          fieldHint: 'dsh-toolbox-run-config-run-config-dialog-fieldHint',
+          fieldReveal: 'dsh-toolbox-run-config-run-config-dialog-fieldReveal',
+          input: 'dsh-toolbox-run-config-run-config-dialog-input',
+          pickerField: 'dsh-toolbox-run-config-run-config-dialog-pickerField',
+          pickerTriggerOpen: 'dsh-toolbox-run-config-run-config-dialog-pickerTriggerOpen',
+          pickerValue: 'dsh-toolbox-run-config-run-config-dialog-pickerValue',
+          selectArrow: 'dsh-toolbox-run-config-run-config-dialog-selectArrow',
+          selectArrowOpen: 'dsh-toolbox-run-config-run-config-dialog-selectArrowOpen',
+          textarea: 'dsh-toolbox-run-config-run-config-dialog-textarea',
+          segmentGroup: 'dsh-toolbox-run-config-run-config-dialog-segmentGroup',
+          segmentIndicator: 'dsh-toolbox-run-config-run-config-dialog-segmentIndicator',
+          segment: 'dsh-toolbox-run-config-run-config-dialog-segment',
+          segmentActive: 'dsh-toolbox-run-config-run-config-dialog-segmentActive',
+          checkboxRow: 'dsh-toolbox-run-config-run-config-dialog-checkboxRow',
+          checkInput: 'dsh-toolbox-run-config-run-config-dialog-checkInput',
+          checkbox: 'dsh-toolbox-run-config-run-config-dialog-checkbox',
+          checkboxText: 'dsh-toolbox-run-config-run-config-dialog-checkboxText',
+          checkboxTitle: 'dsh-toolbox-run-config-run-config-dialog-checkboxTitle',
+          checkboxHint: 'dsh-toolbox-run-config-run-config-dialog-checkboxHint',
+          switchRow: 'dsh-toolbox-run-config-run-config-dialog-switchRow',
+          switchLabel: 'dsh-toolbox-run-config-run-config-dialog-switchLabel',
+          switchInput: 'dsh-toolbox-run-config-run-config-dialog-switchInput',
+          switchTrack: 'dsh-toolbox-run-config-run-config-dialog-switchTrack',
+          switchThumb: 'dsh-toolbox-run-config-run-config-dialog-switchThumb',
+          switchText: 'dsh-toolbox-run-config-run-config-dialog-switchText',
+          switchTitle: 'dsh-toolbox-run-config-run-config-dialog-switchTitle',
+          switchHint: 'dsh-toolbox-run-config-run-config-dialog-switchHint',
+          footer: 'dsh-toolbox-run-config-run-config-dialog-footer',
+          footerError: 'dsh-toolbox-run-config-run-config-dialog-footerError',
+          footerSaved: 'dsh-toolbox-run-config-run-config-dialog-footerSaved',
+          footerErrorText: 'dsh-toolbox-run-config-run-config-dialog-footerErrorText',
+          spacer: 'dsh-toolbox-run-config-run-config-dialog-spacer',
+        },
+        RunControl: {
+          control: 'dsh-toolbox-run-config-run-control-control',
+        },
+        HeroRunControl: {
+          control: 'dsh-toolbox-run-config-hero-run-control-control',
+          addRow: 'dsh-toolbox-run-config-hero-run-control-addRow',
+          pathInput: 'dsh-toolbox-run-config-hero-run-control-pathInput',
+          addButton: 'dsh-toolbox-run-config-hero-run-control-addButton',
+        },
+      }
+
+      const cssText = `
+      /* Indeterminate spinner for the task-list loading notice. Size is set by the
+         caller through \`font-size\` (1em box) so the same ring fits the combo pill
+         and the dialog's empty state. */
+
+      .dsh-toolbox-run-config-spinner-spinner {
+        flex: none;
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        box-sizing: border-box;
+        border: 1.5px solid currentColor;
+        border-top-color: transparent;
+        border-radius: 50%;
+        opacity: 0.75;
+        animation: dsh-toolbox-run-config-spinner-spinner-turn 800ms linear infinite;
+      }
+
+      @keyframes dsh-toolbox-run-config-spinner-spinner-turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dsh-toolbox-run-config-spinner-spinner {
+          animation: none;
+        }
+      }
+      /* The non-ready list line (loading / failed). Inherits the surrounding font
+         size and colour; only the failure state recolours itself. */
+
+      .dsh-toolbox-run-config-task-list-notice-notice {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .dsh-toolbox-run-config-task-list-notice-notice[data-state="error"] {
+        color: var(--dsw-alias-state-error-primary);
+      }
+
+      .dsh-toolbox-run-config-task-list-notice-icon {
+        flex: none;
+        display: inline-flex;
+      }
+
+      .dsh-toolbox-run-config-task-list-notice-text {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      /**
+       * Combined run control surface: a borderless 28px toolbar-style group whose
+       * picker segment shows the task type icon + name + chevron, and whose run
+       * segment is an icon-only accent button. No outer border and no hairline:
+       * hover fills the segment under the pointer (the shared container keeps the
+       * rounded clip so fills never spill).
+       */
+
+      .dsh-toolbox-run-config-run-combo-combo {
+        display: inline-flex;
+        align-items: stretch;
+        height: 28px;
+        border: none;
+        border-radius: 14px;
+        background: transparent;
+        overflow: hidden;
+      }
+
+      .dsh-toolbox-run-config-run-combo-pick {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        max-width: 220px;
+        padding: 0 6px 0 10px;
+        background: transparent;
+        border: none;
+        color: var(--dsw-alias-label-secondary);
+        cursor: pointer;
+        font-size: 12px;
+        line-height: 18px;
+        transition: background 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-combo-pick:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
+        color: var(--dsw-alias-label-primary);
+      }
+
+      .dsh-toolbox-run-config-run-combo-pickOpen {
+        background: var(--dsw-alias-fill-l1);
+        color: var(--dsw-alias-label-primary);
+      }
+
+      .dsh-toolbox-run-config-run-combo-pick:focus-visible {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: -2px;
+      }
+
+      .dsh-toolbox-run-config-run-combo-icon {
+        display: inline-flex;
+        flex: none;
+      }
+
+      .dsh-toolbox-run-config-run-combo-name {
+        flex: 1;
+        min-width: 0;
+        max-width: 170px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .dsh-toolbox-run-config-run-combo-chevron {
+        flex: none;
+        transition: transform 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-combo-chevronOpen {
+        transform: rotate(180deg);
+      }
+
+      .dsh-toolbox-run-config-run-combo-run {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 30px;
+        padding: 0;
+        background: transparent;
+        border: none;
+        color: var(--dsw-alias-accent);
+        cursor: pointer;
+        transition: background 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-combo-run:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+
+      .dsh-toolbox-run-config-run-combo-run:focus-visible {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: -2px;
+      }
+
+      .dsh-toolbox-run-config-run-combo-run:disabled {
+        color: var(--dsw-alias-label-dimmed);
+        cursor: default;
+      }
+
+      /* Narrow viewports: our host row (the official hero workspace row — a nowrap
+         flex line with a ~106px official preset after us) cannot seat a fixed 190px
+         pill. The pill's \`min-width: auto\` resolved to its max-content size, so the
+         flex line refused to shrink us and silently clipped the preset out of the
+         viewport (measured at 414px: row clientWidth 351 / scrollWidth 393, and the
+         official 标准模式 control ending at x=449). Allowing the pill to shrink lets
+         the task name ellipsize instead, handing the slack back to the preset. */
+      @media (max-width: 640px) {
+        .dsh-toolbox-run-config-run-combo-combo {
+          min-width: 0;
+        }
+
+        .dsh-toolbox-run-config-run-combo-pick {
+          max-width: 100%;
+        }
+
+        /* Below a character-and-a-half the name stops being a name ("拉…"): keep a
+           floor so the ellipsis still identifies the configuration. The row still has
+           the slack for it (measured 360/414/480/640px: no preset clipping, no row
+           overflow), it just comes out of the name's own max-content share. */
+        .dsh-toolbox-run-config-run-combo-name {
+          min-width: 56px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dsh-toolbox-run-config-run-combo-pick,
+        .dsh-toolbox-run-config-run-combo-chevron,
+        .dsh-toolbox-run-config-run-combo-run {
+          transition: none;
+          animation: none;
+        }
+      }
+      /**
+       * Searchable picker dropdown surface.
+       *
+       * Visual contract mirrors the official dsh Menu (Menu.module.css): card =
+       * menu surface, radius 12, inverted hairline border, shadow-lv3, 4px inset
+       * padding; rows = radius 10, 8px icon slot, trailing check, hover fill;
+       * group labels = small tertiary caps; footer = l2 hairline + 4px gutter.
+       * \`dense\` shrinks rows to 34px (the official dense variant).
+       */
+
+      .dsh-toolbox-run-config-search-picker-menu-card {
+        position: fixed;
+        z-index: 1100;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        /* Fixed width for the header/hero pickers; the dialog's workspace picker
+           overrides it inline via \`matchWidth\` to align with its trigger. */
+        width: 300px;
+        max-width: min(360px, calc(100vw - 24px));
+        padding: 4px;
+        border: 1px solid var(--dsw-alias-border-inverted);
+        border-radius: 12px;
+        /* Translucent official menu surface token: it needs the official blur behind
+           it, or the text underneath prints through the rows. */
+        background: var(--dsw-specific-menu);
+        backdrop-filter: var(--dsw-menu-backdrop-filter);
+        box-shadow: var(--dsw-shadow-lv3);
+        /* GPU-only open: opacity + scale (transform), spring-like ease. */
+        animation: dsh-toolbox-run-config-search-picker-menu-menu-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        transform-origin: top center;
+        --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+        --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+      }
+
+      @keyframes dsh-toolbox-run-config-search-picker-menu-menu-in {
+        from {
+          opacity: 0;
+          transform: scale(0.97) translateY(-4px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .dsh-toolbox-run-config-search-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        margin-bottom: 4px;
+      }
+      .dsh-toolbox-run-config-search-header > .dsh-toolbox-run-config-search-picker-menu-searchWrap {
+        flex: 1;
+        min-width: 0;
+        margin-bottom: 0;
+      }
+      .dsh-toolbox-run-config-search-action {
+        display: flex;
+        flex: none;
+        align-items: center;
+      }
+      .dsh-toolbox-run-config-search-action button {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 7px;
+        color: var(--dsw-alias-label-secondary);
+        background: transparent;
+      }
+      .dsh-toolbox-run-config-search-action button:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+      .dsh-toolbox-run-config-search-action button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+      }
+      .dsh-toolbox-run-config-search-picker-menu-searchWrap {
+        flex: none;
+        position: relative;
+        margin: 0 0 4px;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-searchIcon {
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--dsw-alias-label-tertiary);
+        pointer-events: none;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-search {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 6px 10px 6px 27px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 8px;
+        background: var(--dsw-alias-fill-l1);
+        color: var(--dsw-alias-label-primary);
+        font-size: 13px;
+        line-height: 18px;
+        outline: none;
+        transition:
+          border-color 120ms ease-out,
+          box-shadow 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-search:focus {
+        border-color: var(--dsw-alias-accent);
+        box-shadow: 0 0 0 3px var(--dsw-alias-accent-soft);
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-search::placeholder {
+        color: var(--dsw-alias-label-tertiary);
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-itemWrap {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-groupLabel {
+        padding: 8px 10px 4px;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 12px;
+        line-height: 16px;
+      }
+
+      /* Menu cell (official): min-height 40, r10, pad 10/8, 14/22, gap 8. */
+      .dsh-toolbox-run-config-search-picker-menu-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--dsw-alias-label-primary);
+        font-size: 14px;
+        line-height: 22px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-row:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-row:focus-visible {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: -1px;
+      }
+
+      /* Selected row: plain fill, marker is the trailing check (official). */
+      .dsh-toolbox-run-config-search-picker-menu-rowSelected {
+        background: transparent;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-dense .dsh-toolbox-run-config-search-picker-menu-row {
+        min-height: 34px;
+        padding-block: 5px;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-dense .dsh-toolbox-run-config-search-picker-menu-groupLabel {
+        padding-block: 4px;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-rowIcon {
+        display: inline-flex;
+        flex: none;
+        width: 16px;
+        height: 16px;
+        align-items: center;
+        justify-content: center;
+        color: var(--dsw-alias-label-tertiary);
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-rowName {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-check {
+        flex: none;
+        display: inline-flex;
+        color: var(--dsw-alias-label-primary);
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-empty {
+        padding: 10px;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: center;
+      }
+
+      .dsh-toolbox-run-config-search-picker-menu-footer {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid var(--dsw-alias-border-l2);
+      }
+
+      /* Caller-supplied block pinned under the footer. It renders INSIDE the card on
+         purpose: the card owns the outside-pointerdown judge, so content that lives
+         here (an inline form, say) is interior and a click in it does not dismiss the
+         menu. */
+      .dsh-toolbox-run-config-search-picker-menu-footerExtra {
+        flex: none;
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid var(--dsw-alias-border-l2);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dsh-toolbox-run-config-search-picker-menu-search,
+        .dsh-toolbox-run-config-search-picker-menu-row,
+        .dsh-toolbox-run-config-search-picker-menu-card {
+          transition: none;
+          animation: none;
+        }
+      }
+      /**
+       * Run-config dialog surface.
+       *
+       * Shape rule: containers 10px, controls 8px; the pill radius is reserved
+       * for segments, the switch track, and status/group pills (matches the
+       * host's pill buttons). Motion: transform/opacity only, 120ms ease-out,
+       * fully disabled under \`prefers-reduced-motion\`.
+       *
+       * Height rule (critical): the host Modal is \`overflow: hidden\` and
+       * vertically centered, so a dialog taller than the viewport clips with no
+       * scroll. The left/right panes cap themselves at \`calc(100vh - 300px)\`,
+       * which leaves room for the modal chrome (root padding 48, header 58,
+       * gaps 72, footer 32, dialog padding 24 ≈ 234px) plus the switch row, so
+       * the whole dialog always fits the viewport.
+       */
+
+      /* The host Modal card is \`width: min(380px, 100%)\`; widen it to the
+         plugin's own column. The \`div\` prefix keeps specificity above the
+         host's \`.dialog\` rule regardless of stylesheet order. */
+      div.dsh-toolbox-run-config-run-config-dialog-dialog {
+        width: min(880px, calc(100vw - 48px));
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-modalContent {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-layout {
+        display: flex;
+        gap: 12px;
+        min-height: 0;
+        /* Fixed height so the dialog is identical with or without a selection:
+           the panes scroll internally. The cap keeps the whole dialog inside the
+           viewport (modal chrome ≈ 234px + switch row ≈ 66px). */
+        height: min(460px, calc(100vh - 300px));
+        /* Dialog-open entrance (the Modal remounts its children each open). */
+        animation: dsh-toolbox-run-config-run-config-dialog-rise-in 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      }
+
+      @keyframes dsh-toolbox-run-config-run-config-dialog-rise-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ---------- left pane: task list ---------- */
+
+      .dsh-toolbox-run-config-run-config-dialog-left {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        width: 264px;
+        min-height: 0;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-toolbar {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 6px;
+        border-bottom: 1px solid var(--dsw-alias-border-l2);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-toolButton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        cursor: pointer;
+        transition:
+          background 120ms ease-out,
+          color 120ms ease-out,
+          transform 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-toolButton:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover);
+        color: var(--dsw-alias-label-primary);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-toolButton:active:not(:disabled) {
+        transform: scale(0.92);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-toolButton:focus-visible {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: 1px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-toolButton:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-toolButtonDanger {
+        color: var(--dsw-alias-state-error-primary);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-toolButtonDanger:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover-danger);
+        color: var(--dsw-alias-state-error-primary);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-searchWrap {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        margin-left: 4px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-searchIcon {
+        position: absolute;
+        left: 7px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--dsw-alias-label-tertiary);
+        pointer-events: none;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-search {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 4px 8px 4px 25px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 8px;
+        background: var(--dsw-alias-fill-l1);
+        color: var(--dsw-alias-label-primary);
+        font-size: 12px;
+        line-height: 18px;
+        outline: none;
+        transition:
+          border-color 120ms ease-out,
+          box-shadow 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-search:focus {
+        border-color: var(--dsw-alias-accent);
+        box-shadow: 0 0 0 3px var(--dsw-alias-accent-soft);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-search::placeholder {
+        color: var(--dsw-alias-label-tertiary);
+      }
+
+      /* Delete confirmation strip: NEUTRAL dark surface (the host's
+         \`state-error-secondary\` is a SOLID red in dark mode, so a red strip
+         would swallow the red confirm button). The error hue lives in the
+         leading icon, the confirm button's border/text, and the hover tint. */
+      .dsh-toolbox-run-config-run-config-dialog-confirmBar {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--dsw-alias-border-l2);
+        background: var(--dsw-alias-bg-layer-1);
+      }
+
+      /* Right-pane hint: the form edits the SELECTED row while the list follows the
+         search box, so the two can disagree. Neutral treatment (same surface as the
+         delete strip) — this is information, not an error. */
+      .dsh-toolbox-run-config-run-config-dialog-filterNotice {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: var(--dsw-alias-bg-layer-1);
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-confirmIcon {
+        flex: none;
+        display: inline-flex;
+        color: var(--dsw-alias-state-error-primary);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-confirmText {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-confirmActions {
+        flex: none;
+        display: flex;
+        gap: 6px;
+      }
+
+      /* Danger confirm button: error border + text on the neutral strip. The
+         \`button.\` prefix outranks the host Button's \`.outline\` rule regardless
+         of stylesheet order. */
+      button.dsh-toolbox-run-config-run-config-dialog-confirmDanger {
+        border-color: var(--dsw-alias-state-error-primary);
+        color: var(--dsw-alias-state-error-primary);
+      }
+
+      button.dsh-toolbox-run-config-run-config-dialog-confirmDanger:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover-danger);
+        color: var(--dsw-alias-state-error-primary);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-list {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+        --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+      }
+      .dsh-toolbox-run-config-run-config-dialog-groupLabel {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 8px 3px;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 11px;
+        line-height: 16px;
+        letter-spacing: 0.04em;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-groupCount {
+        flex: none;
+        min-width: 16px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--dsw-alias-interactive-bg-active);
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 10px;
+        line-height: 14px;
+        text-align: center;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 30px;
+        padding: 4px 8px 4px 2px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--dsw-alias-label-primary);
+        font-size: 13px;
+        line-height: 18px;
+        text-align: left;
+        cursor: pointer;
+        /* Mount animation: fade + rise (compositor-only), staggered per row. */
+        animation: dsh-toolbox-run-config-run-config-dialog-row-in 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        transition: background 120ms ease-out;
+      }
+
+      @keyframes dsh-toolbox-run-config-run-config-dialog-row-in {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-row:hover {
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-rowSelected {
+        background: var(--dsw-alias-interactive-bg-active);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-row:focus-visible {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: -1px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-dragHandle {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 20px;
+        color: var(--dsw-alias-label-tertiary);
+        opacity: 0.55;
+        cursor: grab;
+        transition: opacity 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-dragHandleIcon {
+        display: block;
+        transform: rotate(90deg);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-row:hover .dsh-toolbox-run-config-run-config-dialog-dragHandle {
+        opacity: 1;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-typeChip {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        color: var(--dsw-alias-label-tertiary);
+        transition: color 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-rowSelected .dsh-toolbox-run-config-run-config-dialog-typeChip {
+        color: var(--dsw-alias-accent);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-rowName {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-rowCheck {
+        flex: none;
+        display: inline-flex;
+        color: var(--dsw-alias-accent);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 20px 12px;
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: center;
+      }
+
+      /* The right pane's empty state stretches to fill the pane, so the dialog
+         height stays identical whether a task is selected or not. */
+      .dsh-toolbox-run-config-run-config-dialog-right > .dsh-toolbox-run-config-run-config-dialog-empty {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-emptyIcon {
+        display: inline-flex;
+        color: var(--dsw-alias-label-tertiary);
+        opacity: 0.85;
+      }
+
+      /* ---------- right pane: task form ---------- */
+
+      .dsh-toolbox-run-config-run-config-dialog-right {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 10px;
+        padding: 14px;
+        --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+        --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+      }
+
+      /* This runtime draws OVERLAY scrollbars and cannot be told otherwise, so these
+         properties only tint the thumb that fades in while dragging. */
+      .dsh-toolbox-run-config-run-config-dialog-list,
+      .dsh-toolbox-run-config-run-config-dialog-right {
+        scrollbar-width: thin;
+        scrollbar-color: var(--dsh-scrollbar-thumb) transparent;
+      }
+
+      /* No visible scrollbar at rest, so a 10px inset shadow marks the scrollable edge:
+         without it the half-clipped 「作用域」 control reads as "the form ends here". */
+      .dsh-toolbox-run-config-run-config-dialog-right {
+        --scroll-hint: color-mix(in oklab, var(--dsw-alias-label-primary) 22%, transparent);
+        background:
+          linear-gradient(var(--dsw-alias-bg-layer-2) 30%, transparent) top / 100% 16px no-repeat local,
+          linear-gradient(transparent, var(--dsw-alias-bg-layer-2) 70%) bottom / 100% 16px no-repeat local,
+          radial-gradient(farthest-side at 50% 0, var(--scroll-hint), transparent) top / 100% 10px
+          no-repeat scroll,
+          radial-gradient(farthest-side at 50% 100%, var(--scroll-hint), transparent) bottom / 100% 10px
+          no-repeat scroll;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-fieldLabel {
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-fieldHint {
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 11px;
+        line-height: 16px;
+      }
+
+      /* Conditional form blocks (workspace field, prompt/command, notify) slide
+         in when the type/scope segments switch. */
+      .dsh-toolbox-run-config-run-config-dialog-fieldReveal {
+        animation: dsh-toolbox-run-config-run-config-dialog-fade-slide 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      }
+
+      @keyframes dsh-toolbox-run-config-run-config-dialog-fade-slide {
+        from {
+          opacity: 0;
+          transform: translateX(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 6px 10px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 8px;
+        background: var(--dsw-alias-fill-l1);
+        color: var(--dsw-alias-label-primary);
+        font-size: 13px;
+        line-height: 18px;
+        outline: none;
+        transition:
+          border-color 120ms ease-out,
+          box-shadow 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-input:focus {
+        border-color: var(--dsw-alias-accent);
+        box-shadow: 0 0 0 3px var(--dsw-alias-accent-soft);
+      }
+
+      /* Workspace picker field: a trigger button styled like an input plus the
+         searchable SearchPickerMenu portal. */
+      .dsh-toolbox-run-config-run-config-dialog-pickerField {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+
+      button.dsh-toolbox-run-config-run-config-dialog-pickerTriggerOpen {
+        border-color: var(--dsw-alias-accent);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-pickerField button.dsh-toolbox-run-config-run-config-dialog-input {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-pickerValue {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        text-align: left;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-selectArrow {
+        flex: none;
+        color: var(--dsw-alias-label-tertiary);
+        transition: transform 120ms ease-out;
+        pointer-events: none;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-selectArrowOpen {
+        flex: none;
+        color: var(--dsw-alias-label-tertiary);
+        transform: rotate(180deg);
+        transition: transform 120ms ease-out;
+        pointer-events: none;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-textarea {
+        min-height: 92px;
+        resize: vertical;
+        font-family: var(--dsw-font-mono);
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      /* Segmented control: type + scope pickers. The active state is a sliding
+         indicator (transform: translateX — compositor-only) instead of a painted
+         background, giving Tab-like switching. */
+      .dsh-toolbox-run-config-run-config-dialog-segmentGroup {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 999px;
+        background: var(--dsw-alias-fill-l1);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-segmentIndicator {
+        position: absolute;
+        top: 2px;
+        bottom: 2px;
+        left: 0;
+        border-radius: 999px;
+        background: var(--dsw-alias-interactive-bg-active);
+        transition:
+          transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+          width 180ms cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: transform;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-segment {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        line-height: 18px;
+        cursor: pointer;
+        transition: color 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-segment:hover {
+        color: var(--dsw-alias-label-primary);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-segmentActive {
+        color: var(--dsw-alias-label-primary);
+        font-weight: 500;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-segment:focus-visible {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: 1px;
+      }
+
+      /* Notify-LLM checkbox (custom box, sr-only input). Dark-mode visibility:
+         a mid-grey border on the empty state (the 20% white borders vanish on
+         the dark card) and the same near-white fill as the switch when checked
+         (the accent token reads too dark here). */
+      .dsh-toolbox-run-config-run-config-dialog-checkboxRow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-checkInput {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-checkbox {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border: 1.5px solid var(--dsw-alias-label-tertiary);
+        border-radius: 4px;
+        background: transparent;
+        color: var(--dsw-alias-label-primary-foreground);
+        transition:
+          background 120ms ease-out,
+          border-color 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-checkboxRow:hover .dsh-toolbox-run-config-run-config-dialog-checkbox {
+        border-color: var(--dsw-alias-label-secondary);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-checkInput:checked + .dsh-toolbox-run-config-run-config-dialog-checkbox {
+        border-color: var(--dsw-alias-button-primary-fill);
+        background: var(--dsw-alias-button-primary-fill);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-checkInput:focus-visible + .dsh-toolbox-run-config-run-config-dialog-checkbox {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: 1px;
+      }
+
+      /* The check glyph pops in (compositor-only scale). */
+      .dsh-toolbox-run-config-run-config-dialog-checkbox svg {
+        animation: dsh-toolbox-run-config-run-config-dialog-check-pop 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @keyframes dsh-toolbox-run-config-run-config-dialog-check-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.4);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-checkboxText {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-checkboxTitle {
+        color: var(--dsw-alias-label-primary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-checkboxHint {
+        color: var(--dsw-alias-label-tertiary);
+        font-size: 11px;
+        line-height: 16px;
+      }
+
+      /* ---------- footer switch ---------- */
+
+      /* Both panes live inside the host Modal's .body, whose own spacing rules
+         don't apply between them, so the switch card needs its own top gutter to
+         not touch the layout pane's border. */
+      .dsh-toolbox-run-config-run-config-dialog-switchRow {
+        flex: none;
+        margin-top: 12px;
+        padding: 10px 14px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 10px;
+        animation: dsh-toolbox-run-config-run-config-dialog-rise-in 240ms 60ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchLabel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex: 1;
+        min-width: 0;
+        cursor: pointer;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchInput {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchTrack {
+        position: relative;
+        flex: none;
+        width: 32px;
+        height: 18px;
+        border-radius: 999px;
+        /* Off state: the neutral tool-bar fill (border-l2 is nearly invisible
+           on the dark card). */
+        background: var(--dsw-alias-button-tool-bar-fill);
+        transition: background 160ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchThumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        /* The thumb stays dark; the ON track flips to the near-white primary
+           fill, so the state reads clearly in dark mode without relying on the
+           accent token's darkness. */
+        background: var(--dsw-alias-bg-layer-2);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+        transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      /* The label renders input → text → track, so the checked/focus styles use
+         the sibling chain (input + text + track) instead of the old
+         input + track adjacency. */
+      .dsh-toolbox-run-config-run-config-dialog-switchInput:checked + .dsh-toolbox-run-config-run-config-dialog-switchText + .dsh-toolbox-run-config-run-config-dialog-switchTrack {
+        background: var(--dsw-alias-button-primary-fill);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchInput:checked + .dsh-toolbox-run-config-run-config-dialog-switchText + .dsh-toolbox-run-config-run-config-dialog-switchTrack .dsh-toolbox-run-config-run-config-dialog-switchThumb {
+        transform: translateX(14px);
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchInput:focus-visible + .dsh-toolbox-run-config-run-config-dialog-switchText + .dsh-toolbox-run-config-run-config-dialog-switchTrack {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: 2px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchText {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchTitle {
+        color: var(--dsw-alias-label-primary);
+        font-size: 13px;
+        line-height: 18px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-switchHint {
+        color: var(--dsw-alias-label-secondary);
+        font-size: 11px;
+        line-height: 16px;
+      }
+
+      /* ---------- modal footer ---------- */
+
+      .dsh-toolbox-run-config-run-config-dialog-footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-footerError {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--dsw-alias-state-error-primary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-footerSaved {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--dsw-alias-state-success-primary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-footerErrorText {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .dsh-toolbox-run-config-run-config-dialog-spacer {
+        flex: 1;
+      }
+
+      /* ---------- narrow viewports ---------- */
+
+      @media (max-width: 640px) {
+        /* Only the CARD's width is set here, and it stays the outer size: the card is
+           a flex item of the modal root, capped at the 24px padding box (366px at a
+           414px viewport). Also sizing \`.modalContent\` to \`calc(100vw - 24px)\` made
+           the content 24px WIDER than the card (390 vs 366), which pushed the
+           header's close button past the card's right edge (measured: button right
+           400 > card right 390) and clipped it, while the desktop gap is 14px. The
+           official \`.content { width: 100% }\` is the right owner of that size. */
+        div.dsh-toolbox-run-config-run-config-dialog-dialog {
+          width: calc(100vw - 24px);
+        }
+
+        .dsh-toolbox-run-config-run-config-dialog-layout {
+          flex-direction: column;
+          height: calc(100vh - 300px);
+        }
+
+        .dsh-toolbox-run-config-run-config-dialog-left {
+          width: 100%;
+          min-height: 0;
+          flex: 1 1 38%;
+        }
+
+        .dsh-toolbox-run-config-run-config-dialog-right {
+          min-height: 0;
+          flex: 1 1 62%;
+        }
+      }
+
+      /* ---------- reduced motion ---------- */
+
+      @media (prefers-reduced-motion: reduce) {
+        .dsh-toolbox-run-config-run-config-dialog-toolButton,
+        .dsh-toolbox-run-config-run-config-dialog-search,
+        .dsh-toolbox-run-config-run-config-dialog-row,
+        .dsh-toolbox-run-config-run-config-dialog-segment,
+        .dsh-toolbox-run-config-run-config-dialog-segmentIndicator,
+        .dsh-toolbox-run-config-run-config-dialog-input,
+        .dsh-toolbox-run-config-run-config-dialog-checkbox,
+        .dsh-toolbox-run-config-run-config-dialog-checkbox svg,
+        .dsh-toolbox-run-config-run-config-dialog-switchTrack,
+        .dsh-toolbox-run-config-run-config-dialog-switchThumb,
+        .dsh-toolbox-run-config-run-config-dialog-layout,
+        .dsh-toolbox-run-config-run-config-dialog-switchRow,
+        .dsh-toolbox-run-config-run-config-dialog-fieldReveal {
+          transition: none;
+          animation: none;
+        }
+      }
+      /**
+       * Session-header run control surface.
+       *
+       * The task picker + run segment are one connected pill (RunCombo.module.css);
+       * this module only carries the row layout for the header utility slot.
+       *
+       * The slot's own flex container owns the spacing: \`headerUtilities\` is a flex
+       * line with an 8px gap (measured in 0.2.1-rc.1: the official control after
+       * this slot sits exactly 8px away). An own \`margin-left\` on top of that gap
+       * put this control 12px from its predecessor — wider than every official
+       * neighbour in the same cluster.
+       */
+
+      .dsh-toolbox-run-config-run-control-control {
+        display: inline-flex;
+        align-items: center;
+      }
+      /**
+       * Hero-page run control surface. The task picker + run segment are one
+       * connected pill (RunCombo.module.css); this module only carries the row
+       * layout, the workspace-add row, and its input.
+       *
+       * The row owns the spacing between its items: the official
+       * \`heroWorkspaceRow\` is a flex line with a uniform 2px gap (measured in
+       * 0.2.1-rc.1: the preset control that follows this slot sits exactly 2px
+       * away). An own \`margin-left\` on top of that gap put this control 10px from
+       * the workspace chip while every official neighbour kept 2px — the run
+       * control read as detached from the row it belongs to.
+       */
+
+      .dsh-toolbox-run-config-hero-run-control-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* See RunCombo.module.css: at ≤640px the official hero row has no slack for a
+         fixed-width control, so let this one shrink (the name ellipsizes and the
+         official 标准模式 preset keeps its place) instead of overflowing the row. */
+      @media (max-width: 640px) {
+        .dsh-toolbox-run-config-hero-run-control-control {
+          min-width: 0;
+        }
+      }
+
+      /* The add row lives inside the picker card's footerExtra block (see
+         SearchPickerMenu.module.css), so it fits that card's inner width instead of
+         squeezing the hero run row. */
+      .dsh-toolbox-run-config-hero-run-control-addRow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .dsh-toolbox-run-config-hero-run-control-pathInput {
+        box-sizing: border-box;
+        flex: 1;
+        min-width: 0;
+        padding: 5px 10px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 8px;
+        background: var(--dsw-alias-fill-l1);
+        color: var(--dsw-alias-label-primary);
+        font-size: 12px;
+        line-height: 18px;
+        outline: none;
+        transition:
+          border-color 120ms ease-out,
+          box-shadow 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-hero-run-control-pathInput:focus {
+        border-color: var(--dsw-alias-accent);
+        box-shadow: 0 0 0 3px var(--dsw-alias-accent-soft);
+      }
+
+      .dsh-toolbox-run-config-hero-run-control-pathInput::placeholder {
+        color: var(--dsw-alias-label-tertiary);
+      }
+
+      .dsh-toolbox-run-config-hero-run-control-addButton {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 12px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        line-height: 18px;
+        cursor: pointer;
+        transition:
+          background 120ms ease-out,
+          color 120ms ease-out,
+          transform 120ms ease-out;
+      }
+
+      .dsh-toolbox-run-config-hero-run-control-addButton:hover:not(:disabled) {
+        background: var(--dsw-alias-interactive-bg-hover);
+        color: var(--dsw-alias-label-primary);
+      }
+
+      .dsh-toolbox-run-config-hero-run-control-addButton:active:not(:disabled) {
+        transform: scale(0.96);
+      }
+
+      .dsh-toolbox-run-config-hero-run-control-addButton:focus-visible {
+        outline: 2px solid var(--dsw-alias-accent);
+        outline-offset: 1px;
+      }
+
+      .dsh-toolbox-run-config-hero-run-control-addButton:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dsh-toolbox-run-config-hero-run-control-pathInput,
+        .dsh-toolbox-run-config-hero-run-control-addButton {
+          transition: none;
+          animation: none;
+        }
+      }
+      .dsh-toolbox-run-config-device { display: inline-flex; align-items: center; position: relative; min-width: 0; max-width: 260px; gap: 2px; }
+      .dsh-toolbox-run-config-device .dsh-toolbox-run-config-run-combo-pick { border: 0; background: transparent; color: var(--dsw-alias-label-secondary); padding: 4px 7px; border-radius: 7px; cursor: pointer; }
+      .dsh-toolbox-run-config-device .dsh-toolbox-run-config-run-combo-pick:hover { background: var(--dsw-alias-interactive-bg-hover); }
+      .dsh-toolbox-run-config-search-picker-menu-footerExtra:has(> .dsh-toolbox-run-config-diagnostics) { flex: 0 1 auto; min-height: 0; overflow: auto; }
+      .dsh-toolbox-run-config-diagnostics { box-sizing: border-box; max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; padding: 8px; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-secondary); }
+      .dsh-toolbox-run-config-diagnostics p { margin: 5px 0 0; }
+      .dsh-toolbox-run-config-action-anchor { display: inline-flex; flex: 0 0 30px; align-items: stretch; }
+      .dsh-toolbox-run-config-action-anchor > button:disabled { pointer-events: none; }
+      .dsh-toolbox-run-config-action-anchor:focus-visible { outline: 2px solid var(--dsw-alias-accent); outline-offset: -2px; }
+      .dsh-toolbox-run-config-device-anchor { display: inline-flex; min-width: 0; max-width: 100%; }
+      .dsh-toolbox-run-config-device-anchor > button { max-width: 100%; }
+      .dsh-toolbox-run-config-device-anchor > button:disabled { pointer-events: none; }
+      .dsh-toolbox-run-config-run-control-control { flex-wrap: nowrap; min-width: 0; max-width: 100%; height: 28px; }
+      .dsh-toolbox-run-config-run-control-control > .dsh-toolbox-run-config-run-combo-combo { flex: 0 1 auto; min-width: 0; }
+      .dsh-toolbox-run-config-run-control-control .dsh-toolbox-run-config-run-combo-pick { flex: 0 1 auto; min-width: 0; }
+      .dsh-toolbox-run-config-run-control-control .dsh-toolbox-run-config-run-combo-name { min-width: 0; }
+      .dsh-toolbox-run-config-search-picker-menu-row:disabled { opacity: .45; cursor: not-allowed; }
+      .dsh-toolbox-run-config-hero-run-control-control { flex-wrap: wrap; }
+      @media (max-width: 650px) { .dsh-toolbox-run-config-device { max-width: 160px; } }
+      `
+
+      const leases = new WeakMap()
+      function acquireStyles(document = globalThis.document) {
+        if (!document?.head) return () => {}
+        let lease = leases.get(document)
+        if (!lease) {
+          const node = document.createElement('style')
+          node.dataset.lease = 'dsh-toolbox-run-config'
+          node.textContent = cssText
+          document.head.appendChild(node)
+          lease = { node, count: 0 }
+          leases.set(document, lease)
+        }
+        lease.count++
+        let released = false
+        return () => {
+          if (released) return
+          released = true
+          if (--lease.count === 0) {
+            lease.node.remove()
+            leases.delete(document)
+          }
+        }
+      }
+      return { acquireStyles, classes, cssText }
+    }
     const { createToolbox } = __require('src/features.js')
-    const toolbox = createToolbox({ React })
+    const toolbox = createToolbox({
+      React,
+      getPrimitives: () => require('@deepseek-ai/dsh-client-ui-primitives'),
+    })
     return { apply: toolbox.apply, inject: toolbox.inject }
   },
 })

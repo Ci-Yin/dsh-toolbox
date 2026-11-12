@@ -18,6 +18,7 @@ import z from '@deepseek-ai/schemastery'
 import { createIdentityStats, emptyIdentityConfig } from './src/identity-core.js'
 import { IDENTITY_ROUTE, IDENTITY_TEST_ROUTE, createIdentityHandlers } from './src/identity-host.js'
 import { installIdentityPatch } from './src/identity-patch.js'
+import { installRunConfigHost } from './src/run-config/host/index.js'
 import { installMobileModeHost } from './src/mobile-mode/host.js'
 
 export const name = 'dsh-toolbox'
@@ -56,14 +57,21 @@ const IdentitySection = z
   })
   .volatile()
 
-/** Host-owned configuration; browser preferences remain in localStorage. */
+const RunConfigSection = z.object({
+  enabled: z.boolean().default(false),
+  toolEnabled: z.boolean().default(false),
+  // Deprecated compatibility field: no longer controls a separate feature.
+  androidEnabled: z.boolean().default(false),
+}).volatile()
+
+/** Host-owned settings are independent; browser preferences remain local. */
 const MobileModeSection = z.object({
   enabled: z.boolean().default(false),
   targets: z.array(z.string()).default([]),
   timeoutSeconds: z.number().min(60).max(600).step(1).default(120),
 }).volatile()
 
-export const Config = z.object({ identity: IdentitySection, mobileMode: MobileModeSection })
+export const Config = z.object({ identity: IdentitySection, runConfig: RunConfigSection, mobileMode: MobileModeSection })
 
 const VOLATILE_WRITE = Symbol.for('cosmokit.volatile.write')
 
@@ -91,6 +99,15 @@ export function apply(ctx, config) {
     installMobileModeHost(ctx, { readConfig: () => plain(config?.mobileMode) ?? {} })
   } catch (error) {
     logger?.error?.('[dsh-toolbox] mobile-mode initialization failed', error)
+  }
+
+  // Its own child scopes isolate optional services and default-off ownership.
+  try {
+    installRunConfigHost(ctx, {
+      readConfig: () => plain(config?.runConfig) ?? { enabled: false, toolEnabled: false, androidEnabled: false },
+    })
+  } catch (error) {
+    logger?.error?.('[dsh-toolbox] run-config initialization failed', error)
   }
 
   const readIdentity = () => {

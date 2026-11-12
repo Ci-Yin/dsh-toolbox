@@ -38,6 +38,7 @@ import {
 } from './toolbox-data.js'
 import {
   SETTINGS_TAB_KEY as SETTINGS_TAB_STORAGE_KEY,
+  SETTINGS_TABS,
   readSettingsTab as readSettingsTabValue,
   writeSettingsTab as writeSettingsTabValue,
 } from './settings-preferences.js'
@@ -442,7 +443,7 @@ export function createSettingsPanel(React) {
       h(
         'div',
         { className: 'dsh-toolbox-settings-tabs', role: 'tablist', 'aria-label': t('settings.tabs.aria') },
-        ['groups', 'identity', 'mobileMode', 'other'].map((tab) =>
+        SETTINGS_TABS.map((tab) =>
           h(
             'button',
             {
@@ -859,6 +860,15 @@ export function createSettingsPanel(React) {
         h(IdentitySection, { key: 'identity', t, win, refreshToken: identityRefreshToken }),
       ),
 
+      // Page: run configurations (host-owned, excluded from the v1 backup).
+      h(
+        'div',
+        { className: 'dsh-toolbox-settings-page', 'data-page': 'runConfig' },
+        props.RunConfigSection
+          ? h(props.RunConfigSection, { active: activeTab === 'runConfig' })
+          : h('p', { className: 'dsh-toolbox-muted' }, t('settings.runConfig.unavailable')),
+      ),
+
       // Mobile presence and global plugin policy are host-owned, not browser backup data.
       h(
         'div',
@@ -866,7 +876,7 @@ export function createSettingsPanel(React) {
         h(MobileModeSection, { client: props.mobileModeClient, active: activeTab === 'mobileMode', t, win }),
       ),
 
-      // Page: other settings and full plugin data
+      // Page: other settings and toolbox basic data
       h(
         'div',
         { className: 'dsh-toolbox-settings-page', 'data-page': 'other' },

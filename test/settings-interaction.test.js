@@ -153,7 +153,7 @@ test('the other settings page imports full data, changes the tab, and resets eve
   assert.deepEqual(JSON.parse(storage.getItem(FEATURE_SETTINGS_KEY)), { modelGroups: true, workspaceFlatToggle: true })
   assert.match(dom.window.document.querySelector('[data-page="groups"]').textContent, /模型目录|打开行为|自定义分组/u)
 
-  await act(async () => tabs[2].click())
+  await act(async () => tabs.find((tab) => tab.dataset.tab === 'other').click())
   const workspaceFeatureInput = dom.window.document.querySelector('[data-page="other"] input[data-feature="workspaceFlatToggle"]')
   assert.ok(workspaceFeatureInput)
   assert.equal(workspaceFeatureInput.checked, true)
@@ -172,7 +172,7 @@ test('the other settings page imports full data, changes the tab, and resets eve
   assert.equal(dom.window.document.querySelector('.dsh-toolbox-settings').getAttribute('data-tab'), 'identity')
   assert.deepEqual(JSON.parse(storage.getItem(FEATURE_SETTINGS_KEY)), { modelGroups: false, workspaceFlatToggle: true })
   assert.equal(identity.enabled, false)
-  await act(async () => tabs[2].click())
+  await act(async () => tabs.find((tab) => tab.dataset.tab === 'other').click())
   const resetButton = [...dom.window.document.querySelectorAll('[data-page="other"] button')]
     .find((button) => button.textContent === '恢复默认')
   await act(async () => resetButton.click())

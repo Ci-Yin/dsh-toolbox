@@ -30,7 +30,7 @@ function identitySnapshot() {
   }
 }
 
-test('the settings page renders four sub-page tabs with configuration data only in other settings', () => {
+test('the settings page renders five sub-page tabs with configuration data only in other settings', () => {
   const Panel = createSettingsPanel(React)
   const html = renderToStaticMarkup(React.createElement(Panel, { t, storage: fixtureStorage() }))
   assert.match(html, /role="tablist"/u)
@@ -71,7 +71,7 @@ test('clicking the identity tab switches the page and remembers the choice', asy
   const tabs = [...dom.window.document.querySelectorAll('.dsh-toolbox-settings-tab')]
   assert.deepEqual(
     tabs.map((tab) => tab.textContent),
-    ['模型分组', '请求身份改写', '手机访问', '其它设置'],
+    ['模型分组', '请求身份改写', '运行配置', '手机访问', '其它设置'],
   )
   assert.equal(tabs[0].getAttribute('aria-selected'), 'true')
 
@@ -87,10 +87,10 @@ test('clicking the identity tab switches the page and remembers the choice', asy
   // The groups page stays mounted (CSS hides it) so its edits are not lost.
   assert.ok(dom.window.document.querySelector('[data-page="groups"]'))
   await act(async () => {
-    tabs.find(tab => tab.dataset.tab === 'other').click()
+    tabs.find((tab) => tab.dataset.tab === 'other').click()
   })
   assert.equal(container.getAttribute('data-tab'), 'other')
-  assert.equal(tabs.find(tab => tab.dataset.tab === 'other').getAttribute('aria-selected'), 'true')
+  assert.equal(tabs.find((tab) => tab.dataset.tab === 'other').getAttribute('aria-selected'), 'true')
   assert.equal(storage.getItem(SETTINGS_TAB_KEY), 'other')
 
   await act(async () => {
@@ -109,4 +109,20 @@ test('an invalid stored tab falls back to the model-groups page', () => {
   storage.setItem(SETTINGS_TAB_KEY, 'nonsense')
   const html = renderToStaticMarkup(React.createElement(createSettingsPanel(React), { t, storage }))
   assert.match(html, /class="dsh-toolbox-settings" data-tab="groups"/u)
+})
+
+test('run-config settings receive an active flag and remember their tab', () => {
+  const storage = fixtureStorage()
+  storage.setItem(SETTINGS_TAB_KEY, 'runConfig')
+  const Panel = createSettingsPanel(React)
+  const calls = []
+  const RunConfigSection = ({ active }) => {
+    calls.push(active)
+    return React.createElement('p', { 'data-run-config-section': true }, 'Run configuration status')
+  }
+  const html = renderToStaticMarkup(React.createElement(Panel, { t, storage, RunConfigSection }))
+  assert.deepEqual(calls, [true])
+  assert.match(html, /data-tab="runConfig"/u)
+  assert.match(html, /aria-selected="true">运行配置/u)
+  assert.equal(storage.getItem(SETTINGS_TAB_KEY), 'runConfig')
 })

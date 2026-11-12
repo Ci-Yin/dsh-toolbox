@@ -457,3 +457,38 @@ test('the full-data size limit accepts exactly the boundary and rejects one byte
   assert.equal(Buffer.byteLength(over), MAX_FULL_DATA_BYTES + 1)
   assert.throws(() => parseFullDataText(over), (error) => error.code === 'too-large')
 })
+
+test('v1 backup projects the run-config tab without changing local preferences or feature switches', async () => {
+  const storage = new FakeStorage()
+  storage.setItem(SETTINGS_TAB_KEY, 'runConfig')
+  storage.setItem(FEATURE_SETTINGS_KEY, JSON.stringify({ modelGroups: false, workspaceFlatToggle: false }))
+  const result = await exportToolboxData(storage, { identityApi: makeIdentityApi() })
+  const data = parseFullDataText(result)
+  assert.equal(data.local.settings.tab, 'groups')
+  assert.equal(storage.getItem(SETTINGS_TAB_KEY), 'runConfig')
+  assert.deepEqual(data.local.features, { modelGroups: false, workspaceFlatToggle: false })
+  assert.deepEqual(Object.keys(data).sort(), ['exportedAt', 'format', 'identity', 'local', 'version'])
+  assert.equal(Object.hasOwn(data, 'runConfig'), false)
+  const unsupported = makeEnvelope()
+  unsupported.local.settings.tab = 'runConfig'
+  assert.throws(() => parseFullDataText(JSON.stringify(unsupported)), { code: 'invalid-settings-tab' })
+})
+
+test('basic import and reset never request or mutate run-configuration data', async () => {
+  const storage = new FakeStorage()
+  const state = { identity: clone(IDENTITY), runConfig: { enabled: true, toolEnabled: true }, tasks: [{ id: 'kept', command: 'do not execute' }], revision: 1 }
+  const runSnapshot = JSON.stringify({ runConfig: state.runConfig, tasks: state.tasks })
+  const identityApi = {
+    async read() { return { ok: true, writable: true, value: clone(state.identity), revision: state.revision } },
+    async save(value, revision) {
+      assert.equal(revision, state.revision)
+      state.identity = clone(value)
+      state.revision += 1
+      return this.read()
+    },
+  }
+  const forbiddenRunApi = new Proxy({}, { get() { throw new Error('run-config access is forbidden') } })
+  await importToolboxData(storage, JSON.stringify(makeEnvelope()), { identityApi, runConfigApi: forbiddenRunApi })
+  await resetToolboxData(storage, { identityApi, runConfigApi: forbiddenRunApi })
+  assert.equal(JSON.stringify({ runConfig: state.runConfig, tasks: state.tasks }), runSnapshot)
+})

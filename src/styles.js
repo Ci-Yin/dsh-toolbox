@@ -296,6 +296,7 @@ export const css = String.raw`
 }
 .dsh-toolbox-settings[data-tab="groups"] .dsh-toolbox-settings-page[data-page="groups"],
 .dsh-toolbox-settings[data-tab="identity"] .dsh-toolbox-settings-page[data-page="identity"],
+.dsh-toolbox-settings[data-tab="runConfig"] .dsh-toolbox-settings-page[data-page="runConfig"],
 .dsh-toolbox-settings[data-tab="mobileMode"] .dsh-toolbox-settings-page[data-page="mobileMode"],
 .dsh-toolbox-settings[data-tab="other"] .dsh-toolbox-settings-page[data-page="other"] {
   display: block;

@@ -9,11 +9,20 @@
  * Usage: node scripts/build-client.mjs [--check]
  */
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+function sourceFiles(directory) {
+  if (!existsSync(resolve(packageRoot, directory))) return []
+  return readdirSync(resolve(packageRoot, directory), { withFileTypes: true })
+    .flatMap((entry) => entry.isDirectory()
+      ? sourceFiles(`${directory}/${entry.name}`)
+      : entry.name.endsWith('.js') ? [`${directory}/${entry.name}`] : [])
+    .sort()
+}
+
 const modules = [
   'src/identity-core.js',
   'src/identity-client.js',
@@ -34,6 +43,8 @@ const modules = [
   'src/mobile-mode/client.js',
   'src/mobile-mode/settings.js',
   'src/mobile-mode/locales.js',
+  ...sourceFiles('src/run-config/shared'),
+  ...sourceFiles('src/run-config/client'),
 ]
 
 function resolveModule(fromId, specifier) {
@@ -41,6 +52,9 @@ function resolveModule(fromId, specifier) {
     throw new Error(`Only relative imports are supported in src/: ${fromId} -> ${specifier}`)
   }
   const resolved = relative(packageRoot, resolve(packageRoot, dirname(fromId), specifier)).replaceAll('\\', '/')
+  if (!modules.includes(resolved)) {
+    throw new Error(`Client import is outside the declared source graph: ${fromId} -> ${specifier}`)
+  }
   return resolved
 }
 
@@ -136,7 +150,10 @@ ${code
   )
   .join('\n')}
     const { createToolbox } = __require('src/features.js')
-    const toolbox = createToolbox({ React })
+    const toolbox = createToolbox({
+      React,
+      getPrimitives: () => require('@deepseek-ai/dsh-client-ui-primitives'),
+    })
     return { apply: toolbox.apply, inject: toolbox.inject }
   },
 })

@@ -52,15 +52,19 @@ function fakeSettings(options = {}) {
       { ns: IDENTITY_ENTRY_ID, revision, value: JSON.parse(JSON.stringify(state)) },
       ...extraRows,
     ],
-    async replace(ns, section, expected) {
-      calls.push({ ns, section, expected })
+    async mutate(ns, ops, expected) {
+      calls.push({ ns, ops, expected })
       if (options.rejectWith !== undefined) throw options.rejectWith
       if (expected !== undefined && expected !== revision) {
         const error = new Error('conflict')
         error.code = 'SETTINGS_CONFLICT'
         throw error
       }
-      state = section
+      for (const { op, path, value } of ops) {
+        assert.equal(op, 'set')
+        assert.deepEqual(path, ['identity'])
+        state = { ...state, identity: value }
+      }
       revision += 1
     },
   }
@@ -248,7 +252,7 @@ test('the config route persists and reads back strict boolean stripping flags, i
   const saved = JSON.parse(res.body)
   assert.equal(saved.revision, 2)
   assert.deepEqual(saved.value.rules.map((rule) => rule.stripResponsesItemIds), [true, false, false, false])
-  assert.deepEqual(settings.calls[0].section, { identity: saved.value })
+  assert.deepEqual(settings.calls[0].ops, [{ op: 'set', path: ['identity'], value: saved.value }])
   const readBack = makeRes()
   await handlers.config(makeReq(), readBack)
   assert.equal(readBack.status, 200)
@@ -368,7 +372,7 @@ test('a failing settings.describe does not make the route throw', async () => {
     describe() {
       throw new Error('another plugin has a broken config')
     },
-    async replace() {},
+    async mutate() {},
   }
   const handlers = handlersWith(settings)
   const res = makeRes()
@@ -403,4 +407,20 @@ test('the route paths are stable', () => {
   assert.equal(IDENTITY_ROUTE, '/api/dsh-toolbox.identity')
   assert.equal(IDENTITY_TEST_ROUTE, '/api/dsh-toolbox.identity-test')
   assert.equal(IDENTITY_ENTRY_ID, 'dsh-toolbox')
+})
+
+test('identity writes and revision conflicts preserve run-config sibling settings', async () => {
+  const runConfig = { enabled: true, toolEnabled: false }
+  const settings = fakeSettings({ value: { identity: { enabled: true, diagnostics: false, rules: [] }, runConfig } })
+  const handlers = handlersWith(settings)
+  const res = makeRes()
+  await handlers.config(makeReq({ method: 'POST', body: { expectedRevision: 1, value: { enabled: false, diagnostics: true, rules: [] } } }), res)
+  assert.equal(res.status, 200)
+  assert.deepEqual(settings.state().runConfig, runConfig)
+  assert.deepEqual(settings.calls[0].ops.map(({ path }) => path), [['identity']])
+  const before = JSON.parse(JSON.stringify(settings.state()))
+  const conflict = makeRes()
+  await handlers.config(makeReq({ method: 'POST', body: { expectedRevision: 1, value: { enabled: true, rules: [] } } }), conflict)
+  assert.equal(conflict.status, 409)
+  assert.deepEqual(settings.state(), before)
 })

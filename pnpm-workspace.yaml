@@ -1,0 +1,2 @@
+# Host service packages are supplied by DSH, never auto-installed as plugin copies.
+autoInstallPeers: false

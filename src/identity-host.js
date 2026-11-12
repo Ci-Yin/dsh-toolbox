@@ -249,7 +249,9 @@ export function createIdentityHandlers(deps) {
     }
 
     try {
-      await settings.replace(entryId, { identity: sanitized.value }, body?.expectedRevision)
+      await settings.mutate(entryId, [
+        { op: 'set', path: ['identity'], value: sanitized.value },
+      ], body?.expectedRevision)
     } catch (error) {
       if (error?.code === 'SETTINGS_CONFLICT') {
         const descriptor = descriptorOf(settings)

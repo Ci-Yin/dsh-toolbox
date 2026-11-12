@@ -41,7 +41,10 @@ test('the plugin entry declares the default identity document', () => {
   assert.equal(name, 'dsh-toolbox')
   const config = Config({})
   assert.deepEqual(config.identity.get(), { enabled: true, diagnostics: false, rules: [] })
+  assert.deepEqual(config.runConfig.get(), { enabled: false, toolEnabled: false, androidEnabled: false })
   assert.deepEqual(config.mobileMode.get(), { enabled: false, targets: [], timeoutSeconds: 120 })
+  const androidConfig = Config({ runConfig: { androidEnabled: true } })
+  assert.equal(androidConfig.runConfig.get().androidEnabled, true)
 })
 
 test('the plugin schema defaults item-id stripping off and retains explicit boolean choices', () => {

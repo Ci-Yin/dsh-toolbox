@@ -1,7 +1,7 @@
 {
   "name": "dsh-toolbox",
   "version": "0.1.0",
-  "description": "Optional model picker, request identity, workspace and mobile plugin controls for DeepSeek Harness Web GUI.",
+  "description": "Optional model picker, request identity, workspace, run-configuration and mobile plugin controls for DeepSeek Harness Web GUI.",
   "type": "module",
   "main": "./index.js",
   "client": "./client.js",
@@ -23,11 +23,14 @@
     "scripts",
     "README.md",
     "LICENSE",
+    "LICENSES",
+    "docs/run-config.md",
+    "docs/images",
     "docs/mobile-mode.md"
   ],
   "scripts": {
     "build": "node scripts/build-client.mjs",
-    "test": "node --test test/model-catalog.test.js test/model-groups.test.js test/model-storage.test.js test/model-selector.test.js test/workspace-flat-toggle.test.js test/settings-panel.test.js test/settings-interaction.test.js test/settings-tabs.test.js test/features.test.js test/identity-core.test.js test/identity-patch.test.js test/identity-host.test.js test/identity-client.test.js test/identity-entry.test.js test/client-bundle.test.js test/feature-settings.test.js test/toolbox-data.test.js test/mobile-mode-client.test.js test/mobile-mode-controller.test.js test/mobile-mode-hierarchy.test.js test/mobile-mode-host.test.js test/mobile-mode-integration.test.js test/mobile-mode-plan.test.js test/mobile-mode-settings.test.js test/mobile-mode-topology.test.js",
+    "test": "node scripts/run-tests.mjs",
     "test:toolbox-data": "node --test test/toolbox-data.test.js",
     "check": "node scripts/build-client.mjs --check && node scripts/check-syntax.mjs"
   },
@@ -54,5 +57,25 @@
     "jsdom": "26.1.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.1-0 <0.3.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-storage-domain": ">=0.2.1-0 <0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.1-0 <0.3.0-0",
+    "@deepseek-ai/dsh-llm": ">=0.2.1-0 <0.3.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-storage-domain": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    }
   }
 }
