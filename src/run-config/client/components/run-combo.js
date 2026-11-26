@@ -1,6 +1,6 @@
 import { classes } from '../styles.js'
 
-/** The existing run pill, with two fixed control positions for Android apps. */
+/** The existing run pill, with two fixed control positions for managed runs. */
 export function createRunCombo(runtime) {
   const { React, Spinner } = runtime
   const { IconChevronDownOutlineMedium, Tooltip } = runtime.primitives
@@ -15,11 +15,11 @@ export function createRunCombo(runtime) {
     runAriaLabel, onPick, onRun, triggerRef, appPhase, lifecycle = false, controlPending = false, stopEnabled = false,
     onStop, onRefresh, rerunLabel, stopLabel, retryStopLabel, refreshLabel, busyLabel, primaryTooltip, refreshRequired = false, orphaned = false, refreshEnabled = true,
   }) {
-    const deploying = appPhase === 'deploying'
+    const deploying = appPhase === 'deploying' || appPhase === 'starting'
     const stopping = appPhase === 'stopping'
     const unknown = appPhase === 'unknown'
     const refreshing = unknown || refreshRequired
-    const again = ['running', 'exited', 'stopped', 'failed'].includes(appPhase)
+    const again = appPhase === 'running'
     const primaryKind = controlPending || !refreshing && (deploying || stopping) ? 'spinner' : refreshing ? 'refresh' : again ? 'rerun' : 'play'
     const primaryLabel = primaryKind === 'spinner' ? busyLabel ?? runAriaLabel : refreshing ? refreshLabel : again ? rerunLabel : runAriaLabel
     const primaryEnabled = refreshing ? refreshEnabled && !controlPending : runEnabled && !deploying && !stopping && !controlPending && !orphaned

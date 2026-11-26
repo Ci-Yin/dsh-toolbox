@@ -8085,6 +8085,10 @@ window.__ModuleLoader__.load({
       }
       /** Unified browser view. Legacy wire and persisted IDs above stay unchanged. */
       const CONFIG_VIEW_NAMESPACE = 'dsh-toolbox/run-config'
+
+      /** Command snapshots follow host jobs, not Android remote App observation. */
+      const COMMAND_RUN_PHASES = Object.freeze(['starting', 'running', 'stopping', 'unknown', 'exited', 'stopped', 'failed'])
+      const COMMAND_RUN_TERMINAL_PHASES = Object.freeze(['exited', 'stopped', 'failed'])
       const CONFIG_VIEW_ENDPOINTS = [
         'configs/list', 'configs/create', 'configs/update', 'configs/delete',
         'configs/duplicate', 'configs/reorder', 'configs/run', 'configs/devices',
@@ -8096,7 +8100,7 @@ window.__ModuleLoader__.load({
       function configViewRoutePath(endpoint) {
         return TASK_RUNNER_CHANNEL + '/' + configViewEndpointName(endpoint)
       }
-      return { taskRunnerRoutePath, taskRunnerEndpointName, configViewEndpointName, configViewRoutePath, TASK_RUNNER_CHANNEL, TASK_RUNNER_NAMESPACE, TASK_RUNNER_ENDPOINTS, RUN_CONFIG_STATUS_ENDPOINT, RUN_CONFIG_STATUS_ROUTE, RUN_CONFIG_PROVIDER, RUN_CONFIG_STATUSES, CONFIG_VIEW_NAMESPACE, CONFIG_VIEW_ENDPOINTS }
+      return { taskRunnerRoutePath, taskRunnerEndpointName, configViewEndpointName, configViewRoutePath, TASK_RUNNER_CHANNEL, TASK_RUNNER_NAMESPACE, TASK_RUNNER_ENDPOINTS, RUN_CONFIG_STATUS_ENDPOINT, RUN_CONFIG_STATUS_ROUTE, RUN_CONFIG_PROVIDER, RUN_CONFIG_STATUSES, CONFIG_VIEW_NAMESPACE, COMMAND_RUN_PHASES, COMMAND_RUN_TERMINAL_PHASES, CONFIG_VIEW_ENDPOINTS }
     }
     __defs["src/run-config/client/android.js"] = () => {
       /** Device discovery and jobs share the unified config store; no second task library. */
@@ -8139,7 +8143,7 @@ window.__ModuleLoader__.load({
       }
       function toAndroidTaskPayload(value) { return payloadForType(value, 'android') }
 
-      function createAndroidClient({ connection, rpc, store = createTaskRunnerStore(), pollIntervalMs = 1000, isLifecycleSupported = () => true } = {}) {
+      function createAndroidClient({ connection, rpc, store = createTaskRunnerStore(), pollIntervalMs = 1000, isLifecycleSupported = () => true, isCommandLifecycleSupported = () => false } = {}) {
         let active = true
         const adapter = rpc ?? createUnifiedRunConfigRpc(connection, () => active)
         const discoveries = new Map()
@@ -8150,7 +8154,7 @@ window.__ModuleLoader__.load({
           return result
         }
         const getDeviceSnapshot = options => store.getSnapshot().deviceSnapshots[deviceContextKey(options)] ?? EMPTY_DEVICES
-        const lifecycle = createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive: () => active, isSupported: isLifecycleSupported, pollIntervalMs })
+        const lifecycle = createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive: () => active, isSupported: isLifecycleSupported, isCommandSupported: isCommandLifecycleSupported, pollIntervalMs })
         const api = {
           store,
           getSnapshot: store.getSnapshot,
@@ -8630,7 +8634,7 @@ window.__ModuleLoader__.load({
     __defs["src/run-config/client/components/run-combo.js"] = () => {
       const { classes } = __require("src/run-config/client/styles.js")
 
-      /** The existing run pill, with two fixed control positions for Android apps. */
+      /** The existing run pill, with two fixed control positions for managed runs. */
       function createRunCombo(runtime) {
         const { React, Spinner } = runtime
         const { IconChevronDownOutlineMedium, Tooltip } = runtime.primitives
@@ -8645,11 +8649,11 @@ window.__ModuleLoader__.load({
           runAriaLabel, onPick, onRun, triggerRef, appPhase, lifecycle = false, controlPending = false, stopEnabled = false,
           onStop, onRefresh, rerunLabel, stopLabel, retryStopLabel, refreshLabel, busyLabel, primaryTooltip, refreshRequired = false, orphaned = false, refreshEnabled = true,
         }) {
-          const deploying = appPhase === 'deploying'
+          const deploying = appPhase === 'deploying' || appPhase === 'starting'
           const stopping = appPhase === 'stopping'
           const unknown = appPhase === 'unknown'
           const refreshing = unknown || refreshRequired
-          const again = ['running', 'exited', 'stopped', 'failed'].includes(appPhase)
+          const again = appPhase === 'running'
           const primaryKind = controlPending || !refreshing && (deploying || stopping) ? 'spinner' : refreshing ? 'refresh' : again ? 'rerun' : 'play'
           const primaryLabel = primaryKind === 'spinner' ? busyLabel ?? runAriaLabel : refreshing ? refreshLabel : again ? rerunLabel : runAriaLabel
           const primaryEnabled = refreshing ? refreshEnabled && !controlPending : runEnabled && !deploying && !stopping && !controlPending && !orphaned
@@ -9336,7 +9340,7 @@ window.__ModuleLoader__.load({
       const { taskListNotice } = __require("src/run-config/client/core/task-list-state.js")
       const { classes } = __require("src/run-config/client/styles.js")
       const { configRunKey, deviceContextKey, EMPTY_DEVICES } = __require("src/run-config/client/android.js")
-      const { appRunPhase, activeAppRun, EMPTY_RUN_HYDRATION } = __require("src/run-config/client/core/app-lifecycle.js")
+      const { appRunPhase, activeAppRun, runConfigType, EMPTY_RUN_HYDRATION } = __require("src/run-config/client/core/app-lifecycle.js")
       const { configGroup } = __require("src/run-config/shared/config-view.js")
       const { requestId } = __require("src/run-config/client/core/unified-rpc.js")
       const { createConfigIcon } = __require("src/run-config/client/components/config-icon.js")
@@ -9361,14 +9365,16 @@ window.__ModuleLoader__.load({
           const triggerRef = useRef(null)
           const { node: toastNode, show: showToast } = useToast()
           const error = message => showToast(t('runFailed', { message }), h(IconWarningOutlineRegular, { size: 14 }))
-          const lifecycleSupported = runtime.canControlAndroid?.() === true
+          const androidLifecycleSupported = runtime.canControlAndroid?.() === true
+          const commandLifecycleSupported = runtime.canControlCommand?.() === true
+          const anyLifecycleSupported = androidLifecycleSupported || commandLifecycleSupported
           useTaskLoader(rpc, sessionId + ':' + snap.revision, message => error(message))
           useEffect(() => {
-            if (!androidClient || !lifecycleSupported || !runtime.isActive()) return
+            if (!androidClient || !anyLifecycleSupported || !runtime.isActive()) return
             const release = androidClient.retainSession(sessionId)
             setHydratingSession(sessionId)
             return release
-          }, [androidClient, sessionId, lifecycleSupported])
+          }, [androidClient, sessionId, androidLifecycleSupported, commandLifecycleSupported])
           const hydration = snap.runHydration[sessionId] ?? EMPTY_RUN_HYDRATION
           const restored = hydratingSession === sessionId && hydration.status === 'ready'
           useEffect(() => {
@@ -9384,7 +9390,7 @@ window.__ModuleLoader__.load({
           const global = tasks.filter(task => task.scope === 'global')
           const selectable = [...current, ...global]
           const orphaned = Object.values(snap.runStatus).filter(run => run.sessionId === sessionId && run.runId && activeAppRun(run) && !selectable.some(task => task.id === run.configId)).map(run => ({
-            id: '::run:' + run.runId, name: run.name || t('orphanRun'), type: 'android', orphaned: true, run,
+            id: '::run:' + run.runId, name: run.name || t('orphanRun'), type: runConfigType(run), orphaned: true, run,
             outsideScope: tasks.some(task => task.id === run.configId),
           }))
           const visible = [...current, ...global, ...orphaned]
@@ -9403,6 +9409,10 @@ window.__ModuleLoader__.load({
           const deviceReady = devices.status === 'ready' && devices.devices.some(device => device.serial === serial && device.selectable)
           const knownModel = activeRun ? Object.values(snap.deviceSnapshots).flatMap(value => value.devices).find(device => device.serial === serial && device.model)?.model : undefined
           const android = selected?.type === 'android'
+          const command = selected?.type === 'command'
+          const managed = android || command && commandLifecycleSupported
+          const lifecycleSupported = android ? androidLifecycleSupported : command ? commandLifecycleSupported : false
+          const statePrefix = command ? 'command_' : 'app_'
           const androidReady = android && lifecycleSupported && runtime.canRunAndroid?.() === true && restored && snap.tasksStatus === 'ready' && deviceReady
           const notice = taskListNotice({ status: snap.tasksStatus, loaded: snap.tasks !== null })
           const controlPending = operation?.pending === true
@@ -9420,16 +9430,18 @@ window.__ModuleLoader__.load({
           const canRunApp = !selected?.orphaned && !record?.mutationUnknown && !record?.error?.mutationUnknown && !operation?.uncertain && !controlPending &&
             (phase === 'running' ? restored && lifecycleSupported && runtime.canRunAndroid?.() === true :
               !record || terminal ? androidReady : false)
+          const canRunManagedCommand = command && commandLifecycleSupported && runtime.canRunCommand() && restored && snap.tasksStatus === 'ready' &&
+            !selected?.orphaned && !operation?.uncertain && !controlPending && (!record || ['running', 'exited', 'stopped', 'failed'].includes(phase))
           const feedback = promise => {
             void promise.catch(failure => { if (runtime.isActive()) error(failure.message) })
           }
           const run = task => {
             if (!runtime.isActive() || !task || gate.current || busy) return
-            if (task.type === 'android') {
+            if (task.type === 'android' || task.type === 'command' && commandLifecycleSupported) {
               if (task.orphaned || !lifecycleSupported || !androidClient) return
-              if (!canRunApp) { error(t('androidUnavailable')); return }
-              if (record && rerunExisting) feedback(androidClient.rerun(record, { sessionId, expectedUpdatedAt: task.updatedAt }))
-              else feedback(androidClient.run(task, serial, { ...context, requestId: requestId('android') }))
+              if (!(command ? canRunManagedCommand : canRunApp)) { error(t(command ? 'commandUnavailable' : 'androidUnavailable')); return }
+              if (record && (command || rerunExisting)) feedback(androidClient.rerun(record, { sessionId, expectedUpdatedAt: task.updatedAt }))
+              else feedback(androidClient.run(task, command ? undefined : serial, { ...context, requestId: requestId(task.type) }))
               return
             }
             if (task.type === 'llm') {
@@ -9460,7 +9472,7 @@ window.__ModuleLoader__.load({
           }, [snap.pendingRun, snap.tasks, sessionId, busy])
           const item = task => {
             const run = task.orphaned ? task.run : snap.runStatus[configRunKey(task.id, sessionId)]
-            const marker = run && activeAppRun(run) ? ' · ' + t('app_' + appRunPhase(run)) : ''
+            const marker = run && activeAppRun(run) ? ' · ' + t((runConfigType(run) === 'command' ? 'command_' : 'app_') + appRunPhase(run)) : ''
             return { id: task.id, label: task.name + (task.orphaned ? ' · ' + t(task.outsideScope ? 'runOutsideWorkspace' : 'orphanRun') : marker), icon: createConfigIcon(React, runtime.primitives, task.type) }
           }
           const items = [
@@ -9477,14 +9489,18 @@ window.__ModuleLoader__.load({
             if (!lifecycleSupported) return
             feedback(operation?.uncertain ? androidClient.recoverStart(configId, sessionId) : hydration.status !== 'ready' ? androidClient.hydrateRuns(sessionId, { force: true }) : record ? androidClient.refreshRun(record) : androidClient.hydrateRuns(sessionId, { force: true }))
           }
-          const restoreFailed = android && lifecycleSupported && hydration.status === 'error'
+          const restoreFailed = managed && lifecycleSupported && hydration.status === 'error'
+          const busyLabel = command
+            ? t(controlPending ? operation.kind === 'stop' ? 'command_stopping' : 'command_starting' : 'command_' + displayPhase)
+            : t(controlPending ? operation.kind === 'stop' ? 'app_stopping' : 'app_deploying' : record?.stage ? 'stage_' + record.stage : 'app_' + displayPhase)
           const diagnostics = [...new Set([
             notice ? t(notice.key) : '', snap.loadError,
             android && !lifecycleSupported ? t('androidLifecycleUnavailable') : '',
-            android && lifecycleSupported && !restored ? t(restoreFailed ? 'appRestoreFailed' : 'appRestoring') : '',
-            android ? hydration.error : '',
-            android && record ? t('app_' + displayPhase) : '',
-            android && record?.stage ? t('stage_' + record.stage) : '',
+            command && !commandLifecycleSupported ? t('commandLifecycleUnavailable') : '',
+            managed && lifecycleSupported && !restored ? t(command ? restoreFailed ? 'commandRestoreFailed' : 'commandRestoring' : restoreFailed ? 'appRestoreFailed' : 'appRestoring') : '',
+            managed ? hydration.error : '',
+            managed && record ? t(statePrefix + displayPhase) : '',
+            managed && record?.stage ? t(command ? record.stage === 'stop' ? 'command_stopping' : 'command_' + displayPhase : 'stage_' + record.stage) : '',
             record?.error?.message, record?.observationError, operation?.error,
             android && !deviceReady ? t(devices.status === 'error' ? 'deviceFailure' : serial ? 'deviceMissing' : 'chooseDevice') : '',
             android ? devices.error : '',
@@ -9497,11 +9513,11 @@ window.__ModuleLoader__.load({
             android ? h(DevicePicker, { client: androidClient, t, context, value: serial, lockedModel: knownModel,
               onChange: value => taskRunnerStore.setDeviceSelection(selectionKey, value), active: !snap.dialogOpen, disabled: Boolean(activeRun || controlPending || busy) }) : null,
             h(RunCombo, { icon: selected ? createConfigIcon(React, runtime.primitives, selected.type) : undefined, name: selected?.name, placeholder: t('selectTask'),
-              open, runEnabled: Boolean(selected && !busy && (selected.type === 'llm' || selected.type === 'command' && runtime.canRunCommand() || android && canRunApp)),
+              open, runEnabled: Boolean(selected && !busy && (selected.type === 'llm' || command && (commandLifecycleSupported ? canRunManagedCommand : runtime.canRunCommand()) || android && canRunApp)),
               pickLabel: t('selectTask'), runLabel: () => selected ? t('runTaskHint', { name: selected.name }) : t('noVisibleTasks'), runAriaLabel: t('run'), triggerRef,
-              lifecycle: android, appPhase: displayPhase, controlPending, refreshEnabled: lifecycleSupported, refreshRequired: restoreFailed, primaryTooltip, orphaned: selected?.orphaned,
-              busyLabel: t(operation?.pending ? operation.kind === 'stop' ? 'app_stopping' : 'app_deploying' : record?.stage ? 'stage_' + record.stage : 'app_' + displayPhase),
-              stopEnabled: lifecycleSupported && Boolean(record?.runId), stopLabel: t('stop'), retryStopLabel: t('retryStop'), rerunLabel: t('rerun'), refreshLabel: t('refreshApp'),
+              lifecycle: managed, appPhase: managed ? displayPhase : undefined, controlPending: managed && controlPending, refreshEnabled: lifecycleSupported, refreshRequired: restoreFailed, primaryTooltip, orphaned: selected?.orphaned,
+              busyLabel,
+              stopEnabled: lifecycleSupported && Boolean(record?.runId), stopLabel: t('stop'), retryStopLabel: t('retryStop'), rerunLabel: t('rerun'), refreshLabel: t(command ? 'refreshCommand' : 'refreshApp'),
               onStop: () => { if (lifecycleSupported && record) feedback(androidClient.stop(record, { sessionId })) }, onRefresh: refresh,
               onPick: () => { if (!open) taskRunnerStore.bumpRevision(); setOpen(!open) }, onRun: () => run(selected) })),
             h(SearchPickerMenu, { open, getAnchorRect: () => triggerRef.current?.getBoundingClientRect() ?? null, triggerRef, items,
@@ -9791,16 +9807,20 @@ window.__ModuleLoader__.load({
     }
     __defs["src/run-config/client/core/app-lifecycle.js"] = () => {
       const { ANDROID_APP_PHASES, isAndroidAppTerminal } = __require("src/run-config/shared/app-lifecycle.js")
+      const { COMMAND_RUN_PHASES, COMMAND_RUN_TERMINAL_PHASES } = __require("src/run-config/shared/contract.js")
       const { CONFIG_ENDPOINTS, requestId } = __require("src/run-config/client/core/unified-rpc.js")
 
       const EMPTY_RUN_HYDRATION = Object.freeze({ status: 'idle' })
       function appRunKey(configId, sessionId) { return JSON.stringify([sessionId, configId]) }
       function appRunPhase(run) { return run?.observationError ? 'unknown' : run?.phase }
-      function activeAppRun(run) { return Boolean(run && !isAndroidAppTerminal(appRunPhase(run))) }
+      function activeAppRun(run) { return Boolean(run && !terminalRunPhase(run, appRunPhase(run))) }
+      function terminalRunPhase(run, phase) { return runConfigType(run) === 'command' ? COMMAND_RUN_TERMINAL_PHASES.includes(phase) : isAndroidAppTerminal(phase) }
+      function runConfigType(run) { return run?.type === 'command' || (run?.configId ?? run?.id ?? '').startsWith('task:') ? 'command' : 'android' }
 
       function validateRunSnapshot(run, sessionId, runId) {
         if (!run || typeof run.runId !== 'string' || !run.runId || typeof run.configId !== 'string' ||
-            run.sessionId !== sessionId || (runId && run.runId !== runId) || !ANDROID_APP_PHASES.includes(run.phase) ||
+            run.sessionId !== sessionId || (runId && run.runId !== runId) ||
+            !(runConfigType(run) === 'command' ? run.type === 'command' && COMMAND_RUN_PHASES.includes(run.phase) : ANDROID_APP_PHASES.includes(run.phase)) ||
             !Number.isSafeInteger(run.generation) || run.generation < 0 || !Number.isSafeInteger(run.revision) || run.revision < 0 ||
             !Number.isSafeInteger(run.slotRevision) || run.slotRevision < 0 ||
             !(run.currentRunId === null || typeof run.currentRunId === 'string' && run.currentRunId.length > 0)) {
@@ -9810,7 +9830,7 @@ window.__ModuleLoader__.load({
       }
 
       /** Browser mirrors the host ledger. Timers poll snapshots, never ADB or jobs APIs. */
-      function createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive, isSupported, pollIntervalMs }) {
+      function createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive, isSupported, isCommandSupported = () => false, pollIntervalMs }) {
         const sessions = new Map()
         const operations = new Map()
         const receipts = new Map()
@@ -9824,8 +9844,12 @@ window.__ModuleLoader__.load({
             store.setRunOperation(key, { ...operation, pending: false, uncertain: true })
           }
         }
-        const usable = () => !disposed && isActive() && isSupported()
-        const assertUsable = () => { if (!usable()) throw new Error('android-lifecycle-unavailable') }
+        const usable = () => !disposed && isActive() && (isSupported() || isCommandSupported())
+        const assertUsable = () => { if (!usable()) throw new Error('run-lifecycle-unavailable') }
+        const assertTypeSupported = type => {
+          assertUsable()
+          if (!(type === 'command' ? isCommandSupported() : isSupported())) throw new Error(type + '-lifecycle-unavailable')
+        }
         const current = (configId, sessionId) => store.getSnapshot().runStatus[appRunKey(configId, sessionId)]
         const session = id => {
           if (!sessions.has(id)) sessions.set(id, { refs: 0, epoch: 0, timer: undefined, loading: undefined, sequence: 0 })
@@ -9892,7 +9916,7 @@ window.__ModuleLoader__.load({
         }
         const refreshRun = async run => {
           assertUsable()
-          if (!run?.runId || !run.sessionId) throw new Error('android-run-invalid')
+          if (!run?.runId || !run.sessionId) throw new Error('run-invalid')
           const before = current(run.configId, run.sessionId)
           try {
             return accept(await call(CONFIG_ENDPOINTS.job, { sessionId: run.sessionId, runId: run.runId }), run.sessionId, run.runId, run.configId)
@@ -9902,14 +9926,15 @@ window.__ModuleLoader__.load({
           }
         }
         const perform = (key, kind, args, operation) => {
-          if (operations.has(key)) return Promise.reject(new Error('android-control-in-progress'))
+          const type = runConfigType({ configId: JSON.parse(key)[1] })
+          if (operations.has(key)) return Promise.reject(new Error(type + '-control-in-progress'))
           const record = { kind, pending: true, requestId: args.requestId, args }
           store.setRunOperation(key, record)
           const ownsRecord = () => store.getSnapshot().runOperations[key] === record
           const clearReceipt = () => {
             if (receipts.get(key)?.args.requestId === args.requestId) receipts.delete(key)
           }
-          const promise = Promise.resolve().then(() => { assertUsable(); return operation() }).catch(error => {
+          const promise = Promise.resolve().then(() => { assertTypeSupported(type); return operation() }).catch(error => {
             // Local request completion must settle even while the Host capability is
             // temporarily unavailable. Identity, not readiness, owns this UI lock:
             // a replacement client clones inherited records and cannot be overwritten.
@@ -9930,45 +9955,51 @@ window.__ModuleLoader__.load({
         }
         const start = (task, serial, options = {}) => {
           try {
-            assertUsable()
+            const type = task?.type
+            assertTypeSupported(type)
             const { sessionId, workspacePath } = options
-            if (!sessionId || task?.type !== 'android' || !serial || task.id?.startsWith('local:')) throw new Error('android-run-invalid')
-            if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error('android-runs-not-ready')
-            if (activeAppRun(current(task.id, sessionId))) throw new Error('android-run-in-progress')
+            if (!sessionId || !['android', 'command'].includes(type) || type === 'android' && !serial || !task.id || task.id.startsWith('local:')) throw new Error(type + '-run-invalid')
+            if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error(type + '-runs-not-ready')
+            if (activeAppRun(current(task.id, sessionId))) throw new Error(type + '-run-in-progress')
             const key = appRunKey(task.id, sessionId)
-            if (receipts.has(key)) throw new Error('android-request-uncertain')
-            const devices = getDeviceSnapshot({ sessionId, workspacePath, adbPath: task.adbPath })
-            if (devices.status !== 'ready' || Date.now() - devices.fetchedAt > 4000 || !devices.devices.some(device => device.serial === serial && device.selectable)) throw new Error('android-devices-stale')
-            const args = { id: task.id, sessionId, deviceSerial: serial, requestId: options.requestId ?? requestId('android'), ...(task.updatedAt !== undefined ? { expectedUpdatedAt: task.updatedAt } : {}) }
+            if (receipts.has(key)) throw new Error(type + '-request-uncertain')
+            if (type === 'android') {
+              const devices = getDeviceSnapshot({ sessionId, workspacePath, adbPath: task.adbPath })
+              if (devices.status !== 'ready' || Date.now() - devices.fetchedAt > 4000 || !devices.devices.some(device => device.serial === serial && device.selectable)) throw new Error('android-devices-stale')
+            }
+            const args = { id: task.id, sessionId, ...(type === 'android' ? { deviceSerial: serial } : {}), requestId: options.requestId ?? requestId(type), ...(task.updatedAt !== undefined ? { expectedUpdatedAt: task.updatedAt } : {}) }
             return perform(key, 'start', args, async () => {
               const run = await call(CONFIG_ENDPOINTS.run, args)
-              return accept({ ...run, deviceSerial: run.deviceSerial ?? serial }, sessionId, undefined, task.id)
+              assertTypeSupported(type)
+              return accept(type === 'android' ? { ...run, deviceSerial: run.deviceSerial ?? serial } : run, sessionId, undefined, task.id)
             })
           } catch (error) { return Promise.reject(error) }
         }
         const control = (kind, run, options = {}) => {
           try {
-            assertUsable()
+            const type = runConfigType(run)
+            assertTypeSupported(type)
             const sessionId = options.sessionId ?? run?.sessionId
             validateRunSnapshot(run, sessionId)
             const latest = current(run.configId, sessionId)
             const owner = store.getSnapshot().appSlots[appRunKey(run.configId, sessionId)]
-            if (!latest || latest.runId !== run.runId || owner?.currentRunId && owner.currentRunId !== run.runId) throw new Error('android-run-superseded')
+            if (!latest || latest.runId !== run.runId || owner?.currentRunId && owner.currentRunId !== run.runId) throw new Error(type + '-run-superseded')
             const phase = appRunPhase(latest)
             if (kind === 'rerun') {
-              if (latest.mutationUnknown || latest.error?.mutationUnknown || !['running', 'exited', 'stopped', 'failed'].includes(phase)) throw new Error('android-rerun-unavailable')
-              if (!store.getSnapshot().tasks?.some(task => task.id === run.configId && task.type === 'android')) throw new Error('android-config-missing')
-              if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error('android-runs-not-ready')
-            } else if (isAndroidAppTerminal(phase)) return Promise.resolve({ accepted: true, run: latest })
+              if (latest.mutationUnknown || latest.error?.mutationUnknown || !['running', 'exited', 'stopped', 'failed'].includes(phase)) throw new Error(type + '-rerun-unavailable')
+              if (!store.getSnapshot().tasks?.some(task => task.id === run.configId && task.type === type)) throw new Error(type + '-config-missing')
+              if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error(type + '-runs-not-ready')
+            } else if (terminalRunPhase(run, phase)) return Promise.resolve({ accepted: true, run: latest })
             const key = appRunKey(run.configId, sessionId)
             const priorReceipt = receipts.get(key)
-            if (priorReceipt && priorReceipt.kind !== kind) throw new Error('android-request-uncertain')
-            const args = priorReceipt?.args ?? { sessionId, runId: run.runId, requestId: options.requestId ?? requestId('android-' + kind),
+            if (priorReceipt && priorReceipt.kind !== kind) throw new Error(type + '-request-uncertain')
+            const args = priorReceipt?.args ?? { sessionId, runId: run.runId, requestId: options.requestId ?? requestId(type + '-' + kind),
               ...(options.expectedUpdatedAt !== undefined ? { expectedUpdatedAt: options.expectedUpdatedAt } : {}),
             }
             return perform(key, kind, args, async () => {
               const result = await call(CONFIG_ENDPOINTS[kind], args)
-              if (result?.accepted !== true) throw Object.assign(new Error('android-control-refused'), { code: 'refused' })
+              assertTypeSupported(type)
+              if (result?.accepted !== true) throw Object.assign(new Error(type + '-control-refused'), { code: 'refused' })
               accept(result.run, sessionId, kind === 'stop' ? run.runId : undefined, run.configId)
               return result
             })
@@ -9986,6 +10017,7 @@ window.__ModuleLoader__.load({
             if (!receipt) return hydrate(sessionId, { force: true })
             return perform(key, receipt.kind, receipt.args, async () => {
               const result = await call(CONFIG_ENDPOINTS[receipt.kind === 'start' ? 'run' : receipt.kind], receipt.args)
+              assertTypeSupported(runConfigType({ configId }))
               accept(receipt.kind === 'start' ? result : result.run, sessionId, undefined, configId)
               return result
             })
@@ -10026,7 +10058,7 @@ window.__ModuleLoader__.load({
           },
         }
       }
-      return { appRunKey, appRunPhase, activeAppRun, validateRunSnapshot, createAppLifecycleClient, EMPTY_RUN_HYDRATION }
+      return { appRunKey, appRunPhase, activeAppRun, runConfigType, validateRunSnapshot, createAppLifecycleClient, EMPTY_RUN_HYDRATION }
     }
     __defs["src/run-config/client/core/create-input.js"] = () => {
       /**
@@ -10248,6 +10280,17 @@ window.__ModuleLoader__.load({
       const NS = 'dsh-toolbox-run-config'
       /** Simplified Chinese copy. */
       const zh = {
+        commandLifecycleUnavailable: '当前宿主仅支持启动命令；加载新版宿主可使用重新运行和停止。',
+        commandRestoring: '正在恢复命令作业状态…',
+        commandRestoreFailed: '命令作业状态恢复失败，请刷新。',
+        command_starting: '正在启动命令',
+        command_running: '命令运行中',
+        command_stopping: '正在停止命令',
+        command_unknown: '命令状态未知',
+        command_exited: '命令已结束',
+        command_stopped: '命令已停止',
+        command_failed: '命令执行失败',
+        refreshCommand: '刷新命令状态',
         runDetails: "当前配置运行详情",
         rerun: '重新运行',
         retryStop: '重试停止',
@@ -10376,6 +10419,17 @@ window.__ModuleLoader__.load({
       }
       /** English copy. */
       const en = {
+        commandLifecycleUnavailable: 'This Host supports starting commands only. Load an updated Host for rerun and stop controls.',
+        commandRestoring: 'Restoring command job state…',
+        commandRestoreFailed: 'Could not restore command job state. Refresh to retry.',
+        command_starting: 'Starting command',
+        command_running: 'Command running',
+        command_stopping: 'Stopping command',
+        command_unknown: 'Command state unknown',
+        command_exited: 'Command finished',
+        command_stopped: 'Command stopped',
+        command_failed: 'Command failed',
+        refreshCommand: 'Refresh command state',
         runDetails: "Current configuration details",
         rerun: 'Rerun',
         retryStop: 'Retry stop',
@@ -10599,6 +10653,7 @@ window.__ModuleLoader__.load({
     }
     __defs["src/run-config/client/core/store.js"] = () => {
       const { isAndroidAppTerminal } = __require("src/run-config/shared/app-lifecycle.js")
+      const { COMMAND_RUN_TERMINAL_PHASES } = __require("src/run-config/shared/contract.js")
 
       /** Per-factory state; never shared across plugin instances. */
       function createTaskRunnerStore() {
@@ -10710,7 +10765,7 @@ window.__ModuleLoader__.load({
               // an older generation without admitting a stale observer's old owner.
               if (slot.currentRunId !== null) selected = appRuns[slot.currentRunId]
               else selected = Object.values(appRuns).filter(candidate => candidate.sessionId === run.sessionId &&
-                candidate.configId === run.configId && isAndroidAppTerminal(candidate.phase))
+                candidate.configId === run.configId && (candidate.type === 'command' ? COMMAND_RUN_TERMINAL_PHASES.includes(candidate.phase) : isAndroidAppTerminal(candidate.phase)))
                 .sort((a, b) => b.generation - a.generation || b.revision - a.revision)[0]
               if (selected) selected = { ...selected, ...slot }
               else if (current) selected = { ...current, ...slot, observationError: 'slot-owner-pending' }
@@ -10975,7 +11030,7 @@ window.__ModuleLoader__.load({
       const RUN_CONFIG_SLOTS = ['conversation.session.header.utilities', 'shell.overlay', 'conversation.hero.workspace']
       const OWN_IDS = ['dsh-toolbox-run-config', 'dsh-toolbox-run-config-dialog', 'dsh-toolbox-run-config-hero']
       const STATES = ['disabled', 'starting', 'ready', 'conflict', 'unavailable', 'error']
-      const NO_CAPABILITIES = Object.freeze({ tasks: false, command: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false })
+      const NO_CAPABILITIES = Object.freeze({ tasks: false, command: false, commandLifecycle: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false })
       const unavailable = (reason = 'missing-services') => ({ provider: 'dsh-toolbox', status: 'unavailable', reason, capabilities: NO_CAPABILITIES })
 
       function normalizeStatus(value) {
@@ -11129,11 +11184,11 @@ window.__ModuleLoader__.load({
                   const owned = []
                   let leaseActive = true
                   const rpc = createUnifiedRunConfigRpc(connection, () => leaseActive && runtimeActive && !closed)
-                  const androidClient = createAndroidClient({ rpc, store: taskRunnerStore, isLifecycleSupported: () => hostStatus.capabilities.androidLifecycle === true })
+                  const androidClient = createAndroidClient({ rpc, store: taskRunnerStore, isLifecycleSupported: () => hostStatus.capabilities.androidLifecycle === true, isCommandLifecycleSupported: () => hostStatus.capabilities.commandLifecycle === true })
                   try {
                     const primitives = getPrimitives?.()
                     if (!primitives?.Modal || !primitives?.Button || !primitives?.Toast || !primitives?.Tooltip) throw new Error('missing-primitives')
-                    const runtime = { React, primitives, taskRunnerStore, androidClient, isActive: () => leaseActive && runtimeActive && !closed, canRunCommand: () => hostStatus.capabilities.command === true, canRunAndroid: () => hostStatus.capabilities.androidRun === true, canControlAndroid: () => hostStatus.capabilities.androidLifecycle === true, subscribeStatus: subscribe, getStatus: getSnapshot }
+                    const runtime = { React, primitives, taskRunnerStore, androidClient, isActive: () => leaseActive && runtimeActive && !closed, canRunCommand: () => hostStatus.capabilities.command === true, canControlCommand: () => hostStatus.capabilities.commandLifecycle === true, canRunAndroid: () => hostStatus.capabilities.androidRun === true, canControlAndroid: () => hostStatus.capabilities.androidLifecycle === true, subscribeStatus: subscribe, getStatus: getSnapshot }
                     const components = createComponents(runtime)
                     owned.push(acquireStyles())
                     owned.push(locale.register(NS, { en, zh }))

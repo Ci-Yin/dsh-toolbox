@@ -2,7 +2,7 @@ import { consumePendingRun } from '../core/pending-run.js'
 import { taskListNotice } from '../core/task-list-state.js'
 import { classes } from '../styles.js'
 import { configRunKey, deviceContextKey, EMPTY_DEVICES } from '../android.js'
-import { appRunPhase, activeAppRun, EMPTY_RUN_HYDRATION } from '../core/app-lifecycle.js'
+import { appRunPhase, activeAppRun, runConfigType, EMPTY_RUN_HYDRATION } from '../core/app-lifecycle.js'
 import { configGroup } from '../../shared/config-view.js'
 import { requestId } from '../core/unified-rpc.js'
 import { createConfigIcon } from './config-icon.js'
@@ -27,14 +27,16 @@ export function createRunControl(runtime) {
     const triggerRef = useRef(null)
     const { node: toastNode, show: showToast } = useToast()
     const error = message => showToast(t('runFailed', { message }), h(IconWarningOutlineRegular, { size: 14 }))
-    const lifecycleSupported = runtime.canControlAndroid?.() === true
+    const androidLifecycleSupported = runtime.canControlAndroid?.() === true
+    const commandLifecycleSupported = runtime.canControlCommand?.() === true
+    const anyLifecycleSupported = androidLifecycleSupported || commandLifecycleSupported
     useTaskLoader(rpc, sessionId + ':' + snap.revision, message => error(message))
     useEffect(() => {
-      if (!androidClient || !lifecycleSupported || !runtime.isActive()) return
+      if (!androidClient || !anyLifecycleSupported || !runtime.isActive()) return
       const release = androidClient.retainSession(sessionId)
       setHydratingSession(sessionId)
       return release
-    }, [androidClient, sessionId, lifecycleSupported])
+    }, [androidClient, sessionId, androidLifecycleSupported, commandLifecycleSupported])
     const hydration = snap.runHydration[sessionId] ?? EMPTY_RUN_HYDRATION
     const restored = hydratingSession === sessionId && hydration.status === 'ready'
     useEffect(() => {
@@ -50,7 +52,7 @@ export function createRunControl(runtime) {
     const global = tasks.filter(task => task.scope === 'global')
     const selectable = [...current, ...global]
     const orphaned = Object.values(snap.runStatus).filter(run => run.sessionId === sessionId && run.runId && activeAppRun(run) && !selectable.some(task => task.id === run.configId)).map(run => ({
-      id: '::run:' + run.runId, name: run.name || t('orphanRun'), type: 'android', orphaned: true, run,
+      id: '::run:' + run.runId, name: run.name || t('orphanRun'), type: runConfigType(run), orphaned: true, run,
       outsideScope: tasks.some(task => task.id === run.configId),
     }))
     const visible = [...current, ...global, ...orphaned]
@@ -69,6 +71,10 @@ export function createRunControl(runtime) {
     const deviceReady = devices.status === 'ready' && devices.devices.some(device => device.serial === serial && device.selectable)
     const knownModel = activeRun ? Object.values(snap.deviceSnapshots).flatMap(value => value.devices).find(device => device.serial === serial && device.model)?.model : undefined
     const android = selected?.type === 'android'
+    const command = selected?.type === 'command'
+    const managed = android || command && commandLifecycleSupported
+    const lifecycleSupported = android ? androidLifecycleSupported : command ? commandLifecycleSupported : false
+    const statePrefix = command ? 'command_' : 'app_'
     const androidReady = android && lifecycleSupported && runtime.canRunAndroid?.() === true && restored && snap.tasksStatus === 'ready' && deviceReady
     const notice = taskListNotice({ status: snap.tasksStatus, loaded: snap.tasks !== null })
     const controlPending = operation?.pending === true
@@ -86,16 +92,18 @@ export function createRunControl(runtime) {
     const canRunApp = !selected?.orphaned && !record?.mutationUnknown && !record?.error?.mutationUnknown && !operation?.uncertain && !controlPending &&
       (phase === 'running' ? restored && lifecycleSupported && runtime.canRunAndroid?.() === true :
         !record || terminal ? androidReady : false)
+    const canRunManagedCommand = command && commandLifecycleSupported && runtime.canRunCommand() && restored && snap.tasksStatus === 'ready' &&
+      !selected?.orphaned && !operation?.uncertain && !controlPending && (!record || ['running', 'exited', 'stopped', 'failed'].includes(phase))
     const feedback = promise => {
       void promise.catch(failure => { if (runtime.isActive()) error(failure.message) })
     }
     const run = task => {
       if (!runtime.isActive() || !task || gate.current || busy) return
-      if (task.type === 'android') {
+      if (task.type === 'android' || task.type === 'command' && commandLifecycleSupported) {
         if (task.orphaned || !lifecycleSupported || !androidClient) return
-        if (!canRunApp) { error(t('androidUnavailable')); return }
-        if (record && rerunExisting) feedback(androidClient.rerun(record, { sessionId, expectedUpdatedAt: task.updatedAt }))
-        else feedback(androidClient.run(task, serial, { ...context, requestId: requestId('android') }))
+        if (!(command ? canRunManagedCommand : canRunApp)) { error(t(command ? 'commandUnavailable' : 'androidUnavailable')); return }
+        if (record && (command || rerunExisting)) feedback(androidClient.rerun(record, { sessionId, expectedUpdatedAt: task.updatedAt }))
+        else feedback(androidClient.run(task, command ? undefined : serial, { ...context, requestId: requestId(task.type) }))
         return
       }
       if (task.type === 'llm') {
@@ -126,7 +134,7 @@ export function createRunControl(runtime) {
     }, [snap.pendingRun, snap.tasks, sessionId, busy])
     const item = task => {
       const run = task.orphaned ? task.run : snap.runStatus[configRunKey(task.id, sessionId)]
-      const marker = run && activeAppRun(run) ? ' · ' + t('app_' + appRunPhase(run)) : ''
+      const marker = run && activeAppRun(run) ? ' · ' + t((runConfigType(run) === 'command' ? 'command_' : 'app_') + appRunPhase(run)) : ''
       return { id: task.id, label: task.name + (task.orphaned ? ' · ' + t(task.outsideScope ? 'runOutsideWorkspace' : 'orphanRun') : marker), icon: createConfigIcon(React, runtime.primitives, task.type) }
     }
     const items = [
@@ -143,14 +151,18 @@ export function createRunControl(runtime) {
       if (!lifecycleSupported) return
       feedback(operation?.uncertain ? androidClient.recoverStart(configId, sessionId) : hydration.status !== 'ready' ? androidClient.hydrateRuns(sessionId, { force: true }) : record ? androidClient.refreshRun(record) : androidClient.hydrateRuns(sessionId, { force: true }))
     }
-    const restoreFailed = android && lifecycleSupported && hydration.status === 'error'
+    const restoreFailed = managed && lifecycleSupported && hydration.status === 'error'
+    const busyLabel = command
+      ? t(controlPending ? operation.kind === 'stop' ? 'command_stopping' : 'command_starting' : 'command_' + displayPhase)
+      : t(controlPending ? operation.kind === 'stop' ? 'app_stopping' : 'app_deploying' : record?.stage ? 'stage_' + record.stage : 'app_' + displayPhase)
     const diagnostics = [...new Set([
       notice ? t(notice.key) : '', snap.loadError,
       android && !lifecycleSupported ? t('androidLifecycleUnavailable') : '',
-      android && lifecycleSupported && !restored ? t(restoreFailed ? 'appRestoreFailed' : 'appRestoring') : '',
-      android ? hydration.error : '',
-      android && record ? t('app_' + displayPhase) : '',
-      android && record?.stage ? t('stage_' + record.stage) : '',
+      command && !commandLifecycleSupported ? t('commandLifecycleUnavailable') : '',
+      managed && lifecycleSupported && !restored ? t(command ? restoreFailed ? 'commandRestoreFailed' : 'commandRestoring' : restoreFailed ? 'appRestoreFailed' : 'appRestoring') : '',
+      managed ? hydration.error : '',
+      managed && record ? t(statePrefix + displayPhase) : '',
+      managed && record?.stage ? t(command ? record.stage === 'stop' ? 'command_stopping' : 'command_' + displayPhase : 'stage_' + record.stage) : '',
       record?.error?.message, record?.observationError, operation?.error,
       android && !deviceReady ? t(devices.status === 'error' ? 'deviceFailure' : serial ? 'deviceMissing' : 'chooseDevice') : '',
       android ? devices.error : '',
@@ -163,11 +175,11 @@ export function createRunControl(runtime) {
       android ? h(DevicePicker, { client: androidClient, t, context, value: serial, lockedModel: knownModel,
         onChange: value => taskRunnerStore.setDeviceSelection(selectionKey, value), active: !snap.dialogOpen, disabled: Boolean(activeRun || controlPending || busy) }) : null,
       h(RunCombo, { icon: selected ? createConfigIcon(React, runtime.primitives, selected.type) : undefined, name: selected?.name, placeholder: t('selectTask'),
-        open, runEnabled: Boolean(selected && !busy && (selected.type === 'llm' || selected.type === 'command' && runtime.canRunCommand() || android && canRunApp)),
+        open, runEnabled: Boolean(selected && !busy && (selected.type === 'llm' || command && (commandLifecycleSupported ? canRunManagedCommand : runtime.canRunCommand()) || android && canRunApp)),
         pickLabel: t('selectTask'), runLabel: () => selected ? t('runTaskHint', { name: selected.name }) : t('noVisibleTasks'), runAriaLabel: t('run'), triggerRef,
-        lifecycle: android, appPhase: displayPhase, controlPending, refreshEnabled: lifecycleSupported, refreshRequired: restoreFailed, primaryTooltip, orphaned: selected?.orphaned,
-        busyLabel: t(operation?.pending ? operation.kind === 'stop' ? 'app_stopping' : 'app_deploying' : record?.stage ? 'stage_' + record.stage : 'app_' + displayPhase),
-        stopEnabled: lifecycleSupported && Boolean(record?.runId), stopLabel: t('stop'), retryStopLabel: t('retryStop'), rerunLabel: t('rerun'), refreshLabel: t('refreshApp'),
+        lifecycle: managed, appPhase: managed ? displayPhase : undefined, controlPending: managed && controlPending, refreshEnabled: lifecycleSupported, refreshRequired: restoreFailed, primaryTooltip, orphaned: selected?.orphaned,
+        busyLabel,
+        stopEnabled: lifecycleSupported && Boolean(record?.runId), stopLabel: t('stop'), retryStopLabel: t('retryStop'), rerunLabel: t('rerun'), refreshLabel: t(command ? 'refreshCommand' : 'refreshApp'),
         onStop: () => { if (lifecycleSupported && record) feedback(androidClient.stop(record, { sessionId })) }, onRefresh: refresh,
         onPick: () => { if (!open) taskRunnerStore.bumpRevision(); setOpen(!open) }, onRun: () => run(selected) })),
       h(SearchPickerMenu, { open, getAnchorRect: () => triggerRef.current?.getBoundingClientRect() ?? null, triggerRef, items,

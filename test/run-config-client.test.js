@@ -266,3 +266,10 @@ test('pending LLM handoff cannot turn into a shell command after a concurrent ta
   assert.equal(outcome.kind, 'unavailable')
   assert.equal(unavailable, 1)
 })
+
+test('command lifecycle capability is independently normalized without assuming old host support', () => {
+  assert.equal(normalizeStatus(ready()).capabilities.commandLifecycle, false)
+  const supported = normalizeStatus({ ...ready(), capabilities: { ...ready().capabilities, commandLifecycle: true, androidLifecycle: false } })
+  assert.equal(supported.capabilities.commandLifecycle, true)
+  assert.equal(supported.capabilities.androidLifecycle, false)
+})

@@ -1,14 +1,18 @@
 import { ANDROID_APP_PHASES, isAndroidAppTerminal } from '../../shared/app-lifecycle.js'
+import { COMMAND_RUN_PHASES, COMMAND_RUN_TERMINAL_PHASES } from '../../shared/contract.js'
 import { CONFIG_ENDPOINTS, requestId } from './unified-rpc.js'
 
 export const EMPTY_RUN_HYDRATION = Object.freeze({ status: 'idle' })
 export function appRunKey(configId, sessionId) { return JSON.stringify([sessionId, configId]) }
 export function appRunPhase(run) { return run?.observationError ? 'unknown' : run?.phase }
-export function activeAppRun(run) { return Boolean(run && !isAndroidAppTerminal(appRunPhase(run))) }
+export function activeAppRun(run) { return Boolean(run && !terminalRunPhase(run, appRunPhase(run))) }
+function terminalRunPhase(run, phase) { return runConfigType(run) === 'command' ? COMMAND_RUN_TERMINAL_PHASES.includes(phase) : isAndroidAppTerminal(phase) }
+export function runConfigType(run) { return run?.type === 'command' || (run?.configId ?? run?.id ?? '').startsWith('task:') ? 'command' : 'android' }
 
 export function validateRunSnapshot(run, sessionId, runId) {
   if (!run || typeof run.runId !== 'string' || !run.runId || typeof run.configId !== 'string' ||
-      run.sessionId !== sessionId || (runId && run.runId !== runId) || !ANDROID_APP_PHASES.includes(run.phase) ||
+      run.sessionId !== sessionId || (runId && run.runId !== runId) ||
+      !(runConfigType(run) === 'command' ? run.type === 'command' && COMMAND_RUN_PHASES.includes(run.phase) : ANDROID_APP_PHASES.includes(run.phase)) ||
       !Number.isSafeInteger(run.generation) || run.generation < 0 || !Number.isSafeInteger(run.revision) || run.revision < 0 ||
       !Number.isSafeInteger(run.slotRevision) || run.slotRevision < 0 ||
       !(run.currentRunId === null || typeof run.currentRunId === 'string' && run.currentRunId.length > 0)) {
@@ -18,7 +22,7 @@ export function validateRunSnapshot(run, sessionId, runId) {
 }
 
 /** Browser mirrors the host ledger. Timers poll snapshots, never ADB or jobs APIs. */
-export function createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive, isSupported, pollIntervalMs }) {
+export function createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive, isSupported, isCommandSupported = () => false, pollIntervalMs }) {
   const sessions = new Map()
   const operations = new Map()
   const receipts = new Map()
@@ -32,8 +36,12 @@ export function createAppLifecycleClient({ call, store, getDeviceSnapshot, isAct
       store.setRunOperation(key, { ...operation, pending: false, uncertain: true })
     }
   }
-  const usable = () => !disposed && isActive() && isSupported()
-  const assertUsable = () => { if (!usable()) throw new Error('android-lifecycle-unavailable') }
+  const usable = () => !disposed && isActive() && (isSupported() || isCommandSupported())
+  const assertUsable = () => { if (!usable()) throw new Error('run-lifecycle-unavailable') }
+  const assertTypeSupported = type => {
+    assertUsable()
+    if (!(type === 'command' ? isCommandSupported() : isSupported())) throw new Error(type + '-lifecycle-unavailable')
+  }
   const current = (configId, sessionId) => store.getSnapshot().runStatus[appRunKey(configId, sessionId)]
   const session = id => {
     if (!sessions.has(id)) sessions.set(id, { refs: 0, epoch: 0, timer: undefined, loading: undefined, sequence: 0 })
@@ -100,7 +108,7 @@ export function createAppLifecycleClient({ call, store, getDeviceSnapshot, isAct
   }
   const refreshRun = async run => {
     assertUsable()
-    if (!run?.runId || !run.sessionId) throw new Error('android-run-invalid')
+    if (!run?.runId || !run.sessionId) throw new Error('run-invalid')
     const before = current(run.configId, run.sessionId)
     try {
       return accept(await call(CONFIG_ENDPOINTS.job, { sessionId: run.sessionId, runId: run.runId }), run.sessionId, run.runId, run.configId)
@@ -110,14 +118,15 @@ export function createAppLifecycleClient({ call, store, getDeviceSnapshot, isAct
     }
   }
   const perform = (key, kind, args, operation) => {
-    if (operations.has(key)) return Promise.reject(new Error('android-control-in-progress'))
+    const type = runConfigType({ configId: JSON.parse(key)[1] })
+    if (operations.has(key)) return Promise.reject(new Error(type + '-control-in-progress'))
     const record = { kind, pending: true, requestId: args.requestId, args }
     store.setRunOperation(key, record)
     const ownsRecord = () => store.getSnapshot().runOperations[key] === record
     const clearReceipt = () => {
       if (receipts.get(key)?.args.requestId === args.requestId) receipts.delete(key)
     }
-    const promise = Promise.resolve().then(() => { assertUsable(); return operation() }).catch(error => {
+    const promise = Promise.resolve().then(() => { assertTypeSupported(type); return operation() }).catch(error => {
       // Local request completion must settle even while the Host capability is
       // temporarily unavailable. Identity, not readiness, owns this UI lock:
       // a replacement client clones inherited records and cannot be overwritten.
@@ -138,45 +147,51 @@ export function createAppLifecycleClient({ call, store, getDeviceSnapshot, isAct
   }
   const start = (task, serial, options = {}) => {
     try {
-      assertUsable()
+      const type = task?.type
+      assertTypeSupported(type)
       const { sessionId, workspacePath } = options
-      if (!sessionId || task?.type !== 'android' || !serial || task.id?.startsWith('local:')) throw new Error('android-run-invalid')
-      if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error('android-runs-not-ready')
-      if (activeAppRun(current(task.id, sessionId))) throw new Error('android-run-in-progress')
+      if (!sessionId || !['android', 'command'].includes(type) || type === 'android' && !serial || !task.id || task.id.startsWith('local:')) throw new Error(type + '-run-invalid')
+      if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error(type + '-runs-not-ready')
+      if (activeAppRun(current(task.id, sessionId))) throw new Error(type + '-run-in-progress')
       const key = appRunKey(task.id, sessionId)
-      if (receipts.has(key)) throw new Error('android-request-uncertain')
-      const devices = getDeviceSnapshot({ sessionId, workspacePath, adbPath: task.adbPath })
-      if (devices.status !== 'ready' || Date.now() - devices.fetchedAt > 4000 || !devices.devices.some(device => device.serial === serial && device.selectable)) throw new Error('android-devices-stale')
-      const args = { id: task.id, sessionId, deviceSerial: serial, requestId: options.requestId ?? requestId('android'), ...(task.updatedAt !== undefined ? { expectedUpdatedAt: task.updatedAt } : {}) }
+      if (receipts.has(key)) throw new Error(type + '-request-uncertain')
+      if (type === 'android') {
+        const devices = getDeviceSnapshot({ sessionId, workspacePath, adbPath: task.adbPath })
+        if (devices.status !== 'ready' || Date.now() - devices.fetchedAt > 4000 || !devices.devices.some(device => device.serial === serial && device.selectable)) throw new Error('android-devices-stale')
+      }
+      const args = { id: task.id, sessionId, ...(type === 'android' ? { deviceSerial: serial } : {}), requestId: options.requestId ?? requestId(type), ...(task.updatedAt !== undefined ? { expectedUpdatedAt: task.updatedAt } : {}) }
       return perform(key, 'start', args, async () => {
         const run = await call(CONFIG_ENDPOINTS.run, args)
-        return accept({ ...run, deviceSerial: run.deviceSerial ?? serial }, sessionId, undefined, task.id)
+        assertTypeSupported(type)
+        return accept(type === 'android' ? { ...run, deviceSerial: run.deviceSerial ?? serial } : run, sessionId, undefined, task.id)
       })
     } catch (error) { return Promise.reject(error) }
   }
   const control = (kind, run, options = {}) => {
     try {
-      assertUsable()
+      const type = runConfigType(run)
+      assertTypeSupported(type)
       const sessionId = options.sessionId ?? run?.sessionId
       validateRunSnapshot(run, sessionId)
       const latest = current(run.configId, sessionId)
       const owner = store.getSnapshot().appSlots[appRunKey(run.configId, sessionId)]
-      if (!latest || latest.runId !== run.runId || owner?.currentRunId && owner.currentRunId !== run.runId) throw new Error('android-run-superseded')
+      if (!latest || latest.runId !== run.runId || owner?.currentRunId && owner.currentRunId !== run.runId) throw new Error(type + '-run-superseded')
       const phase = appRunPhase(latest)
       if (kind === 'rerun') {
-        if (latest.mutationUnknown || latest.error?.mutationUnknown || !['running', 'exited', 'stopped', 'failed'].includes(phase)) throw new Error('android-rerun-unavailable')
-        if (!store.getSnapshot().tasks?.some(task => task.id === run.configId && task.type === 'android')) throw new Error('android-config-missing')
-        if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error('android-runs-not-ready')
-      } else if (isAndroidAppTerminal(phase)) return Promise.resolve({ accepted: true, run: latest })
+        if (latest.mutationUnknown || latest.error?.mutationUnknown || !['running', 'exited', 'stopped', 'failed'].includes(phase)) throw new Error(type + '-rerun-unavailable')
+        if (!store.getSnapshot().tasks?.some(task => task.id === run.configId && task.type === type)) throw new Error(type + '-config-missing')
+        if (store.getSnapshot().runHydration[sessionId]?.status !== 'ready') throw new Error(type + '-runs-not-ready')
+      } else if (terminalRunPhase(run, phase)) return Promise.resolve({ accepted: true, run: latest })
       const key = appRunKey(run.configId, sessionId)
       const priorReceipt = receipts.get(key)
-      if (priorReceipt && priorReceipt.kind !== kind) throw new Error('android-request-uncertain')
-      const args = priorReceipt?.args ?? { sessionId, runId: run.runId, requestId: options.requestId ?? requestId('android-' + kind),
+      if (priorReceipt && priorReceipt.kind !== kind) throw new Error(type + '-request-uncertain')
+      const args = priorReceipt?.args ?? { sessionId, runId: run.runId, requestId: options.requestId ?? requestId(type + '-' + kind),
         ...(options.expectedUpdatedAt !== undefined ? { expectedUpdatedAt: options.expectedUpdatedAt } : {}),
       }
       return perform(key, kind, args, async () => {
         const result = await call(CONFIG_ENDPOINTS[kind], args)
-        if (result?.accepted !== true) throw Object.assign(new Error('android-control-refused'), { code: 'refused' })
+        assertTypeSupported(type)
+        if (result?.accepted !== true) throw Object.assign(new Error(type + '-control-refused'), { code: 'refused' })
         accept(result.run, sessionId, kind === 'stop' ? run.runId : undefined, run.configId)
         return result
       })
@@ -194,6 +209,7 @@ export function createAppLifecycleClient({ call, store, getDeviceSnapshot, isAct
       if (!receipt) return hydrate(sessionId, { force: true })
       return perform(key, receipt.kind, receipt.args, async () => {
         const result = await call(CONFIG_ENDPOINTS[receipt.kind === 'start' ? 'run' : receipt.kind], receipt.args)
+        assertTypeSupported(runConfigType({ configId }))
         accept(receipt.kind === 'start' ? result : result.run, sessionId, undefined, configId)
         return result
       })

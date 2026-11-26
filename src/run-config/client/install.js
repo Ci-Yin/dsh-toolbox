@@ -11,7 +11,7 @@ import { createAndroidClient } from './android.js'
 export const RUN_CONFIG_SLOTS = ['conversation.session.header.utilities', 'shell.overlay', 'conversation.hero.workspace']
 const OWN_IDS = ['dsh-toolbox-run-config', 'dsh-toolbox-run-config-dialog', 'dsh-toolbox-run-config-hero']
 const STATES = ['disabled', 'starting', 'ready', 'conflict', 'unavailable', 'error']
-const NO_CAPABILITIES = Object.freeze({ tasks: false, command: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false })
+const NO_CAPABILITIES = Object.freeze({ tasks: false, command: false, commandLifecycle: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false })
 const unavailable = (reason = 'missing-services') => ({ provider: 'dsh-toolbox', status: 'unavailable', reason, capabilities: NO_CAPABILITIES })
 
 export function normalizeStatus(value) {
@@ -165,11 +165,11 @@ export function createRunConfigClient({ React, getPrimitives }) {
             const owned = []
             let leaseActive = true
             const rpc = createUnifiedRunConfigRpc(connection, () => leaseActive && runtimeActive && !closed)
-            const androidClient = createAndroidClient({ rpc, store: taskRunnerStore, isLifecycleSupported: () => hostStatus.capabilities.androidLifecycle === true })
+            const androidClient = createAndroidClient({ rpc, store: taskRunnerStore, isLifecycleSupported: () => hostStatus.capabilities.androidLifecycle === true, isCommandLifecycleSupported: () => hostStatus.capabilities.commandLifecycle === true })
             try {
               const primitives = getPrimitives?.()
               if (!primitives?.Modal || !primitives?.Button || !primitives?.Toast || !primitives?.Tooltip) throw new Error('missing-primitives')
-              const runtime = { React, primitives, taskRunnerStore, androidClient, isActive: () => leaseActive && runtimeActive && !closed, canRunCommand: () => hostStatus.capabilities.command === true, canRunAndroid: () => hostStatus.capabilities.androidRun === true, canControlAndroid: () => hostStatus.capabilities.androidLifecycle === true, subscribeStatus: subscribe, getStatus: getSnapshot }
+              const runtime = { React, primitives, taskRunnerStore, androidClient, isActive: () => leaseActive && runtimeActive && !closed, canRunCommand: () => hostStatus.capabilities.command === true, canControlCommand: () => hostStatus.capabilities.commandLifecycle === true, canRunAndroid: () => hostStatus.capabilities.androidRun === true, canControlAndroid: () => hostStatus.capabilities.androidLifecycle === true, subscribeStatus: subscribe, getStatus: getSnapshot }
               const components = createComponents(runtime)
               owned.push(acquireStyles())
               owned.push(locale.register(NS, { en, zh }))

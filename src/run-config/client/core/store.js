@@ -1,4 +1,5 @@
 import { isAndroidAppTerminal } from '../../shared/app-lifecycle.js'
+import { COMMAND_RUN_TERMINAL_PHASES } from '../../shared/contract.js'
 
 /** Per-factory state; never shared across plugin instances. */
 export function createTaskRunnerStore() {
@@ -110,7 +111,7 @@ export function createTaskRunnerStore() {
         // an older generation without admitting a stale observer's old owner.
         if (slot.currentRunId !== null) selected = appRuns[slot.currentRunId]
         else selected = Object.values(appRuns).filter(candidate => candidate.sessionId === run.sessionId &&
-          candidate.configId === run.configId && isAndroidAppTerminal(candidate.phase))
+          candidate.configId === run.configId && (candidate.type === 'command' ? COMMAND_RUN_TERMINAL_PHASES.includes(candidate.phase) : isAndroidAppTerminal(candidate.phase)))
           .sort((a, b) => b.generation - a.generation || b.revision - a.revision)[0]
         if (selected) selected = { ...selected, ...slot }
         else if (current) selected = { ...current, ...slot, observationError: 'slot-owner-pending' }

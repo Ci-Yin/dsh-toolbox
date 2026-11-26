@@ -6,7 +6,7 @@ import {
 import { ok, serveEnvelope } from './envelope.js'
 import { inspectOwnership, service } from './ownership.js'
 
-const NO_CAPABILITIES = { tasks: false, command: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false }
+const NO_CAPABILITIES = { tasks: false, command: false, commandLifecycle: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false }
 const REQUIREMENTS = ['storageDomain', 'tools', 'connection', 'agents', 'skills']
 
 function hasServices(ctx) {
@@ -36,6 +36,7 @@ export function installRunConfigHost(ctx, {
   let queue = Promise.resolve()
   let closePromise
   let androidJobLedger
+  let commandJobLedger
   let lifecycleRuntime
   let jobsGeneration = 0
   const scopes = []
@@ -68,6 +69,12 @@ export function installRunConfigHost(ctx, {
           && typeof active.detachController === 'function'
           && typeof service(current, 'jobs')?.start === 'function'
           && typeof service(current, 'jobs')?.wait === 'function'
+          && typeof service(current, 'shell')?.resolve === 'function'
+          && typeof service(current, 'shell')?.execute === 'function',
+        commandLifecycle: active.commandAvailable && active.jobsGeneration === jobsGeneration
+          && typeof active.detachController === 'function' && Boolean(active.runtime?.commandJobLedger)
+          && typeof active.runtime?.startCommandRun === 'function'
+          && ['start', 'get', 'wait', 'kill'].every(name => typeof service(current, 'jobs')?.[name] === 'function')
           && typeof service(current, 'shell')?.resolve === 'function'
           && typeof service(current, 'shell')?.execute === 'function',
         tool: active.toolEnabled,
@@ -186,7 +193,8 @@ export function installRunConfigHost(ctx, {
     try {
       const loaded = await loadRuntime(target)
       if (!androidJobLedger && typeof loaded.createAndroidJobLedger === 'function') androidJobLedger = loaded.createAndroidJobLedger()
-      const runtime = { ...loaded, androidJobLedger }
+      if (!commandJobLedger && typeof loaded.createCommandJobLedger === 'function') commandJobLedger = loaded.createCommandJobLedger()
+      const runtime = { ...loaded, androidJobLedger, commandJobLedger }
       lifecycleRuntime = runtime
       record.runtime = runtime
       record.commandAvailable = typeof runtime.createUserMessage === 'function'
@@ -283,6 +291,7 @@ export function installRunConfigHost(ctx, {
       const attempt = async (run) => {
         try { await run() } catch (error) { errors.push(error) }
       }
+      await attempt(() => lifecycleRuntime?.disposeCommandLifecycle?.(lifecycleRuntime))
       await attempt(() => lifecycleRuntime?.disposeAndroidLifecycle?.(lifecycleRuntime))
       await attempt(() => stop(active))
       for (const record of [...pendingCleanup]) await attempt(() => stop(record))

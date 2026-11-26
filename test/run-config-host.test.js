@@ -150,7 +150,7 @@ test('disabled host serves standard status without reading storage or loading pe
   const response = await (await h.rpc(RUN_CONFIG_STATUS_ENDPOINT)).json()
   assert.deepEqual(response, { type: 'server-response', rpcId: 'rpc-1', result: { ok: true, value: {
     provider: 'dsh-toolbox', status: 'disabled', reason: 'disabled',
-    capabilities: { tasks: false, command: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false },
+    capabilities: { tasks: false, command: false, commandLifecycle: false, tool: false, skill: false, unified: false, androidTasks: false, androidDevices: false, androidRun: false, androidLifecycle: false, reorder: false },
   } } })
   assert.equal(h.routes.size, 1)
   await h.controller.close()

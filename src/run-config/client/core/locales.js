@@ -9,6 +9,17 @@
 export const NS = 'dsh-toolbox-run-config'
 /** Simplified Chinese copy. */
 export const zh = {
+  commandLifecycleUnavailable: '当前宿主仅支持启动命令；加载新版宿主可使用重新运行和停止。',
+  commandRestoring: '正在恢复命令作业状态…',
+  commandRestoreFailed: '命令作业状态恢复失败，请刷新。',
+  command_starting: '正在启动命令',
+  command_running: '命令运行中',
+  command_stopping: '正在停止命令',
+  command_unknown: '命令状态未知',
+  command_exited: '命令已结束',
+  command_stopped: '命令已停止',
+  command_failed: '命令执行失败',
+  refreshCommand: '刷新命令状态',
   runDetails: "当前配置运行详情",
   rerun: '重新运行',
   retryStop: '重试停止',
@@ -137,6 +148,17 @@ export const zh = {
 }
 /** English copy. */
 export const en = {
+  commandLifecycleUnavailable: 'This Host supports starting commands only. Load an updated Host for rerun and stop controls.',
+  commandRestoring: 'Restoring command job state…',
+  commandRestoreFailed: 'Could not restore command job state. Refresh to retry.',
+  command_starting: 'Starting command',
+  command_running: 'Command running',
+  command_stopping: 'Stopping command',
+  command_unknown: 'Command state unknown',
+  command_exited: 'Command finished',
+  command_stopped: 'Command stopped',
+  command_failed: 'Command failed',
+  refreshCommand: 'Refresh command state',
   runDetails: "Current configuration details",
   rerun: 'Rerun',
   retryStop: 'Retry stop',

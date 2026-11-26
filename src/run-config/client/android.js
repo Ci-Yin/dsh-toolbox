@@ -38,7 +38,7 @@ export function validateAndroidTask(value = {}) {
 }
 export function toAndroidTaskPayload(value) { return payloadForType(value, 'android') }
 
-export function createAndroidClient({ connection, rpc, store = createTaskRunnerStore(), pollIntervalMs = 1000, isLifecycleSupported = () => true } = {}) {
+export function createAndroidClient({ connection, rpc, store = createTaskRunnerStore(), pollIntervalMs = 1000, isLifecycleSupported = () => true, isCommandLifecycleSupported = () => false } = {}) {
   let active = true
   const adapter = rpc ?? createUnifiedRunConfigRpc(connection, () => active)
   const discoveries = new Map()
@@ -49,7 +49,7 @@ export function createAndroidClient({ connection, rpc, store = createTaskRunnerS
     return result
   }
   const getDeviceSnapshot = options => store.getSnapshot().deviceSnapshots[deviceContextKey(options)] ?? EMPTY_DEVICES
-  const lifecycle = createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive: () => active, isSupported: isLifecycleSupported, pollIntervalMs })
+  const lifecycle = createAppLifecycleClient({ call, store, getDeviceSnapshot, isActive: () => active, isSupported: isLifecycleSupported, isCommandSupported: isCommandLifecycleSupported, pollIntervalMs })
   const api = {
     store,
     getSnapshot: store.getSnapshot,

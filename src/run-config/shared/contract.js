@@ -52,6 +52,10 @@ export function taskRunnerEndpointName(endpoint) {
 }
 /** Unified browser view. Legacy wire and persisted IDs above stay unchanged. */
 export const CONFIG_VIEW_NAMESPACE = 'dsh-toolbox/run-config'
+
+/** Command snapshots follow host jobs, not Android remote App observation. */
+export const COMMAND_RUN_PHASES = Object.freeze(['starting', 'running', 'stopping', 'unknown', 'exited', 'stopped', 'failed'])
+export const COMMAND_RUN_TERMINAL_PHASES = Object.freeze(['exited', 'stopped', 'failed'])
 export const CONFIG_VIEW_ENDPOINTS = [
   'configs/list', 'configs/create', 'configs/update', 'configs/delete',
   'configs/duplicate', 'configs/reorder', 'configs/run', 'configs/devices',

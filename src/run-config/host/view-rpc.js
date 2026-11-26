@@ -5,6 +5,7 @@ import { ok, serveEnvelope } from './envelope.js'
 import { service } from './ownership.js'
 import { canonicalizeWorkspacePath } from './tasks.js'
 import { runCommandTask } from './command.js'
+import { isCommandRun } from './command-lifecycle.js'
 
 function object(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Object.assign(new Error('Expected an object payload'), { code: 'bad-request' })
@@ -83,6 +84,12 @@ export async function registerConfigViewRpc(ctx, repository, runtime, withOperat
           const started = await runtime.startAndroidJob(ctx, () => repository.get(id), request, runtime)
           return ok(started.run ?? started)
         }
+        if (runtime.commandJobLedger && typeof runtime.startCommandRun === 'function') {
+          return ok(await runtime.startCommandRun(ctx, () => repository.get(id), {
+            id, sessionId, requestId,
+            ...(input.expectedUpdatedAt === undefined ? {} : { expectedUpdatedAt: input.expectedUpdatedAt }),
+          }, { ...runtime, commandCanStart: () => capabilities().commandLifecycle === true }))
+        }
         const task = await repository.get(id)
         if (!task) throw Object.assign(new Error('Configuration no longer exists'), { code: 'not-found' })
         if (task.type === 'llm') throw new Error('LLM configurations run through the session composer')
@@ -104,15 +111,31 @@ export async function registerConfigViewRpc(ctx, repository, runtime, withOperat
         return ok({ jobId })
       }
       case 'configs/job': {
+        if (isCommandRun(input, runtime)) {
+          if (typeof runtime.getCommandRun !== 'function') throw unavailable('Command tracking is unavailable')
+          const identity = input.runId !== undefined ? { runId: required(input, 'runId') } : { jobId: required(input, 'jobId') }
+          return ok(await runtime.getCommandRun(ctx, { sessionId: required(input, 'sessionId'), ...identity }, runtime))
+        }
         if (typeof runtime.getAndroidJob !== 'function') throw unavailable('Android job tracking is unavailable')
         const identity = input.runId !== undefined ? { runId: required(input, 'runId') } : { jobId: required(input, 'jobId') }
         return ok(await runtime.getAndroidJob(ctx, { sessionId: required(input, 'sessionId'), ...identity }, runtime))
       }
       case 'configs/stop': {
+        if (isCommandRun(input, runtime)) {
+          if (typeof runtime.stopCommandRun !== 'function') throw unavailable('Command stopping is unavailable')
+          return ok(await runtime.stopCommandRun(ctx, { sessionId: required(input, 'sessionId'), runId: required(input, 'runId'), requestId: required(input, 'requestId') }, runtime))
+        }
         if (typeof runtime.stopAndroidRun !== 'function') throw unavailable('Android app stopping is unavailable')
         return ok(await runtime.stopAndroidRun(ctx, { sessionId: required(input, 'sessionId'), runId: required(input, 'runId'), requestId: required(input, 'requestId') }, runtime))
       }
       case 'configs/rerun': {
+        if (isCommandRun(input, runtime)) {
+          if (!capabilities().commandLifecycle || typeof runtime.rerunCommandRun !== 'function') throw unavailable('Command rerun is unavailable')
+          return ok(await runtime.rerunCommandRun(ctx, {
+            sessionId: required(input, 'sessionId'), runId: required(input, 'runId'), requestId: required(input, 'requestId'),
+            ...(input.expectedUpdatedAt === undefined ? {} : { expectedUpdatedAt: input.expectedUpdatedAt }),
+          }, { ...runtime, commandCanStart: () => capabilities().commandLifecycle === true, resolveConfig: id => repository.get(id) }))
+        }
         if (!capabilities().androidLifecycle || typeof runtime.rerunAndroidRun !== 'function') throw unavailable('Android app rerun is unavailable')
         return ok(await runtime.rerunAndroidRun(ctx, {
           sessionId: required(input, 'sessionId'), runId: required(input, 'runId'), requestId: required(input, 'requestId'),
@@ -120,10 +143,22 @@ export async function registerConfigViewRpc(ctx, repository, runtime, withOperat
         }, { ...runtime, resolveConfig: id => repository.get(id) }))
       }
       case 'configs/runs': {
-        if (typeof runtime.listAndroidRuns !== 'function') throw unavailable('Android app state recovery is unavailable')
-        return ok(await runtime.listAndroidRuns(ctx, { sessionId: required(input, 'sessionId') }, runtime))
+        const sessionId = required(input, 'sessionId')
+        const lists = []
+        if (typeof runtime.listAndroidRuns === 'function') lists.push(await runtime.listAndroidRuns(ctx, { sessionId }, runtime))
+        if (runtime.commandJobLedger && typeof runtime.listCommandRuns === 'function') lists.push(await runtime.listCommandRuns(ctx, { sessionId }, runtime))
+        if (!lists.length) throw unavailable('Run state recovery is unavailable')
+        return ok({ runs: lists.flatMap(result => result.runs) })
       }
       case 'configs/cancel': {
+        if (isCommandRun(input, runtime)) {
+          if (typeof runtime.cancelCommandRun !== 'function') throw unavailable('Command cancellation is unavailable')
+          const identity = input.runId !== undefined ? { runId: required(input, 'runId') } : { jobId: required(input, 'jobId') }
+          return ok(await runtime.cancelCommandRun(ctx, {
+            sessionId: required(input, 'sessionId'), ...identity,
+            ...(input.requestId === undefined ? {} : { requestId: required(input, 'requestId') }),
+          }, runtime))
+        }
         if (typeof runtime.cancelAndroidJob !== 'function') throw unavailable('Android job cancellation is unavailable')
         const identity = input.runId !== undefined ? { runId: required(input, 'runId') } : { jobId: required(input, 'jobId') }
         return ok(await runtime.cancelAndroidJob(ctx, {

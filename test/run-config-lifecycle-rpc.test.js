@@ -4,6 +4,8 @@ import { registerConfigViewRpc } from '../src/run-config/host/view-rpc.js'
 import { registerAndroidRpc } from '../src/run-config/host/android/rpc.js'
 import { configViewEndpointName, configViewRoutePath } from '../src/run-config/shared/contract.js'
 import { errorResponse } from '../src/run-config/host/envelope.js'
+import * as commandLifecycle from '../src/run-config/host/command-lifecycle.js'
+import { runCommandTask } from '../src/run-config/host/command.js'
 
 function fixture(runtime = {}, repository = {}) {
   const routes = new Map()
@@ -151,4 +153,264 @@ test('real unified routes connect deploy, process confirmation, stop and rerun u
     assert.equal(effects.length, 2)
     for (const call of effects) assert.deepEqual(call.argv.slice(1), ['-s', 'SERIAL-1', 'shell', 'am', 'force-stop', '--user', '10', 'org.example.app'])
   } finally { await jobs.disposeAndroidLifecycle(runtime); await dispose() }
+})
+
+const deferred = () => {
+  let resolve
+  const promise = new Promise(done => { resolve = done })
+  return { promise, resolve }
+}
+const commandTurn = () => new Promise(resolve => setImmediate(resolve))
+async function commandUntil(read, phase) {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const value = await read()
+    if (value.phase === phase) return value
+    await commandTurn()
+  }
+  assert.fail('Command did not reach ' + phase)
+}
+
+async function commandFixture(t, options = {}) {
+  const jobs = new Map()
+  const processes = []
+  const notifications = []
+  const calls = { reads: 0, kills: 0 }
+  const agents = new Map()
+  const agent = { id: 'command-session', status: 'idle', session: { header: { cwd: process.cwd() } },
+    followup: value => notifications.push(value), inject: value => notifications.push(value) }
+  agents.set(agent.id, agent)
+  const task = { id: 'task:command', type: 'command', scope: 'global', name: 'Command', command: 'echo hello', updatedAt: 'v1' }
+  const services = {
+    agents: { get: id => agents.get(id) },
+    jobs: {
+      start(spec) {
+        const id = 'task-' + (jobs.size + 1)
+        const hooks = spec.run()
+        const settled = deferred()
+        const view = { id, kind: spec.kind, label: spec.label, status: 'running', owner: spec.owner }
+        jobs.set(id, { view, hooks, settled })
+        hooks.done.then(outcome => { Object.assign(view, outcome); settled.resolve({ ...view }) }, failure => {
+          Object.assign(view, { status: 'failed', detail: failure.message }); settled.resolve({ ...view })
+        })
+        return id
+      },
+      get(id, sessionId) {
+        const job = jobs.get(id)
+        if (!job || job.view.owner !== sessionId) throw new Error('foreign or missing job')
+        if (options.observationError) throw new Error('job observation unavailable')
+        return { ...job.view }
+      },
+      wait(id, _timeout, sessionId) {
+        const job = jobs.get(id)
+        assert.equal(job.view.owner, sessionId)
+        return job.settled.promise
+      },
+      kill(id, sessionId) {
+        const job = jobs.get(id)
+        assert.equal(job.view.owner, sessionId)
+        calls.kills += 1
+        job.hooks.cancel('user stop')
+        job.view.status = 'stopping'
+        return 'requested'
+      },
+    },
+    shell: {
+      resolve: spec => spec,
+      execute: async spec => {
+        const done = deferred()
+        const proc = { done: done.promise, exitCode: null, status: 'running', signal: null,
+          readOutput: () => ({ delta: 'command output', lossy: false }),
+          kill() { proc.status = 'killed' },
+        }
+        processes.push({ proc, done, spec })
+        return proc
+      },
+    },
+  }
+  const runtime = { ...commandLifecycle, commandJobLedger: commandLifecycle.createCommandJobLedger(),
+    createUserMessage: value => value, boundContextSummary: value => value }
+  const base = fixture(runtime, { get: async () => { calls.reads += 1; if (options.resolveWait) await options.resolveWait.promise; return options.deleted ? undefined : { ...task } } })
+  const ctx = { agents: services.agents, logger: { warn() {} }, get: name => services[name] ?? base.ctx.get(name) }
+  const install = () => registerConfigViewRpc(ctx, { get: async () => {
+    calls.reads += 1
+    if (options.resolveWait) await options.resolveWait.promise
+    return options.deleted ? undefined : { ...task }
+  } }, runtime, fn => fn(), { capabilities: () => ({ command: true, commandLifecycle: options.available !== false }) })
+  let dispose = await install()
+  const finish = async (index = 0, status = 'completed') => {
+    const item = processes[index]
+    if (!item) return
+    item.proc.status = status
+    item.proc.exitCode = status === 'completed' ? 0 : status === 'failed' ? 2 : null
+    item.done.resolve()
+    await commandTurn()
+  }
+  t.after(async () => {
+    commandLifecycle.disposeCommandLifecycle(runtime)
+    for (let i = 0; i < processes.length; i += 1) await finish(i)
+    await dispose()
+  })
+  return { ...base, ctx, runtime, agents, agent, task, jobs, processes, notifications, calls, finish,
+    reopen: async () => { await dispose(); dispose = await install() },
+    run: (extra = {}) => base.view('configs/run', { id: task.id, sessionId: agent.id, requestId: 'start', ...extra }),
+    get: run => base.view('configs/job', { sessionId: agent.id, runId: run.runId }),
+    control: (endpoint, run, extra = {}) => base.view(endpoint, { sessionId: agent.id, runId: run.runId, requestId: endpoint, ...extra }),
+  }
+}
+
+test('command run snapshots recover across route remount and keep legacy launches independent', async t => {
+  const h = await commandFixture(t)
+  const start = await h.run()
+  assert.equal(start.ok, true)
+  const run = start.value
+  assert.equal(run.type, 'command')
+  assert.equal(run.phase, 'running')
+  assert.equal(run.currentRunId, run.runId)
+  assert.equal(run.generation, 1)
+  await h.reopen()
+  assert.equal((await h.view('configs/runs', { sessionId: h.agent.id })).value.runs[0].runId, run.runId)
+  assert.equal((await h.view('configs/job', { sessionId: h.agent.id, jobId: run.jobId })).value.runId, run.runId)
+  const legacyJob = runCommandTask(h.ctx, h.task, h.agent, process.cwd(), h.runtime)
+  assert.notEqual(legacyJob, run.jobId)
+  assert.equal((await h.view('configs/runs', { sessionId: h.agent.id })).value.runs.length, 1)
+  await h.finish(0)
+  const ended = (await h.get(run)).value
+  assert.equal(ended.phase, 'exited')
+  assert.equal(ended.currentRunId, null)
+  assert.ok(ended.revision > run.revision)
+})
+
+test('command same request is coalesced before config read and replays after delete', async t => {
+  const wait = deferred()
+  const options = { resolveWait: wait }
+  const h = await commandFixture(t, options)
+  const one = h.run()
+  const duplicate = h.run()
+  await commandTurn()
+  assert.equal(h.calls.reads, 1)
+  const busy = await h.run({ requestId: 'another' })
+  assert.equal(busy.error.code, 'command-run-busy')
+  wait.resolve()
+  const [first, second] = await Promise.all([one, duplicate])
+  assert.deepEqual(first, second)
+  assert.equal(h.processes.length, 1)
+  options.deleted = true
+  assert.deepEqual(await h.run(), first)
+  assert.equal(h.calls.reads, 1)
+  assert.equal((await h.run({ id: 'task:other' })).error.code, 'command-request-conflict')
+})
+
+test('command stop is idempotent and reports stopping until actual job settlement', async t => {
+  const h = await commandFixture(t)
+  const run = (await h.run()).value
+  const stopped = await h.control('configs/stop', run)
+  assert.equal(stopped.value.run.phase, 'stopping')
+  assert.equal(h.calls.kills, 1)
+  assert.deepEqual(await h.control('configs/stop', run), stopped)
+  assert.equal(h.calls.kills, 1)
+  assert.equal((await h.get(run)).value.currentRunId, run.runId)
+  await h.finish(0, 'killed')
+  assert.equal((await h.get(run)).value.phase, 'stopped')
+  assert.equal((await h.get(run)).value.currentRunId, null)
+  assert.equal((await h.view('configs/cancel', { sessionId: h.agent.id, jobId: run.jobId })).value.accepted, true)
+})
+
+test('command rerun waits for predecessor terminal and protects the next generation slot', async t => {
+  const h = await commandFixture(t)
+  const old = (await h.run()).value
+  const receipt = await h.control('configs/rerun', old, { expectedUpdatedAt: 'v1' })
+  const next = receipt.value.run
+  assert.equal(next.phase, 'starting')
+  assert.equal(next.generation, old.generation + 1)
+  assert.equal(next.currentRunId, next.runId)
+  await commandUntil(async () => (await h.get(old)).value, 'stopping')
+  assert.equal(h.processes.length, 1)
+  assert.deepEqual(await h.control('configs/rerun', old, { expectedUpdatedAt: 'v1' }), receipt)
+  await h.finish(0, 'killed')
+  const running = await commandUntil(async () => (await h.get(next)).value, 'running')
+  assert.equal(h.processes.length, 2)
+  assert.equal(running.currentRunId, next.runId)
+  assert.equal((await h.get(old)).value.currentRunId, next.runId)
+  assert.equal((await h.control('configs/rerun', old, { requestId: 'stale-rerun' })).error.code, 'command-rerun-conflict')
+})
+
+test('command stale config rerun fails without stopping original and restores slot', async t => {
+  const h = await commandFixture(t)
+  const old = (await h.run()).value
+  const next = (await h.control('configs/rerun', old, { expectedUpdatedAt: 'stale' })).value.run
+  const failed = await commandUntil(async () => (await h.get(next)).value, 'failed')
+  assert.equal(failed.error.code, 'command-config-conflict')
+  assert.equal(failed.currentRunId, old.runId)
+  assert.equal(h.calls.kills, 0)
+  assert.equal((await h.get(old)).value.phase, 'running')
+})
+
+test('command receipt and controls cannot transfer to another owner agent or session', async t => {
+  const h = await commandFixture(t)
+  const run = (await h.run()).value
+  const foreign = { ...h.agent, id: 'foreign-session' }
+  h.agents.set(foreign.id, foreign)
+  const denied = await h.view('configs/stop', { sessionId: foreign.id, runId: run.runId, requestId: 'steal' })
+  assert.equal(denied.error.code, 'command-run-not-found')
+  h.agents.set(h.agent.id, { ...h.agent })
+  assert.equal((await h.run()).error.code, 'command-owner-changed')
+  assert.equal((await h.get(run)).error.code, 'command-owner-changed')
+  assert.equal((await h.control('configs/stop', run)).error.code, 'command-owner-changed')
+  assert.equal(h.calls.kills, 0)
+})
+
+test('command observation unknown retains slot and does not authorize a rerun', async t => {
+  const options = {}
+  const h = await commandFixture(t, options)
+  const run = (await h.run()).value
+  options.observationError = true
+  const unknown = (await h.get(run)).value
+  assert.equal(unknown.phase, 'unknown')
+  assert.equal(unknown.currentRunId, run.runId)
+  assert.equal((await h.control('configs/rerun', run)).error.code, 'command-rerun-conflict')
+  options.observationError = false
+  assert.equal((await h.get(run)).value.phase, 'running')
+  await h.finish(0, 'failed')
+  assert.equal((await h.get(run)).value.phase, 'failed')
+})
+
+test('host unload does not kill a command or launch its pending rerun', async t => {
+  const h = await commandFixture(t)
+  const old = (await h.run()).value
+  const next = (await h.control('configs/rerun', old)).value.run
+  await commandUntil(async () => (await h.get(old)).value, 'stopping')
+  const kills = h.calls.kills
+  commandLifecycle.disposeCommandLifecycle(h.runtime)
+  assert.equal(h.calls.kills, kills)
+  await h.finish(0, 'killed')
+  assert.equal(h.processes.length, 1)
+  assert.equal((await h.get(next)).value.phase, 'failed')
+})
+
+test('stopping a pending command rerun prevents a late shell launch', async t => {
+  const h = await commandFixture(t)
+  const old = (await h.run()).value
+  const next = (await h.control('configs/rerun', old)).value.run
+  await commandUntil(async () => (await h.get(old)).value, 'stopping')
+  const stop = await h.control('configs/stop', next, { requestId: 'cancel-next' })
+  assert.equal(stop.value.run.phase, 'stopped')
+  assert.equal(stop.value.run.currentRunId, old.runId)
+  await h.finish(0, 'killed')
+  assert.equal(h.processes.length, 1)
+  assert.equal((await h.get(next)).value.currentRunId, null)
+})
+
+test('command capability loss preserves receipts but blocks pending rerun spawn and new starts', async t => {
+  const options = {}
+  const h = await commandFixture(t, options)
+  const first = await h.run()
+  const next = (await h.control('configs/rerun', first.value)).value.run
+  await commandUntil(async () => (await h.get(first.value)).value, 'stopping')
+  options.available = false
+  assert.deepEqual(await h.run(), first)
+  assert.equal((await h.run({ requestId: 'late-new' })).error.code, 'command-unavailable')
+  await h.finish(0, 'killed')
+  const failed = await commandUntil(async () => (await h.get(next)).value, 'failed')
+  assert.equal(failed.error.code, 'command-unavailable')
+  assert.equal(h.processes.length, 1)
 })

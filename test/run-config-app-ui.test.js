@@ -4,6 +4,8 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createPortal } from 'react-dom'
 import { JSDOM } from 'jsdom'
+import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
 import { createComponents } from '../src/run-config/client/components.js'
 import { createTaskRunnerStore } from '../src/run-config/client/core/store.js'
 import { createAndroidClient, configRunKey, deviceContextKey } from '../src/run-config/client/android.js'
@@ -33,17 +35,45 @@ const snapshot = (phase, patch = {}) => ({ runId: 'r1', jobId: 'j1', configId: c
   target: { serial: 'A', userId: 10, applicationId: 'com.app', component: 'com.app/.Main', adbPath: 'adb' }, ...patch })
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
 
-async function harness({ phase, supported = true, handler = () => undefined, records = [config, llm] } = {}) {
+const commandConfig = { id: 'task:command', name: 'Command A', type: 'command', scope: 'global', command: 'fake command', updatedAt: 'c1' }
+const commandSnapshot = (phase, patch = {}) => ({ type: 'command', runId: 'command-run-1', jobId: 'command-job-1', configId: commandConfig.id, name: commandConfig.name, sessionId: 's', phase,
+  stage: phase === 'stopping' ? 'stop' : 'command', cwd: '/w', generation: 1, revision: 1,
+  currentRunId: ['exited', 'stopped', 'failed'].includes(phase) ? null : patch.runId ?? 'command-run-1',
+  slotRevision: (patch.generation ?? 1) * 2 - (['exited', 'stopped', 'failed'].includes(phase) ? 0 : 1), ...patch })
+
+// Inspect the actual classic-script definitions without adding test exports to production.
+function bundledRuntime(dom) {
+  const source = readFileSync(new URL('../client.js', import.meta.url), 'utf-8')
+  const bootstrap = "    const { createToolbox } = __require('src/features.js')"
+  assert.equal(source.split(bootstrap).length, 2)
+  let registration
+  dom.window.__ModuleLoader__ = { load: value => { registration = value } }
+  vm.runInNewContext(source.replace(bootstrap, '    window.__testRequire = __require\n' + bootstrap), {
+    window: dom.window, document: dom.window.document, console, setTimeout, clearTimeout, queueMicrotask,
+  })
+  registration.factory(name => { assert.equal(name, 'react'); return React })
+  const load = dom.window.__testRequire
+  return {
+    ...load('src/run-config/client/components.js'),
+    ...load('src/run-config/client/core/store.js'),
+    ...load('src/run-config/client/android.js'),
+  }
+}
+
+async function harness({ phase, supported = true, handler = () => undefined, kind = 'android', bundled = false, records = [kind === 'command' ? commandConfig : config, llm] } = {}) {
+  const makeSnapshot = kind === 'command' ? commandSnapshot : snapshot
+  const selectedConfig = kind === 'command' ? commandConfig : config
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'http://localhost/' })
   const old = { window: globalThis.window, document: globalThis.document, Node: globalThis.Node }
   Object.assign(globalThis, { window: dom.window, document: dom.window.document, Node: dom.window.Node })
   dom.window.HTMLElement.prototype.attachEvent = () => {}
   dom.window.HTMLElement.prototype.detachEvent = () => {}
   const root = createRoot(dom.window.document.getElementById('root'))
-  const store = createTaskRunnerStore()
+  const runtime = bundled ? bundledRuntime(dom) : { createTaskRunnerStore, createAndroidClient, createComponents }
+  const store = runtime.createTaskRunnerStore()
   const calls = []
   let capability = supported
-  let runs = phase ? [snapshot(phase)] : []
+  let runs = phase ? [makeSnapshot(phase)] : []
   const rpc = { async call(endpoint, args = {}) {
     calls.push({ endpoint, args })
     const override = handler(endpoint, args)
@@ -52,18 +82,18 @@ async function harness({ phase, supported = true, handler = () => undefined, rec
     if (endpoint === 'configs/runs') return { runs }
     if (endpoint === 'configs/devices') return { devices: [{ serial: 'A', model: 'Phone A', status: 'device' }, { serial: 'B', model: 'Phone B', status: 'device' }] }
     if (endpoint === 'configs/job') return runs.find(run => run.runId === args.runId)
-    if (endpoint === 'configs/stop') { runs = [snapshot('stopping', { revision: 2 })]; return { accepted: true, run: runs[0] } }
-    if (endpoint === 'configs/rerun') { runs = [snapshot('deploying', { runId: 'r2', generation: 2 })]; return { accepted: true, run: runs[0] } }
-    if (endpoint === 'configs/run') { runs = [snapshot('deploying', { target: undefined })]; return runs[0] }
+    if (endpoint === 'configs/stop') { runs = [makeSnapshot('stopping', { revision: 2 })]; return { accepted: true, run: runs[0] } }
+    if (endpoint === 'configs/rerun') { runs = [makeSnapshot(kind === 'command' ? 'starting' : 'deploying', { runId: kind === 'command' ? 'command-run-2' : 'r2', generation: 2 })]; return { accepted: true, run: runs[0] } }
+    if (endpoint === 'configs/run') { runs = [makeSnapshot(kind === 'command' ? 'running' : 'deploying', { target: undefined })]; return runs[0] }
     throw new Error('Unexpected fake RPC ' + endpoint)
   } }
-  const client = createAndroidClient({ rpc, store, pollIntervalMs: 60000, isLifecycleSupported: () => capability })
-  const views = createComponents({ React, primitives, taskRunnerStore: store, androidClient: client, isActive: () => true,
-    canRunCommand: () => true, canRunAndroid: () => true, canControlAndroid: () => capability })
+  const client = runtime.createAndroidClient({ rpc, store, pollIntervalMs: 60000, isLifecycleSupported: () => kind === 'android' && capability, isCommandLifecycleSupported: () => kind === 'command' && capability })
+  const views = runtime.createComponents({ React, primitives, taskRunnerStore: store, androidClient: client, isActive: () => true,
+    canRunCommand: () => true, canRunAndroid: () => true, canControlAndroid: () => kind === 'android' && capability, canControlCommand: () => kind === 'command' && capability })
   const props = { rpc, sessionId: 's', t: translator('en'), useSessions: fn => fn({ byId: { s: { cwd: '/w' }, other: { cwd: '/other' } } }),
     useInput: fn => fn({ draft: '' }), inputActions: { setDraft() {}, submit() {} } }
   const render = async changes => { await act(async () => root.render(h(views.RunControl, { ...props, ...changes }))) }
-  store.setSelected(config.id)
+  store.setSelected(selectedConfig.id)
   // Deliberately select B. Restored active runs must still show and stop A.
   for (const adbPath of [undefined, 'adb']) {
     const key = deviceContextKey({ sessionId: 's', workspacePath: '/w', adbPath })
@@ -78,7 +108,7 @@ async function harness({ phase, supported = true, handler = () => undefined, rec
     removeConfig: id => { records = records.filter(record => record.id !== id) },
     moveConfig: (id, workspacePath) => { records = records.map(record => record.id === id ? { ...record, scope: 'workspace', workspacePath } : record) },
     hostRuns: values => { runs = values },
-    update: async (phase, patch = {}) => { const next = snapshot(phase, patch); runs = [next]; await act(async () => store.acceptAppRun(next)) },
+    update: async (phase, patch = {}) => { const next = makeSnapshot(phase, patch); runs = [next]; await act(async () => store.acceptAppRun(next)) },
     close: async () => { await act(async () => { root.unmount(); client.dispose() }); dom.window.close(); Object.assign(globalThis, old) },
   }
 }
@@ -86,7 +116,7 @@ async function harness({ phase, supported = true, handler = () => undefined, rec
 for (const [phase, primary, disabled, stopDisabled] of [
   [undefined, 'Run', false, true], ['deploying', 'Building', true, false], ['running', 'Rerun', false, false],
   ['stopping', 'Stopping app', true, true], ['unknown', 'Refresh app state', false, false],
-  ['exited', 'Rerun', false, true], ['stopped', 'Rerun', false, true], ['failed', 'Rerun', false, true],
+  ['exited', 'Run', false, true], ['stopped', 'Run', false, true], ['failed', 'Run', false, true],
 ]) test('RunCombo renders host phase ' + (phase ?? 'idle') + ' with fixed controls and current colors', async () => {
   const ui = await harness({ phase })
   try {
@@ -164,7 +194,7 @@ test('rejected stop retains running; accepted stopping waits for real stopped ph
     const calls = ui.calls.filter(call => call.endpoint === 'configs/stop')
     assert.ok(calls.every(call => call.args.runId === 'r1' && call.args.sessionId === 's' && !('deviceSerial' in call.args)))
     await ui.update('stopped', { revision: 3 })
-    assert.equal(ui.button('Rerun').disabled, false)
+    assert.equal(ui.button('Run').disabled, false)
   } finally { await ui.close() }
 })
 
@@ -204,7 +234,7 @@ for (const phase of ['exited', 'stopped', 'failed']) test('terminal ' + phase + 
   const ui = await harness({ phase })
   try {
     assert.match(ui.button('Connected devices').textContent, /Phone B/)
-    await ui.click(ui.button('Rerun'))
+    await ui.click(ui.button('Run'))
     const call = ui.calls.find(call => call.endpoint === 'configs/run')
     assert.ok(call)
     assert.equal(call.args.deviceSerial, 'B')
@@ -215,8 +245,8 @@ for (const phase of ['exited', 'stopped', 'failed']) test('terminal ' + phase + 
 test('preflight failure with no resolved target can retry with a fresh deployment', async () => {
   const ui = await harness({ handler: endpoint => endpoint === 'configs/runs' ? { runs: [snapshot('failed', { target: undefined, stage: 'preflight' })] } : undefined })
   try {
-    assert.equal(ui.button('Rerun').disabled, false)
-    await ui.click(ui.button('Rerun'))
+    assert.equal(ui.button('Run').disabled, false)
+    await ui.click(ui.button('Run'))
     assert.equal(ui.calls.filter(call => call.endpoint === 'configs/run').length, 1)
     assert.equal(ui.calls.some(call => call.endpoint === 'configs/rerun'), false)
   } finally { await ui.close() }
@@ -228,8 +258,8 @@ test('terminal matching target reruns fixed numeric user instead of starting a d
   try {
     const key = deviceContextKey({ sessionId: 's', workspacePath: '/w' })
     await act(async () => ui.store.setDeviceSelection(JSON.stringify([task.id, key]), 'A'))
-    assert.equal(ui.button('Rerun').disabled, false)
-    await ui.click(ui.button('Rerun'))
+    assert.equal(ui.button('Run').disabled, false)
+    await ui.click(ui.button('Run'))
     assert.equal(ui.calls.filter(call => call.endpoint === 'configs/rerun').length, 1)
     assert.equal(ui.calls.filter(call => call.endpoint === 'configs/run').length, 0)
     assert.equal(ui.calls.find(call => call.endpoint === 'configs/rerun').args.runId, 'r1')
@@ -304,13 +334,13 @@ test('long deployment error stays outside titlebar and remains available in menu
     assert.equal(toolbar.children.length, 2)
     assert.doesNotMatch(toolbar.textContent, /aapt|Deployment failed|SDK/)
     assert.equal(ui.dom.window.document.querySelector('[role=alert]'), null) // restored historical errors stay quiet
-    const anchor = ui.button('Rerun').parentElement
+    const anchor = ui.button('Run').parentElement
     assert.equal(anchor.dataset.portal, 'true')
-    await act(async () => ui.button('Rerun').focus())
+    await act(async () => ui.button('Run').focus())
     const tooltip = ui.dom.window.document.querySelector('[role=tooltip]')
     assert.ok(tooltip && !toolbar.contains(tooltip))
     assert.match(tooltip.textContent, /aapt unavailable/)
-    await act(async () => ui.button('Rerun').blur())
+    await act(async () => ui.button('Run').blur())
     await ui.click(toolbar.querySelector('[data-app-phase] [aria-expanded]'))
     const detail = ui.dom.window.document.querySelector('.dsh-toolbox-run-config-diagnostics')
     assert.ok(detail && !toolbar.contains(detail))
@@ -393,5 +423,144 @@ test('disabled lifecycle control explains capability on keyboard focus without e
     const stop = ui.button('Stop')
     assert.equal(stop.parentElement.getAttribute('aria-hidden'), 'true')
     assert.notEqual(stop.parentElement.tabIndex, 0)
+  } finally { await ui.close() }
+})
+
+for (const [phase, primary, disabled, stopDisabled] of [
+  [undefined, 'Run', false, true], ['starting', 'Starting command', true, false], ['running', 'Rerun', false, false],
+  ['stopping', 'Stopping command', true, true], ['unknown', 'Refresh command state', false, false],
+  ['exited', 'Run', false, true], ['stopped', 'Run', false, true], ['failed', 'Run', false, true],
+]) test('command RunCombo host phase ' + (phase ?? 'idle') + ' reuses existing controls without devices', async () => {
+  const ui = await harness({ kind: 'command', phase })
+  try {
+    assert.equal(ui.button(primary).disabled, disabled)
+    assert.equal(ui.button(phase === 'unknown' ? 'Retry stop' : 'Stop').disabled, stopDisabled)
+    assert.equal(ui.button('Connected devices'), undefined)
+    const toolbar = ui.dom.window.document.querySelector('.dsh-toolbox-run-config-run-control-control')
+    assert.equal(toolbar.children.length, 1)
+    assert.equal(toolbar.textContent, 'Command A')
+    assert.equal(ui.calls.some(call => call.endpoint === 'configs/devices'), false)
+    assert.equal(ui.calls.some(call => ['configs/run', 'configs/stop', 'configs/rerun'].includes(call.endpoint)), false)
+  } finally { await ui.close() }
+})
+
+for (const kind of ['command', 'android']) for (const phase of ['stopped', 'exited', 'failed']) {
+  test('shipped bundle restores play after ' + kind + ' ' + phase, async () => {
+    const ui = await harness({ kind, phase, bundled: true })
+    try {
+      const assertPlay = () => {
+        const run = ui.button('Run')
+        assert.ok(run)
+        assert.equal(run.dataset.action, 'play')
+        assert.equal(run.querySelector('path').getAttribute('d'), 'M4 2.5 L11.5 7 L4 11.5 Z')
+        assert.equal(ui.button('Rerun'), undefined)
+        assert.equal(ui.button('Stop').parentElement.style.visibility, 'hidden')
+      }
+      assertPlay()
+      await ui.update('running', { revision: 2, slotRevision: 3 })
+      assert.equal(ui.button('Rerun').dataset.action, 'rerun')
+      await ui.update(phase, { revision: 3, slotRevision: 4 })
+      assertPlay()
+    } finally { await ui.close() }
+  })
+}
+
+for (const action of ['rerun', 'stop']) test('shipped bundle restores running command with stop and sends configs/' + action, async () => {
+  const ui = await harness({ kind: 'command', phase: 'running', bundled: true })
+  try {
+    const stop = ui.button('Stop')
+    assert.ok(stop, 'the shipped command toolbar must contain Stop')
+    assert.equal(stop.disabled, false)
+    assert.notEqual(stop.parentElement.style.visibility, 'hidden')
+    assert.ok(ui.button('Rerun'))
+    await ui.click(ui.button(action === 'rerun' ? 'Rerun' : 'Stop'))
+    const calls = ui.calls.filter(call => call.endpoint === 'configs/' + action)
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0].args.runId, 'command-run-1')
+    assert.equal(ui.calls.some(call => call.endpoint === 'configs/run'), false, 'running commands must not submit a fresh start')
+    assert.equal(ui.calls.some(call => call.endpoint === 'configs/devices'), false)
+  } finally { await ui.close() }
+})
+
+test('command run stop and rerun use session-addressed receipts and never request Android fields', async () => {
+  const ui = await harness({ kind: 'command' })
+  try {
+    await act(async () => { ui.button('Run').click(); ui.button('Run').click() })
+    const start = ui.calls.filter(call => call.endpoint === 'configs/run')
+    assert.equal(start.length, 1)
+    assert.deepEqual(Object.keys(start[0].args).sort(), ['expectedUpdatedAt', 'id', 'requestId', 'sessionId'])
+    assert.equal(start[0].args.id, commandConfig.id)
+    assert.equal(start[0].args.sessionId, 's')
+    assert.equal(start[0].args.expectedUpdatedAt, 'c1')
+    assert.equal(ui.button('Rerun').disabled, false)
+    await ui.click(ui.button('Stop'))
+    assert.equal(ui.button('Stopping command').disabled, true)
+    assert.equal(ui.calls.find(call => call.endpoint === 'configs/stop').args.runId, 'command-run-1')
+    await ui.update('stopped', { revision: 3 })
+    await act(async () => { ui.button('Run').click(); ui.button('Run').click() })
+    const restart = ui.calls.filter(call => call.endpoint === 'configs/rerun')
+    assert.equal(restart.length, 1)
+    assert.equal(restart[0].args.runId, 'command-run-1')
+    assert.equal(restart[0].args.expectedUpdatedAt, 'c1')
+    assert.equal(ui.store.getSnapshot().runStatus[configRunKey(commandConfig.id, 's')].runId, 'command-run-2')
+    assert.equal(ui.button('Starting command').dataset.action, 'spinner')
+    assert.equal(ui.calls.some(call => call.endpoint === 'configs/devices'), false)
+  } finally { await ui.close() }
+})
+
+test('command unknown refresh cannot run and stop rejection never fabricates terminal state', async () => {
+  const ui = await harness({ kind: 'command', phase: 'unknown', handler: endpoint => {
+    if (endpoint === 'configs/stop') throw Object.assign(new Error('command stop refused'), { code: 'refused' })
+  } })
+  try {
+    await ui.click(ui.button('Refresh command state'))
+    assert.equal(ui.calls.find(call => call.endpoint === 'configs/job').args.runId, 'command-run-1')
+    await ui.click(ui.button('Retry stop'))
+    assert.match(ui.dom.window.document.querySelector('[role=alert]').textContent, /command stop refused/)
+    assert.equal(ui.store.getSnapshot().runStatus[configRunKey(commandConfig.id, 's')].phase, 'unknown')
+    assert.equal(ui.calls.some(call => ['configs/run', 'configs/rerun'].includes(call.endpoint)), false)
+  } finally { await ui.close() }
+})
+
+test('command hydration failure blocks controls but leaves LLM usable and refresh read-only', async () => {
+  let fail = true
+  const ui = await harness({ kind: 'command', handler: endpoint => {
+    if (endpoint === 'configs/runs' && fail) throw new Error('ledger unavailable')
+  } })
+  try {
+    assert.ok(ui.button('Refresh command state'))
+    await act(async () => ui.store.setSelected(llm.id))
+    assert.equal(ui.button('Run').disabled, false)
+    await act(async () => ui.store.setSelected(commandConfig.id))
+    fail = false
+    await ui.click(ui.button('Refresh command state'))
+    assert.equal(ui.button('Run').disabled, false)
+    assert.equal(ui.calls.some(call => call.endpoint === 'configs/run'), false)
+  } finally { await ui.close() }
+})
+
+test('command outside workspace or deleted stays stop-only without an Android device picker', async () => {
+  const ui = await harness({ kind: 'command', phase: 'running' })
+  try {
+    ui.moveConfig(commandConfig.id, '/elsewhere')
+    await act(async () => ui.client.hydrateRuns('s', { force: true }))
+    assert.equal(ui.button('Rerun').disabled, true)
+    assert.equal(ui.button('Stop').disabled, false)
+    assert.equal(ui.button('Connected devices'), undefined)
+    await ui.click(ui.button('Stop'))
+    assert.equal(ui.calls.find(call => call.endpoint === 'configs/stop').args.runId, 'command-run-1')
+    assert.equal(ui.calls.some(call => call.endpoint === 'configs/rerun'), false)
+  } finally { await ui.close() }
+})
+
+test('old command Host preserves start-only compatibility and never claims stop support', async () => {
+  const ui = await harness({ kind: 'command', supported: false, handler: endpoint => endpoint === 'configs/run' ? { jobId: 'legacy-job' } : undefined })
+  try {
+    assert.equal(ui.button('Run').disabled, false)
+    assert.equal(ui.button('Stop'), undefined)
+    assert.match(ui.button('Run').parentElement.dataset.tooltip, /starting commands only/)
+    await ui.click(ui.button('Run'))
+    assert.equal(ui.calls.filter(call => call.endpoint === 'configs/run').length, 1)
+    assert.equal(ui.calls.some(call => ['configs/runs', 'configs/stop', 'configs/rerun'].includes(call.endpoint)), false)
   } finally { await ui.close() }
 })
